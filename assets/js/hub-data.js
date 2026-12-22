@@ -62,7 +62,9 @@ window.HUB = {
       address: 'Rue de la Gare 13, 7780 Komen',
       icon: 'assets/map/icon-s-park.webp',
       photo: null,      // no photo yet: the card shows the building model instead
-      link: null        // no website yet: the card shows no Explore button
+      link: { internal: 's-park/' },
+      // the status reads "3 garages free" from this file (the page's own availability list)
+      garagesFile: 's-park/garages.json'
     }
   },
 

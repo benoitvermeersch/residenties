@@ -25,7 +25,7 @@
     set: function (k, v) { try { window.sessionStorage.setItem('lm.' + k, v); } catch (e) { /* private mode */ } }
   };
 
-  var state = { lang: 'en', statuses: null, open: null, narrow: false, s: 1 };
+  var state = { lang: 'en', statuses: null, free: {}, open: null, narrow: false, s: 1 };
 
   /* ---------------- text ---------------- */
   function t(key) {
@@ -105,17 +105,33 @@
   $('#langBtn').addEventListener('click', function () { closeCard(); openGate(true); });
 
   /* ---------------- statuses (status.json, kept up to date by the CRM) ---------------- */
-  function statusOf(id) { return state.statuses && state.statuses[id] ? state.statuses[id] : null; }
+  // A property with a garages file (S-Park) shows how many garages are free; the others use status.json.
+  function statusOf(id) {
+    var n = state.free[id];
+    if (n != null) return n > 0
+      ? { cls: 'available', text: t(n === 1 ? 'status.garagesFree.one' : 'status.garagesFree').replace('{n}', n) }
+      : { cls: 'full', text: t('status.Fully booked') };
+    var s = state.statuses && state.statuses[id];
+    return s ? { cls: D.statusStyles[s] || 'full', text: t('status.' + s) } : null;
+  }
   function statusHTML(id, compact) {
     var s = statusOf(id); if (!s) return '';
-    var cls = D.statusStyles[s] || 'full';
-    return '<span class="status ' + cls + (compact ? ' compact' : '') + '"><span class="dot ' + cls + '" aria-hidden="true"></span>' + esc(t('status.' + s)) + '</span>';
+    return '<span class="status ' + s.cls + (compact ? ' compact' : '') + '"><span class="dot ' + s.cls + '" aria-hidden="true"></span>' + esc(s.text) + '</span>';
+  }
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
   function loadStatuses() {
-    return fetch('status.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    var jobs = [getJSON('status.json')
       .then(function (j) { state.statuses = j; })
-      .catch(function () { state.statuses = null; /* unknown: show no status rather than a wrong one */ });
+      .catch(function () { state.statuses = null; /* unknown: show no status rather than a wrong one */ })];
+    Object.keys(D.properties).forEach(function (id) {
+      var f = D.properties[id].garagesFile; if (!f) return;
+      jobs.push(getJSON(f)
+        .then(function (list) { state.free[id] = (Array.isArray(list) ? list : []).filter(function (g) { return g && g.status === 'free'; }).length; })
+        .catch(function () { delete state.free[id]; /* falls back to status.json */ }));
+    });
+    return Promise.all(jobs);
   }
 
   /* ---------------- links ---------------- */
@@ -161,7 +177,7 @@
       b.style.top = pct(m.point[1], D.map.height);
       b.style.setProperty('--delay', (i * 140) + 'ms');
       var label = props.map(function (p, k) {
-        return propName(p) + (statusOf(m.props[k]) ? ', ' + t('status.' + statusOf(m.props[k])) : '');
+        return propName(p) + (statusOf(m.props[k]) ? ', ' + statusOf(m.props[k]).text : '');
       }).join('; ');
       b.setAttribute('aria-label', (m.title ? t(m.title) + ': ' : '') + label);
       b.setAttribute('aria-expanded', openId === m.id ? 'true' : 'false');
