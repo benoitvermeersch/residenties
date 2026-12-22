@@ -180,7 +180,8 @@
     var list = statusList, free = freeIds();
     $('#countFree').textContent = list ? free.length : '–';
     $('#countRented').textContent = list ? ids.length - free.length : '–';
-    $('#mapLabel').textContent = t('map.label', { n: ids.length }) + (list ? ': ' + t('map.label.free', { n: free.length }) + (free.length ? ' (' + free.join(', ') + ')' : '') : '');
+    // read out by screen readers only (an SVG <title> would show as a tooltip that follows the mouse)
+    $('#garageMap').setAttribute('aria-label', t('map.label', { n: ids.length }) + (list ? ': ' + t('map.label.free', { n: free.length }) + (free.length ? ' (' + free.join(', ') + ')' : '') : ''));
     var fl = $('#freeList');
     if (!list) {
       fl.innerHTML = '<p class="free-none">' + esc(t('free.unknown')) + '</p>';

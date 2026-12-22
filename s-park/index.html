@@ -52,7 +52,7 @@
   <div class="gate-panel">
     <button type="button" class="btn-icon gate-close" id="gateClose" aria-label="Close" data-i18n-aria="close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <span class="logo-plate gate-logo"><img src="assets/img/logo.webp" alt="S-Park" width="605" height="220"></span>
-    <h2 class="gate-title" id="gateTitle"><span lang="nl">Kies uw taal</span><span lang="fr">Choisissez votre langue</span><span lang="en">Choose your language</span></h2>
+    <h2 class="gate-title" id="gateTitle"><span class="sr-only"><span lang="nl">Kies uw taal</span> · <span lang="fr">Choisissez votre langue</span> · <span lang="en">Choose your language</span></span></h2>
     <div class="gate-choices" id="gateChoices">
       <button type="button" data-lang="nl" lang="nl"><svg class="flag" aria-hidden="true"><use href="#flag-nl"/></svg><span>Nederlands</span></button>
       <button type="button" data-lang="fr" lang="fr"><svg class="flag" aria-hidden="true"><use href="#flag-fr"/></svg><span>Français</span></button>
@@ -95,8 +95,7 @@
         <div class="map-stage" id="mapStage">
           <img class="map-poster" id="mapPoster" alt="" width="1920" height="1062" src="assets/img/map-poster-1280.webp" srcset="assets/img/map-poster-1280.webp 1280w, assets/img/map-poster-1920.webp 1920w" sizes="100vw" fetchpriority="high">
           <video class="map-video" id="mapVideo" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-          <svg class="garage-map" id="garageMap" viewBox="0 0 1920 1061.6" preserveAspectRatio="none" role="img" aria-labelledby="mapLabel">
-            <title id="mapLabel">Map of the 75 garages</title>
+          <svg class="garage-map" id="garageMap" viewBox="0 0 1920 1061.6" preserveAspectRatio="none" role="img" aria-label="Map of the 75 garages">
             <g id="garageShapes"></g>
             <g id="garageNumbers" class="garage-numbers" aria-hidden="true"></g>
             <g id="rowLabels" class="row-labels" aria-hidden="true"></g>
