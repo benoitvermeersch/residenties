@@ -19,6 +19,7 @@ window.LM_I18N.nl = {
   'nav.contact': 'Contact',
   'nav.floors': 'Verdiepingen',
   'nav.sections': 'Rubrieken',
+  'header.hub': 'Alle residenties',
   'lang.label': 'Taal',
   'time.sunset': 'Zonsondergang',
   'time.day': 'Overdag',

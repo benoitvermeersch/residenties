@@ -19,6 +19,7 @@ window.LM_I18N.fr = {
   'nav.contact': 'Contact',
   'nav.floors': 'Étages',
   'nav.sections': 'Rubriques',
+  'header.hub': 'Toutes les résidences',
   'lang.label': 'Langue',
   'time.sunset': 'Coucher du soleil',
   'time.day': 'Journée',

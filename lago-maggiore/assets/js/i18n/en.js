@@ -20,6 +20,7 @@ window.LM_I18N.en = {
   'nav.contact': 'Contact',
   'nav.floors': 'Floors',
   'nav.sections': 'Sections',
+  'header.hub': 'All residences',
   'lang.label': 'Language',
   'time.sunset': 'Sunset',
   'time.day': 'Daytime',

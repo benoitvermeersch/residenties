@@ -1,13 +1,9 @@
 /* Hub – same "Riverlight" style as the Lago Maggiore site */
 
-@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 300; font-display: swap; src: url('../fonts/cormorant-garamond-latin-300-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 300; font-display: swap; src: url('../fonts/cormorant-garamond-latin-300-italic.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/cormorant-garamond-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/cormorant-garamond-latin-400-italic.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Jost'; font-style: normal; font-weight: 300; font-display: swap; src: url('../fonts/jost-latin-300-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Jost'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/jost-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Jost'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/jost-latin-500-normal.woff2') format('woff2'); }
+/* Arimo (SIL Open Font License): a free font with the proportions of Helvetica and Arial */
+@font-face { font-family: 'Arimo'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/arimo-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Arimo'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/arimo-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Arimo'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/arimo-latin-500-normal.woff2') format('woff2'); }
 
 :root {
   --ink: #12100D;
@@ -24,8 +20,11 @@
   --available: #8FCB8B;
   --few: #E9B95C;
   --full: #9B9389;
-  --serif: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif;
-  --sans: 'Jost', 'Futura', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --serif: 'Arimo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --sans: 'Arimo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* Arimo is larger than the old fonts at the same size: these keep the text at the size the layout was made for */
+  --display-adjust: 0.46;
+  --text-adjust: 0.5;
   --pad: clamp(20px, 3.4vw, 48px);
   --header-h: 88px;
   --ease: cubic-bezier(.65, 0, .25, 1);
@@ -35,11 +34,11 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; background: var(--ink); color: var(--ivory); font-family: var(--sans); font-weight: 300; font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--ink); color: var(--ivory); font-family: var(--sans); font-size-adjust: var(--text-adjust); font-weight: 400; font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; }
 a { color: var(--gold-hi); }
 button { font: inherit; color: inherit; }
-h1, h2, h3 { font-family: var(--serif); font-weight: 300; line-height: 1.05; margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-weight: 300; line-height: 1.05; margin: 0; }
 p { margin: 0 0 1em; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
@@ -78,7 +77,7 @@ html.gate-open, html.gate-open body { overflow: hidden; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cardIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .gate-panel { position: relative; width: min(580px, 100%); padding: clamp(34px, 6vw, 56px) clamp(24px, 5vw, 56px) clamp(30px, 5vw, 48px); text-align: center; background: rgba(18, 16, 13, 0.78); border: 1px solid var(--line); box-shadow: 0 30px 100px rgba(0, 0, 0, 0.55); animation: cardIn .8s .1s var(--ease) both; }
-.gate-brand { font-family: var(--serif); font-size: clamp(26px, 4vw, 34px); font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; margin: 0 0 8px; padding-left: 0.3em; }
+.gate-brand { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-size: clamp(26px, 4vw, 34px); font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; margin: 0 0 8px; padding-left: 0.3em; }
 .gate-sub { font-size: 10.5px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); margin: 0 0 30px; }
 .gate-title { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: clamp(19px, 2.4vw, 24px); font-style: italic; color: var(--ivory-2); margin: 0 0 28px; padding-top: 26px; border-top: 1px solid var(--line); }
 .gate-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -94,7 +93,7 @@ html.gate-open, html.gate-open body { overflow: hidden; }
 body.is-scrolled .site-header { background: rgba(18, 16, 13, 0.97); border-bottom-color: var(--line-soft); }
 body.is-scrolled .site-header::before { opacity: 0; }
 .brand { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--ivory); }
-.brand-name { font-family: var(--serif); font-size: 21px; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; line-height: 1.1; }
+.brand-name { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-size: 21px; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; line-height: 1.1; }
 .brand-sub { font-size: 10.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
 .header-actions { display: flex; align-items: center; gap: 22px; }
 .header-link { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ivory-2); text-decoration: none; padding: 12px 0; }
@@ -119,7 +118,7 @@ body.is-ready .map-img { opacity: 1; transform: none; }
 .map-label { position: absolute; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); white-space: nowrap; opacity: 0; transition: opacity 1s .4s ease; }
 body.is-ready .map-label { opacity: 1; }
 .map-label.town { font-family: var(--sans); font-weight: 500; font-size: 13px; letter-spacing: 0.5em; padding-left: 0.5em; text-transform: uppercase; color: rgba(243, 237, 227, 0.82); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 14px rgba(0, 0, 0, 0.85); }
-.map-label.river { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 23px; letter-spacing: 0.32em; color: rgba(196, 214, 228, 0.82); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 12px rgba(0, 0, 0, 0.7); }
+.map-label.river { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-style: italic; font-weight: 400; font-size: 23px; letter-spacing: 0.32em; color: rgba(196, 214, 228, 0.82); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 12px rgba(0, 0, 0, 0.7); }
 
 /* markers: the building, a glowing dot on the exact spot, name and status */
 .markers { position: absolute; inset: 0; z-index: 2; }
@@ -147,14 +146,14 @@ body.is-ready .marker { animation: markerIn .8s var(--ease) var(--delay, 0ms) bo
 .text-right > .m-text { left: 16px; top: 0; transform: translateY(-50%); }
 .m-title { font-size: 10.5px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
 .m-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
-.m-name { font-family: var(--serif); font-size: 19px; font-weight: 400; line-height: 1.15; }
+.m-name { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-size: 19px; font-weight: 400; line-height: 1.15; }
 .m-row .status { font-size: 10px; letter-spacing: 0.14em; }
 .marker:not(.is-group) .m-row { flex-direction: column; gap: 2px; align-items: flex-start; }
 
 /* copy, hint and legend over the map */
 .hub-copy { position: absolute; z-index: 3; left: var(--pad); bottom: clamp(28px, 5.5vh, 56px); max-width: min(560px, 46vw); pointer-events: none; }
 .hub-copy h1 { font-size: clamp(42px, 5vw, 82px); line-height: 0.98; margin-bottom: 14px; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.4); }
-.hub-text { font-family: var(--serif); font-style: italic; font-size: clamp(19px, 1.7vw, 25px); line-height: 1.35; color: var(--ivory-2); margin: 0; }
+.hub-text { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-style: italic; font-size: clamp(19px, 1.7vw, 25px); line-height: 1.35; color: var(--ivory-2); margin: 0; }
 .hub-hint { position: absolute; z-index: 3; left: 50%; top: calc(var(--header-h) + 10px); transform: translateX(-50%); margin: 0; padding: 8px 18px; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ivory); background: rgba(18, 16, 13, 0.5); border: 1px solid var(--line-soft); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: none; transition: opacity .4s; }
 body.has-card .hub-hint { opacity: 0; }
 .legend { position: absolute; z-index: 3; right: var(--pad); bottom: clamp(32px, 6vh, 60px); display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ivory-2); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
@@ -192,7 +191,7 @@ body.has-card .hub-hint { opacity: 0; }
 
 .site-footer { padding: 40px var(--pad); border-top: 1px solid var(--line-soft); font-size: 13.5px; color: var(--ivory-2); text-align: center; }
 .site-footer p { margin: 0 0 6px; }
-.footer-names { font-family: var(--serif); font-size: 18px; letter-spacing: 0.04em; color: var(--ivory); }
+.footer-names { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-size: 18px; letter-spacing: 0.04em; color: var(--ivory); }
 
 /* ---------- Tablets and phones ---------- */
 @media (max-width: 1100px) {

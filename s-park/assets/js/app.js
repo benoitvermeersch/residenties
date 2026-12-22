@@ -1,8 +1,9 @@
-/* S-Park – garage map, scroll journey and request form. Settings: config.js. Garage positions: garage-shapes.js. */
+/* S-Park – garage map, scroll journey, languages and request form.
+   Settings: config.js. Texts: i18n/nl.js, fr.js, en.js. Garage positions: garage-shapes.js. */
 (function () {
   'use strict';
 
-  var C = window.SP_CONFIG, M = window.SP_MAP;
+  var C = window.SP_CONFIG, M = window.SP_MAP, I18N = window.SP_I18N;
   var root = document.documentElement, body = document.body;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -18,13 +19,122 @@
   function dpr() { return Math.min(window.devicePixelRatio || 1, 2); }
   function saveData() { return !!(navigator.connection && navigator.connection.saveData); }
   function headerH() { return $('#siteHeader').offsetHeight; }
-  var priceText = '€' + C.price + '/month';
+  // The same keys as the hub and Lago Maggiore, so the language chosen anywhere carries over.
+  var store = {
+    get: function (k) { try { return window.localStorage.getItem('lm.' + k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem('lm.' + k, v); } catch (e) { /* private mode */ } }
+  };
+  var session = {
+    get: function (k) { try { return window.sessionStorage.getItem('lm.' + k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.sessionStorage.setItem('lm.' + k, v); } catch (e) { /* private mode */ } }
+  };
+
+  /* ---------------- languages ---------------- */
+  var LANG_NAMES = { nl: 'Nederlands', fr: 'Français', en: 'English' };
+  var state = { lang: C.defaultLanguage || 'en' };
+  var dict = I18N[state.lang] || I18N.en;
+  function t(key, vars) {
+    var s = dict[key] != null ? dict[key] : (I18N.en[key] != null ? I18N.en[key] : key);
+    if (vars) s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; });
+    return s;
+  }
+  function priceMonth() { return t('price.month', { p: C.price }); }
+  function applyI18n() {
+    root.lang = state.lang;
+    $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    $$('[data-i18n-html]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+    $$('[data-i18n-placeholder]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
+    $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+    $$('[data-i18n-alt]').forEach(function (el) { el.alt = t(el.getAttribute('data-i18n-alt')); });
+    $$('[data-i18n-title]').forEach(function (el) { el.title = t(el.getAttribute('data-i18n-title')); });
+    $$('[data-price="big"]').forEach(function (el) { el.textContent = t('price.big', { p: C.price }); });
+    document.title = t('meta.title');
+    var md = $('meta[name="description"]'); if (md) md.content = t('meta.description');
+    $('#requestForm [name="_subject"]').value = t('form.subject');
+    $('#requestForm [name="language"]').value = state.lang;
+    var lb = $('#langBtn');
+    lb.querySelector('use').setAttribute('href', '#flag-' + state.lang);
+    lb.querySelector('.lang-code').textContent = state.lang.toUpperCase();
+    lb.setAttribute('aria-label', t('lang.label') + ': ' + (LANG_NAMES[state.lang] || state.lang));
+    renderStatuses();
+    if (tip.classList.contains('is-on') && hot) tip.innerHTML = tipHTML(hot);
+  }
+  function setLanguage(lang, remember) {
+    if (!I18N[lang] || C.languages.indexOf(lang) < 0) return;
+    state.lang = lang; dict = I18N[lang];
+    if (remember) store.set('lang', lang);
+    applyI18n();
+  }
+  function browserLanguage() {
+    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i]).slice(0, 2).toLowerCase();
+      if (C.languages.indexOf(code) > -1) return code;
+    }
+    return null;
+  }
+
+  /* ---------------- language screen ---------------- */
+  var gate = $('#langGate');
+  var gateReopened = false, gateResolve = null;
+  var gateClosed = new Promise(function (r) { gateResolve = r; });
+  function gateNeeded(urlLang) {
+    if (urlLang || C.languages.length < 2 || !C.languageGate) return false;
+    if (C.languageGate === 'first') return !store.get('lang');
+    return !session.get('langChosen');
+  }
+  function setInert(on) {
+    ['#siteHeader', 'main', '.site-footer', '.skip-link'].forEach(function (s) {
+      var el = $(s); if (!el) return;
+      if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+    });
+  }
+  function openGate(reopen) {
+    gateReopened = !!reopen;
+    $('#gateClose').hidden = !reopen;
+    gate.classList.remove('is-leaving');
+    root.classList.add('gate-open');
+    setInert(true);
+    var pick = reopen ? state.lang : (store.get('lang') || browserLanguage() || state.lang);
+    $$('#gateChoices [data-lang]').forEach(function (b) {
+      var l = b.getAttribute('data-lang');
+      b.hidden = C.languages.indexOf(l) < 0;
+      b.classList.toggle('is-current', l === pick);
+      if (reopen) b.setAttribute('aria-current', l === state.lang ? 'true' : 'false');
+      else b.removeAttribute('aria-current');
+    });
+    var first = $('#gateChoices .is-current') || $('#gateChoices button:not([hidden])');
+    setTimeout(function () { if (first) first.focus({ preventScroll: true }); }, 60);
+  }
+  function closeGate() {
+    if (!root.classList.contains('gate-open')) return;
+    gate.classList.add('is-leaving');
+    setInert(false);
+    setTimeout(function () {
+      root.classList.remove('gate-open');
+      gate.classList.remove('is-leaving');
+      if (gateReopened) $('#langBtn').focus({ preventScroll: true });
+      gateResolve();
+    }, reduced() ? 0 : 650);
+  }
+  $('#gateChoices').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lang]'); if (!b) return;
+    var lang = b.getAttribute('data-lang');
+    session.set('langChosen', lang);
+    setLanguage(lang, true);
+    closeGate();
+  });
+  $('#gateClose').addEventListener('click', closeGate);
+  $('#langBtn').addEventListener('click', function () { hideTip(); openGate(true); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && root.classList.contains('gate-open') && gateReopened) closeGate();
+  });
 
   /* ---------------- garages: shapes from garage-shapes.js, status from garages.json ---------------- */
   var ids = Object.keys(M.garages);            // "S1/0" … "S4/17", in plan order
   var status = {};                              // id -> 'free' | 'rented' | 'unknown'
   var shapeEl = {}, numberEl = {};
-  var statusKnown = false;
+  var statusList = null;                        // the last garages.json, or null when it couldn't be read
 
   (function buildMap() {
     var gShapes = $('#garageShapes'), gNums = $('#garageNumbers'), gRows = $('#rowLabels');
@@ -36,24 +146,24 @@
       p.setAttribute('data-id', id);
       gShapes.appendChild(p);
       shapeEl[id] = p;
-      var t = document.createElementNS(SVGNS, 'text');
-      t.setAttribute('x', g.label[0]); t.setAttribute('y', g.label[1]);
-      t.textContent = id.split('/')[1];
-      gNums.appendChild(t);
-      numberEl[id] = t;
+      var tx = document.createElementNS(SVGNS, 'text');
+      tx.setAttribute('x', g.label[0]); tx.setAttribute('y', g.label[1]);
+      tx.textContent = id.split('/')[1];
+      gNums.appendChild(tx);
+      numberEl[id] = tx;
     });
     Object.keys(M.rowLabels).forEach(function (row) {
-      var t = document.createElementNS(SVGNS, 'text');
-      t.setAttribute('x', M.rowLabels[row][0]); t.setAttribute('y', M.rowLabels[row][1]);
-      t.textContent = row;
-      gRows.appendChild(t);
+      var tx = document.createElementNS(SVGNS, 'text');
+      tx.setAttribute('x', M.rowLabels[row][0]); tx.setAttribute('y', M.rowLabels[row][1]);
+      tx.textContent = row;
+      gRows.appendChild(tx);
     });
   })();
 
   function freeIds() { return ids.filter(function (id) { return status[id] === 'free'; }); }
 
   function applyStatuses(list) {
-    statusKnown = !!list;
+    statusList = list;
     ids.forEach(function (id) { status[id] = list ? 'rented' : 'unknown'; });
     if (list) list.forEach(function (e) {
       var id = e && e.row + '/' + e.number;
@@ -64,25 +174,26 @@
       shapeEl[id].setAttribute('class', 'garage' + (s === 'free' ? ' is-free is-pulse' : s === 'unknown' ? ' is-unknown' : ''));
       numberEl[id].setAttribute('class', s === 'free' ? 'is-free' : '');
     });
-    var free = freeIds();
+    renderStatuses();
+  }
+  function renderStatuses() {
+    var list = statusList, free = freeIds();
     $('#countFree').textContent = list ? free.length : '–';
     $('#countRented').textContent = list ? ids.length - free.length : '–';
-    var label = $('#mapLabel');
-    label.textContent = 'Map of the ' + ids.length + ' garages' + (list ? ': ' + free.length + ' free' + (free.length ? ' (' + free.join(', ') + ')' : '') : '');
+    $('#mapLabel').textContent = t('map.label', { n: ids.length }) + (list ? ': ' + t('map.label.free', { n: free.length }) + (free.length ? ' (' + free.join(', ') + ')' : '') : '');
     var fl = $('#freeList');
     if (!list) {
-      fl.innerHTML = '<p class="free-none">Ask us which garages are free.</p>';
+      fl.innerHTML = '<p class="free-none">' + esc(t('free.unknown')) + '</p>';
     } else if (!free.length) {
-      fl.innerHTML = '<p class="free-none">All garages are rented at the moment.</p>';
+      fl.innerHTML = '<p class="free-none">' + esc(t('free.none')) + '</p>';
     } else {
-      fl.innerHTML = '<span class="label">Free now</span>' + free.map(function (id) {
-        return '<button type="button" class="free-chip" data-garage="' + esc(id) + '" aria-label="Request garage ' + esc(id) + ', free, ' + C.price + ' euros a month"><span>' + esc(id) + '</span><span class="go">Request</span></button>';
+      fl.innerHTML = '<span class="label">' + esc(t('free.label')) + '</span>' + free.map(function (id) {
+        return '<button type="button" class="free-chip" data-garage="' + esc(id) + '" aria-label="' + esc(t('free.aria', { id: id, p: C.price })) + '"><span>' + esc(id) + '</span><span class="go">' + esc(t('free.go')) + '</span></button>';
       }).join('');
     }
-    var fn = $('#freeNow');
-    fn.innerHTML = !list ? '' : free.length
-      ? '<b>' + free.length + (free.length === 1 ? ' garage' : ' garages') + ' free</b> right now: ' + free.map(esc).join(', ')
-      : 'All garages are rented at the moment.';
+    $('#freeNow').innerHTML = !list ? '' : free.length
+      ? t(free.length === 1 ? 'free.now.one' : 'free.now.other', { n: free.length, list: free.map(esc).join(', ') })
+      : esc(t('free.none'));
     fillGarageSelect();
   }
 
@@ -94,8 +205,8 @@
   }
 
   /* ---------------- map layout: fills wide screens, pans and zooms in a frame elsewhere ---------------- */
-  var hero = $('#top'), frame = $('#mapFrame'), vp = $('#mapViewport'), stage = $('#mapStage');
-  var poster = $('#mapPoster'), heroVideo = $('#mapVideo');
+  var hero = $('#top'), vp = $('#mapViewport'), stage = $('#mapStage');
+  var poster = $('#mapPoster'), heroVideo = $('#mapVideo'), heroPanel = $('#heroPanel'), svgMap = $('#garageMap');
   var MW = M.width, MH = M.height, A = M.garageArea;
   var map = { cover: null, W: 0, H: 0, base: 1, z: 1, zMin: 1, zMax: 4, zStart: 1, ml: 0, mt: 0 };
 
@@ -139,11 +250,8 @@
     map.zMax = Math.max(map.zStart * 3, 4);
     ['--fl', '--fr', '--ft', '--fb'].forEach(function (k) { stage.style.setProperty(k, '0px'); });
     stage.style.left = stage.style.top = '';
-    if (reset || !map.W) {
-      setZoom(map.zStart, null, null, (A.x0 + A.x1) / 2, (A.y0 + A.y1) / 2);
-    } else {
-      setZoom(map.z);
-    }
+    if (reset || !map.W) setZoom(map.zStart, null, null, (A.x0 + A.x1) / 2, (A.y0 + A.y1) / 2);
+    else setZoom(map.z);
   }
   // z: zoom (1 = whole map); fx, fy: point of the frame that stays put; u, v: map point to centre on instead
   function setZoom(z, fx, fy, u, v) {
@@ -165,13 +273,29 @@
     $('[data-zoom="in"]').disabled = z >= map.zMax - 0.01;
     $('[data-zoom="out"]').disabled = z <= map.zMin + 0.01;
   }
+  // Wide screens: the map lies on top of the journey's first frame (V2 starts on the same view from above),
+  // so the first scroll fades the map, the garages and the panel away and carries on straight into V2.
+  // Phones and narrow windows: the map stays a section of its own above the journey.
+  function placeHero(cover) {
+    var scene = $('#scene'), main = $('#main');
+    if (cover && hero.parentNode !== scene) {
+      scene.insertBefore(hero, $('#journeyCopy'));
+      hero.classList.add('in-scene');
+    } else if (!cover && hero.parentNode !== main) {
+      main.insertBefore(hero, $('#explore'));
+      hero.classList.remove('in-scene');
+      setHeroFade(0);
+    }
+  }
   function layoutMap(reset) {
     var cover = coverQuery.matches;
     var changed = cover !== map.cover;
     map.cover = cover;
+    placeHero(cover);
     hero.classList.toggle('is-cover', cover);
     $('#zoomCtrl').hidden = cover;
     if (cover) layoutCover(); else layoutPanel(reset || changed);
+    if (changed) buildTimeline();
     hideTip();
   }
 
@@ -181,7 +305,7 @@
     setZoom(map.z * (b.getAttribute('data-zoom') === 'in' ? 1.5 : 1 / 1.5));
   });
   var pinch = null;
-  function touchMid(t, r) { return { x: (t[0].clientX + t[1].clientX) / 2 - r.left, y: (t[0].clientY + t[1].clientY) / 2 - r.top, d: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) }; }
+  function touchMid(tt, r) { return { x: (tt[0].clientX + tt[1].clientX) / 2 - r.left, y: (tt[0].clientY + tt[1].clientY) / 2 - r.top, d: Math.hypot(tt[0].clientX - tt[1].clientX, tt[0].clientY - tt[1].clientY) }; }
   vp.addEventListener('touchstart', function (e) {
     if (map.cover || e.touches.length !== 2) return;
     var r = vp.getBoundingClientRect(), m = touchMid(e.touches, r);
@@ -206,9 +330,9 @@
   var tip = $('#mapTip'), tipTimer = 0, hot = null;
   function tipHTML(id) {
     var s = status[id];
-    var st = s === 'free' ? '<span class="st free">Free</span>' : s === 'rented' ? '<span class="st">Rented</span>' : '';
-    var cta = s !== 'rented' ? '<span class="cta">' + (hoverQuery.matches ? 'Click' : 'Tap') + ' to request this garage</span>' : '';
-    return '<b>' + esc(id) + '</b> · ' + priceText + (st ? ' · ' + st : '') + cta;
+    var st = s === 'free' ? '<span class="st free">' + esc(t('tip.free')) + '</span>' : s === 'rented' ? '<span class="st">' + esc(t('tip.rented')) + '</span>' : '';
+    var cta = s !== 'rented' ? '<span class="cta">' + esc(t(hoverQuery.matches ? 'tip.click' : 'tip.tap')) + '</span>' : '';
+    return '<b>' + esc(id) + '</b> · ' + esc(priceMonth()) + (st ? ' · ' + st : '') + cta;
   }
   function setHot(id) {
     if (hot === id) return;
@@ -238,9 +362,8 @@
     var b = shapeEl[id].getBoundingClientRect();
     return { x: b.left + b.width / 2, y: b.top + b.height * 0.25 };
   }
-  var svgMap = $('#garageMap');
   svgMap.addEventListener('pointermove', function (e) {
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch' || heroGone()) return;
     var p = e.target.closest && e.target.closest('.garage');
     if (!p) { hideTip(); return; }
     showTip(p.getAttribute('data-id'), e.clientX, e.clientY);
@@ -248,7 +371,7 @@
   svgMap.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') hideTip(); });
   svgMap.addEventListener('click', function (e) {
     var p = e.target.closest && e.target.closest('.garage');
-    if (!p) { hideTip(); return; }
+    if (!p || heroGone()) { hideTip(); return; }
     var id = p.getAttribute('data-id');
     if (status[id] !== 'rented') { hideTip(); openRequest(id); return; }
     if (!hoverQuery.matches) {          // touch: show the label of a rented garage for a moment
@@ -269,7 +392,7 @@
   vp.addEventListener('scroll', function () { if (!map.cover) hideTip(); }, { passive: true });
 
   /* ---------------- the hero loop (V1) ---------------- */
-  var heroVideoOn = false;
+  var heroVideoOn = false, heroInView = true;
   function startHeroVideo() {
     if (heroVideoOn || reduced() || saveData()) return;
     heroVideoOn = true;
@@ -279,12 +402,12 @@
     playHero();
   }
   function playHero() {
-    if (!heroVideoOn || document.hidden) return;
-    var p = heroVideo.play(); if (p && p.catch) p.catch(function () {});
+    if (!heroVideoOn || document.hidden || !heroInView || heroGone()) { if (heroVideoOn && !heroVideo.paused) heroVideo.pause(); return; }
+    if (heroVideo.paused) { var p = heroVideo.play(); if (p && p.catch) p.catch(function () {}); }
   }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (en) {
-      en.forEach(function (x) { if (x.isIntersecting) playHero(); else if (heroVideoOn) heroVideo.pause(); });
+      en.forEach(function (x) { heroInView = x.isIntersecting; playHero(); });
     }, { threshold: 0.02 }).observe(hero);
   }
 
@@ -327,26 +450,33 @@
   var J = {
     sec: $('#explore'), scene: $('#scene'),
     stills: {}, layers: $$('#layers .layer'), state: new Map(),
-    captions: $$('#journeyCopy [data-seg]'), ui: $('#garageUi'),
+    captions: $$('#journeyCopy [data-seg]'), ui: $('#garageUi'), shade: $('#sceneShade'),
     bar: $('#journeyProgress span'), barWrap: $('#journeyProgress'),
-    target: 0, cur: 0, raf: 0, use: 'I1-garage-car', segs: [], holdStart: 1
+    target: 0, cur: 0, raf: 0, use: 'I1-garage-car', useAt: 0, wasHold: false, segs: [], introEnd: 0, holdStart: 1, lead: 0
   };
   $$('#layers [data-still]').forEach(function (im) { J.stills[im.getAttribute('data-still')] = im; });
   (function buildSegments() {
     var vq = (window.innerWidth * dpr() > 1400 && !saveData()) ? '1080' : '720';
-    var weights = [];
     C.media.journey.forEach(function (j, i) {
       var vEl = $('#layers [data-video="' + i + '"]');
-      var seg = { video: null, el: vEl, from: J.stills[j[1]], to: J.stills[j[2]], door: !j[0] };
+      var seg = { video: null, el: vEl, from: J.stills[j[1]], to: J.stills[j[2]], door: !j[0], match: j[3] || null };
+      // scroll length follows each clip's length in seconds
+      seg.weight = j[0] ? ({ 'V2-map-to-aerial': 6, 'V3-down-to-street': 8, 'V4-through-the-gate': 10, 'V5-into-the-rows': 6, 'V6-door-opens': 8 }[j[0]] || 8) : 4;
+      if (seg.match) vEl.style.transformOrigin = '50% 50%';
       if (j[0]) seg.video = new Scrub(vEl, 'assets/video/' + j[0] + '-' + vq + '-scrub.mp4');
       J.segs.push(seg);
-      weights.push(j[0] ? { 'V2-map-to-aerial': 6, 'V3-down-to-street': 8, 'V4-through-the-gate': 10, 'V5-into-the-rows': 6 }[j[0]] || 8 : 4);
     });
-    var hold = 3.5, total = weights.reduce(function (a, b) { return a + b; }, 0) + hold, at = 0;
-    J.segs.forEach(function (s, i) { s.start = at / total; at += weights[i]; s.end = at / total; });
+  })();
+  // Where each part starts and ends, as a share of the journey. On wide screens a short first part fades the map into V2.
+  function buildTimeline() {
+    var intro = map.cover ? 1.4 : 0, hold = 3.5;
+    var total = intro + hold + J.segs.reduce(function (a, s) { return a + s.weight; }, 0), at = intro;
+    J.introEnd = intro / total;
+    J.segs.forEach(function (s) { s.start = at / total; at += s.weight; s.end = at / total; });
     J.holdStart = at / total;
     J.sec.style.height = Math.round(total * 17 + 100) + 'vh';
-  })();
+    placeGarageAnchor();
+  }
   function stillSrc(name) {
     var w = window.innerWidth * dpr() > 1400 ? 1920 : 1280;
     if (/^I[12]-/.test(name) && window.innerWidth * dpr() > 2000) w = 2560;
@@ -366,9 +496,33 @@
     J.segs.reduce(function (chain, s) { return s.video ? chain.then(function () { return s.video.load(); }) : chain; }, Promise.resolve());
   }
 
-  function journeyTotal() { return Math.max(1, J.sec.offsetHeight - J.scene.offsetHeight); }
-  function journeyProgress() { return clamp((window.scrollY - J.sec.offsetTop) / journeyTotal(), 0, 1); }
-  function placeGarageAnchor() { $('#garage').style.top = Math.round(journeyTotal() * (J.holdStart + (1 - J.holdStart) * 0.35)) + 'px'; }
+  // On phones the journey already starts moving while it slides in under the map section.
+  function journeyLead() { return map.cover ? 0 : Math.round(window.innerHeight * 0.55); }
+  function journeyStart() { return J.sec.offsetTop - journeyLead(); }
+  function journeyTotal() { return Math.max(1, J.sec.offsetHeight - J.scene.offsetHeight + journeyLead()); }
+  function journeyProgress() { return clamp((window.scrollY - journeyStart()) / journeyTotal(), 0, 1); }
+  function yAt(p) { return Math.round(journeyStart() + journeyTotal() * p); }
+  function placeGarageAnchor() { $('#garage').style.top = Math.max(0, yAt(J.holdStart + (1 - J.holdStart) * 0.35) - J.sec.offsetTop) + 'px'; }
+
+  // the map on top of the journey (wide screens): 0 = all there, 1 = gone
+  var heroFade = 0;
+  function heroGone() { return map.cover && heroFade >= 0.35; }
+  function setHeroFade(u) {
+    u = Math.round(u * 1000) / 1000;
+    if (u === heroFade) return;
+    var was = heroFade;
+    heroFade = u;
+    var ui = 1 - smooth(0, 0.4, u);               // panel and garages go first
+    var mapA = 1 - smooth(0.2, 1, u);             // then the loop gives way to V2
+    heroPanel.style.opacity = ui;
+    heroPanel.style.visibility = ui > 0 ? '' : 'hidden';
+    svgMap.style.opacity = ui;
+    stage.style.opacity = mapA;
+    hero.style.visibility = mapA > 0 ? '' : 'hidden';
+    hero.classList.toggle('is-leaving', u > 0);
+    if (u > 0) hideTip();
+    if ((was >= 0.35) !== (u >= 0.35)) playHero();
+  }
 
   function show(el, o, z, tf) {
     var cur = J.next.get(el) || { o: 0 };
@@ -377,7 +531,7 @@
   function drawSeg(s, u, alpha, z) {
     if (alpha <= 0) return;
     if (s.video && s.video.ready && !reduced()) {
-      show(s.el, alpha, z);
+      show(s.el, alpha, z, s.match ? matchTransform(s.match, smooth(0, 1, u)) : '');
       s.video.seek(u);
     } else if (s.door) {
       // no video for this step yet: move in on the rows, then the open garage fades in
@@ -391,14 +545,26 @@
       if (w > 0) show(s.to, alpha * w, z + 1);
     }
   }
+  // zoom a clip a little towards the still that follows it (see config.js); e = 0 at its start, 1 at its end
+  function matchTransform(m, e) {
+    var vw = J.scene.clientWidth, vh = J.scene.clientHeight;
+    var w = Math.max(vw, vh * 16 / 9), h = w * 9 / 16;           // size of the picture on screen (cover)
+    return 'translate(' + (m.tx * w * e).toFixed(2) + 'px,' + (m.ty * h * e).toFixed(2) + 'px) scale(' +
+      (1 + (m.sx - 1) * e).toFixed(5) + ',' + (1 + (m.sy - 1) * e).toFixed(5) + ')';
+  }
   function renderJourney(p) {
     J.next = new Map();
     var hold = p >= J.holdStart - 0.0005;
     var segI = -1;
+    if (map.cover && hero.classList.contains('in-scene')) setHeroFade(J.introEnd > 0 ? clamp(p / J.introEnd, 0, 1) : 1);
     if (hold) {
+      // the garage: the chosen view fades in on top of the other, which goes once the fade is over
       var gEl = J.stills[J.use], other = J.stills[J.use === 'I1-garage-car' ? 'I2-garage-storage' : 'I1-garage-car'];
-      show(gEl, 1, 2);
-      J.next.set(other, { o: 0, z: 3 });
+      show(gEl, 1, 3);
+      J.next.set(other, { o: J.wasHold && performance.now() - J.useAt < 650 ? 1 : 0, z: 2, tf: '' });
+    } else if (p < J.introEnd) {
+      segI = 0;
+      drawSeg(J.segs[0], 0, 1, 2);                  // V2's first frame waits under the map
     } else {
       for (var i = 0; i < J.segs.length; i++) if (p < J.segs[i].end || i === J.segs.length - 1) { segI = i; break; }
       var s = J.segs[segI], u = clamp((p - s.start) / (s.end - s.start), 0, 1);
@@ -419,16 +585,22 @@
       J.state.set(el, { o: o, z: want.z, tf: want.tf });
     });
     J.captions.forEach(function (c) {
-      var k = +c.getAttribute('data-seg'), s = J.segs[k];
-      var u = (p - s.start) / (s.end - s.start);
-      c.classList.toggle('is-on', !hold && k === segI && u > (k === 0 ? 0.03 : 0.1) && u < 0.86);
+      var k = +c.getAttribute('data-seg'), sg = J.segs[k];
+      var uu = (p - sg.start) / (sg.end - sg.start);
+      c.classList.toggle('is-on', !hold && p >= J.introEnd && k === segI && uu > (k === 0 ? 0.03 : 0.1) && uu < 0.86);
     });
     J.ui.classList.toggle('is-on', hold);
     J.scene.classList.toggle('is-hold', hold);
     J.ui.setAttribute('aria-hidden', hold ? 'false' : 'true');
-    J.layers.forEach(function (el) { if (/^I[12]-/.test(el.getAttribute('data-still') || '')) el.classList.toggle('fade', hold); });
-    J.bar.style.transform = 'scaleX(' + clamp(p / J.holdStart, 0, 1) + ')';
-    J.barWrap.classList.toggle('is-on', p > 0.003 && !hold);
+    // arriving in the garage swaps the last frame for the still at once (they line up); fades are only for the switch
+    var fadeOn = hold && J.wasHold;
+    J.layers.forEach(function (el) { if (/^I[12]-/.test(el.getAttribute('data-still') || '')) el.classList.toggle('fade', fadeOn); });
+    if (hold && !J.wasHold) setTimeout(function () { if (J.wasHold) renderJourney(J.cur); }, 60);
+    J.wasHold = hold;
+    // the darker edges for the captions only come in once the map has gone
+    J.shade.style.opacity = J.introEnd > 0 ? smooth(J.introEnd * 0.85, J.introEnd + 0.015, p) : 1;
+    J.bar.style.transform = 'scaleX(' + clamp((p - J.introEnd) / (J.holdStart - J.introEnd), 0, 1) + ')';
+    J.barWrap.classList.toggle('is-on', p > J.introEnd + 0.003 && !hold);
   }
   function tick() {
     J.raf = 0;
@@ -442,9 +614,11 @@
 
   $('#useToggle').addEventListener('click', function (e) {
     var b = e.target.closest('[data-use]'); if (!b) return;
-    J.use = b.getAttribute('data-use');
+    if (J.use === b.getAttribute('data-use')) return;
+    J.use = b.getAttribute('data-use'); J.useAt = performance.now();
     $$('#useToggle [data-use]').forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
     renderJourney(J.cur);
+    setTimeout(function () { renderJourney(J.cur); }, 700);
   });
   $('#useToggle').addEventListener('keydown', function (e) {
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) < 0) return;
@@ -460,7 +634,6 @@
     body.classList.toggle('is-scrolled', (!map.cover && y < heroEnd - hh) || y > jEnd - hh - 2);
     J.target = journeyProgress(); requestTick();
     if (y > 40) startLoads();
-    if (y > 8 && hot && map.cover) hideTip();
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('visibilitychange', function () {
@@ -482,8 +655,8 @@
   }
   function targetY(hash) {
     if (hash === '#top') return 0;
-    if (hash === '#explore') return J.sec.offsetTop + journeyTotal() * 0.03;
-    if (hash === '#garage') return J.sec.offsetTop + journeyTotal() * (J.holdStart + (1 - J.holdStart) * 0.35);
+    if (hash === '#explore') return map.cover ? yAt(J.introEnd + 0.012) : J.sec.offsetTop;
+    if (hash === '#garage') return yAt(J.holdStart + (1 - J.holdStart) * 0.35);
     var el = $(hash); if (!el) return null;
     return el.getBoundingClientRect().top + window.scrollY - headerH() + 1;
   }
@@ -502,18 +675,20 @@
   /* ---------------- the request form ---------------- */
   var dlg = $('#request'), form = $('#requestForm');
   function fillGarageSelect(pick) {
-    var sel = $('#f-garage'), keep = pick || sel.value;
-    var opts = ['No preference'].concat(freeIds());
-    if (pick && opts.indexOf(pick) < 0) opts.push(pick);
+    var sel = $('#f-garage');
+    var keep = pick != null ? pick : (sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].getAttribute('data-id') : '');
+    var opts = [''].concat(freeIds());
+    if (keep && opts.indexOf(keep) < 0) opts.push(keep);
     sel.innerHTML = opts.map(function (o) {
-      var label = o === 'No preference' ? o : o + (status[o] === 'free' ? ' · free' : '');
-      return '<option value="' + esc(o) + '">' + esc(label) + '</option>';
+      if (!o) return '<option value="' + esc(t('form.garage.any')) + '" data-id="">' + esc(t('form.garage.any')) + '</option>';
+      var label = o + (status[o] === 'free' ? ' · ' + t('form.garage.free') : '');
+      return '<option value="' + esc(o) + '" data-id="' + esc(o) + '">' + esc(label) + '</option>';
     }).join('');
-    sel.value = opts.indexOf(keep) > -1 ? keep : 'No preference';
+    sel.selectedIndex = Math.max(0, opts.indexOf(keep || ''));
   }
   function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   function openRequest(garage) {
-    fillGarageSelect(garage || 'No preference');
+    fillGarageSelect(garage || '');
     $('#f-garage').closest('.field').classList.toggle('is-picked', !!garage);
     $('#f-start').min = today();
     form.hidden = false; $('#requestDone').hidden = true;
@@ -537,38 +712,55 @@
       if (bad) { ok = false; first = first || f; }
     });
     var st = $('#formStatus');
-    if (!ok) { st.textContent = 'Please fill in your name and a valid email address.'; first.focus(); return; }
+    if (!ok) { st.textContent = t('form.invalid'); first.focus(); return; }
     var btn = $('#formSubmit');
     btn.disabled = true; st.textContent = '';
     fetch(C.formEndpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); })
       .then(function () {
-        form.reset(); form.hidden = true; $('#requestDone').hidden = false; $('#requestDoneClose').focus();
+        form.reset(); applyI18n(); form.hidden = true; $('#requestDone').hidden = false; $('#requestDoneClose').focus();
       })
-      .catch(function () { st.textContent = 'Sorry, your request could not be sent. Please try again in a moment.'; })
+      .catch(function () { st.textContent = t('form.error'); })
       .then(function () { btn.disabled = false; });
   });
 
   /* ---------------- start ---------------- */
-  $('#mapsLink').href = C.mapsUrl;
-  applyStatuses(null);
-  loadStatuses();
-  layoutMap(true);
-  placeGarageAnchor();
-  var rz = 0;
-  window.addEventListener('resize', function () {
-    cancelAnimationFrame(rz);
-    rz = requestAnimationFrame(function () { layoutMap(false); placeGarageAnchor(); onScroll(); });
-  });
-  coverQuery.addEventListener && coverQuery.addEventListener('change', function () { layoutMap(true); });
-  window.addEventListener('load', function () {
-    setTimeout(function () { startHeroVideo(); }, 150);
-    setTimeout(loadStills, 900);
-  });
-  onScroll();
-  renderJourney(journeyProgress());
-  if (location.hash && location.hash.length > 1) {
-    var y0 = targetY(location.hash);
-    if (y0 != null) setTimeout(function () { window.scrollTo(0, y0); onScroll(); startLoads(); }, 0);
+  function init() {
+    var urlLang = (location.search.match(/[?&]lang=(\w+)/) || [])[1];
+    if (urlLang && C.languages.indexOf(urlLang) < 0) urlLang = null;
+    var saved = store.get('lang');
+    if (saved && C.languages.indexOf(saved) < 0) saved = null;
+    var lang = urlLang || saved || browserLanguage() || C.defaultLanguage;
+    if (C.languages.indexOf(lang) < 0) lang = C.languages[0];
+    state.lang = lang; dict = I18N[lang] || I18N.en;
+    $('#mapsLink').href = C.mapsUrl;
+    applyStatuses(null);
+    applyI18n();
+    loadStatuses();
+    layoutMap(true);
+    if (urlLang) { store.set('lang', urlLang); session.set('langChosen', urlLang); }
+    if (gateNeeded(urlLang)) openGate(false);
+    else { root.classList.remove('gate-open'); gateResolve(); }
+
+    var rz = 0;
+    window.addEventListener('resize', function () {
+      cancelAnimationFrame(rz);
+      rz = requestAnimationFrame(function () { layoutMap(false); placeGarageAnchor(); onScroll(); });
+    });
+    if (coverQuery.addEventListener) coverQuery.addEventListener('change', function () { layoutMap(true); onScroll(); });
+    var pageLoaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); });
+    pageLoaded.then(function () {
+      setTimeout(startHeroVideo, 150);
+      setTimeout(loadStills, 900);
+    });
+    // on wide screens the first scroll goes straight into V2, so have the journey ready once the language is chosen
+    Promise.all([pageLoaded, gateClosed]).then(function () { return wait(1500); }).then(function () { if (map.cover && !saveData()) startLoads(); });
+    onScroll();
+    renderJourney(journeyProgress());
+    if (location.hash && location.hash.length > 1) {
+      var y0 = targetY(location.hash);
+      if (y0 != null) setTimeout(function () { window.scrollTo(0, y0); onScroll(); startLoads(); }, 0);
+    }
   }
+  init();
 })();

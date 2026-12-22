@@ -6,15 +6,17 @@ Websites of our four properties in Wervik and Komen. Static pages for GitHub Pag
 | --- | --- |
 | `/` (`index.html`) | **The hub**: the map with all four properties. Visitors choose their language here first |
 | `/lago-maggiore/` | The Residentie Lago Maggiore site (explore the building, floor by floor) |
-| `/s-park/` | The S-Park page (garage map, scroll journey, request form). English only |
+| `/s-park/` | The S-Park page (garage map, scroll journey, request form) |
 
 Residentie Lago di Como and Résidence Maison Blanche link to their current websites for now.
 
 ## Language
 
-The hub opens with a language screen (Nederlands, Français, English). The choice is remembered in the browser and carried into the Lago Maggiore site, which then opens straight in that language. The "Explore" button for Lago Maggiore also passes it on (`lago-maggiore/?lang=nl`). The flag button in either header changes the language again.
+The hub opens with a language screen (Nederlands, Français, English). The choice is remembered in the browser and carried into the Lago Maggiore and S-Park pages, which then open straight in that language. Their "Explore" buttons also pass it on (`lago-maggiore/?lang=nl`, `s-park/?lang=nl`). The flag button in any header changes the language again, and someone who lands on Lago Maggiore or S-Park first gets the same language screen there.
 
-A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens either page straight in that language.
+Lago Maggiore and S-Park both have an **All residences** button at the top left that goes back to the hub (on smaller screens it shows only its arrow), and a link back in the footer.
+
+A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that language.
 
 ## Statuses (for the CRM)
 
@@ -45,7 +47,7 @@ Allowed values: `"Available"` (green), `"Few left"` (amber), `"Fully booked"` (g
 | `assets/css/hub.css` | Styling (same look as the Lago Maggiore site) |
 | `assets/map/` | The map (`hub-map-*.webp`, 3 sizes), the four building icons cut out of their background (`icon-*.webp`), and the share image (`og.jpg`) |
 | `assets/photos/` | Photos on the cards |
-| `assets/fonts/` | Cormorant Garamond and Jost (SIL Open Font License) |
+| `assets/fonts/` | Arimo, the font of all three sites (SIL Open Font License) |
 
 Marker positions are in pixels of the original 5440 × 3060 map, taken from the coloured dots in `hub-map copy.png`.
 
@@ -83,14 +85,15 @@ Everything is inside `s-park/`.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The page: garage map, Explore journey, inside a garage, practical information, address and directions, request form |
+| `index.html` | The page: garage map, Explore journey, inside a garage, practical information, address and directions, request form (English text in the HTML, replaced by the chosen language) |
 | `garages.json` | **CRM hook**: one entry per garage, see below |
-| `assets/js/config.js` | Settings: price, form address, Google Maps link, which videos and stills the journey uses |
-| `assets/js/garage-shapes.js` | Where each of the 75 garages sits on the map (drawn over the hero video) |
-| `assets/js/app.js` | Map, hover labels, pan and zoom on phones, scroll journey, request form |
+| `assets/js/config.js` | Settings: languages and the language screen, price, form address, Google Maps link, which videos and stills the journey uses |
+| `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All S-Park text, one file per language, same keys in each. The French version uses the French place names (Comines, Comines-Warneton) |
+| `assets/js/garage-shapes.js` | Where each of the 75 garages sits on the map (drawn over the hero video, along the edges of each roof) |
+| `assets/js/app.js` | Languages, map, hover labels, pan and zoom on phones, scroll journey, request form |
 | `assets/css/s-park.css` | Styling (same look as the Lago Maggiore site) |
 | `assets/img/` | Stills as WebP, the logo cut out of its white background, favicon, share image (`og.jpg`). `map-poster-*` is A2 lined up exactly with the hero video |
-| `assets/video/` | V1 (hero loop) and V2–V5 (journey), each at 1080p and 720p, all under 25 MB |
+| `assets/video/` | V1 (hero loop) and V2–V6 (journey), each at 1080p and 720p, all under 25 MB |
 
 **Availability (`s-park/garages.json`)**: one entry per garage, for example
 
@@ -100,9 +103,11 @@ Everything is inside `s-park/`.
 
 `status` is `"free"` (green on the map, listed under "Free now", can be requested) or `"rented"` (grey). Rows and numbers follow the plan: S1/0–19, S2/1–19, S3/1–19, S4/1–17. The page and the hub read the file every time they open. The page never shows tenant names or payment information, only a garage's number and whether it is free.
 
-**Garage requests** go to Formspree (`formEndpoint` in `config.js`) with the fields name, email, phone, garage, start_date, message and a hidden `property: S-Park`.
+**Garage requests** go to Formspree (`formEndpoint` in `config.js`) with the fields name, email, phone, garage, start_date, message, a hidden `property: S-Park` and the visitor's `language`.
 
-**V6 (a door opens)**: `V6-door-opens.mp4` wasn't in `s-park/renders` yet, so that step fades from E4 into I1 for now. When the video exists, encode it like the others (`V6-door-opens-1080-scrub.mp4` and `-720-scrub.mp4` in `s-park/assets/video/`) and replace `null` with `'V6-door-opens'` in `config.js`.
+**On wide screens** the map lies on top of the first frame of V2: the first bit of scrolling fades the garages, the panel and the loop away and carries straight on into the aerial video. On phones the map stays a section of its own, and V2 is already rising as the journey slides in under it.
+
+**V6 (a door opens)** ends the journey in front of the open garage. The videos come out a touch wider than the stills, so the page zooms V6 very slightly as you scroll (the fourth item of its line in `config.js`): its last frame lands exactly on I1 and the garage view takes over without a jump.
 
 The journey videos have every frame as a keyframe at 24 frames per second and are held in memory, so they play forwards as you scroll down and backwards as you scroll up.
 

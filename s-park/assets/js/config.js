@@ -14,10 +14,19 @@
  *   journey: the scroll videos, in order. Every frame is a keyframe (…-scrub.mp4), so they can be
  *            played backwards as visitors scroll up. null = no video yet: the page then fades
  *            between the stills on either side of that step instead.
- * The fifth step (a door opens) has no video yet: V6-door-opens.mp4 was not in s-park/renders.
- * When it exists, encode it like the others and put 'V6-door-opens' in place of null.
+ * A fourth item { sx, sy, tx, ty } lines a video's last frame up with the still that follows it: the
+ * videos come out a touch wider than the stills, so the page zooms the clip gently towards the still
+ * (scale sx × sy, shift tx / ty of the picture's width / height) and the hand-over shows no jump.
  */
 window.SP_CONFIG = {
+  // Languages: the texts live in assets/js/i18n/nl.js, fr.js and en.js (same keys in each).
+  // The language screen works as on Lago Maggiore: 'session' = at the start of every visit unless a
+  // language was already chosen on the hub or Lago Maggiore; 'first' = first visit only; false = never.
+  // A link with ?lang=nl, ?lang=fr or ?lang=en opens the page in that language without the screen.
+  languages: ['nl', 'fr', 'en'],
+  defaultLanguage: 'en',
+  languageGate: 'session',
+
   property: 'S-Park',
   price: 65,                       // € a month, VAT included
   garagesUrl: 'garages.json',
@@ -32,7 +41,8 @@ window.SP_CONFIG = {
       ['V3-down-to-street',   'A1-aerial',       'E1-entrance'],
       ['V4-through-the-gate', 'E1-entrance',     'E3-inside-gate'],
       ['V5-into-the-rows',    'E3-inside-gate',  'E4-between-rows'],
-      [null,                  'E4-between-rows', 'I1-garage-car']   // V6-door-opens
+      ['V6-door-opens',       'E4-between-rows', 'I1-garage-car',
+        { sx: 1.01161, sy: 1.03285, tx: 0.00929, ty: 0.01604 }]       // measured: V6's last frame onto I1
     ]
   }
 };

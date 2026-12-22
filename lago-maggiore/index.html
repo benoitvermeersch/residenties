@@ -17,8 +17,7 @@
     if (!/[?&]lang=(nl|fr|en)\b/.test(location.search) && !sessionStorage.getItem('lm.langChosen')) document.documentElement.classList.add('gate-open');
   } catch (e) { /* storage blocked: app.js decides */ }
 </script>
-<link rel="preload" href="assets/fonts/cormorant-garamond-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/arimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/img/sunset/E2-hero-frame-2560.webp" as="image" media="(min-width: 1000px)">
 <link rel="preload" href="assets/img/sunset/E2-hero-frame-1280.webp" as="image" media="(max-width: 999px)">
 <link rel="stylesheet" href="assets/css/site.css">
@@ -67,10 +66,13 @@
 <a class="skip-link" href="#residence" data-i18n="skip.content">Skip to content</a>
 
 <header class="site-header" id="siteHeader">
-  <a class="brand" href="#top" aria-label="Residentie Lago Maggiore, back to the top" data-i18n-aria="brand.home">
-    <span class="brand-name">Lago Maggiore</span>
-    <span class="brand-sub" data-i18n="brand.sub">Residentie · Wervik</span>
-  </a>
+  <div class="header-start">
+    <a class="hub-btn" href="../" aria-label="All residences" data-i18n-aria="header.hub" title="All residences" data-i18n-title="header.hub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span data-i18n="header.hub">All residences</span></a>
+    <a class="brand" href="#top" aria-label="Residentie Lago Maggiore, back to the top" data-i18n-aria="brand.home">
+      <span class="brand-name">Lago Maggiore</span>
+      <span class="brand-sub" data-i18n="brand.sub">Residentie · Wervik</span>
+    </a>
+  </div>
   <nav class="floor-tabs" id="floorTabs" aria-label="Floors"></nav>
   <nav class="section-nav" aria-label="Sections" data-i18n-aria="nav.sections">
     <a href="#residence" data-i18n="nav.residence">The residence</a>
