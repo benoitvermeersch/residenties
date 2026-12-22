@@ -9,6 +9,7 @@ window.SP_I18N.fr = {
 
   'skip.content': 'Aller au contenu',
   'brand.home': 'S-Park – retour au plan',
+  'brand.sub': 'Garage · Comines',
   'header.hub': 'Toutes les résidences',
   'lang.label': 'Langue',
   'nav.sections': 'Rubriques',

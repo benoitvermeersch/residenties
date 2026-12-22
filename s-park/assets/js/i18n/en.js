@@ -8,6 +8,7 @@ window.SP_I18N.en = {
 
   'skip.content': 'Skip to content',
   'brand.home': 'S-Park – back to the map',
+  'brand.sub': 'Garage · Komen',
   'header.hub': 'All residences',
   'lang.label': 'Language',
   'nav.sections': 'Sections',

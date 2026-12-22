@@ -14,7 +14,7 @@ Residentie Lago di Como and Résidence Maison Blanche link to their current webs
 
 The hub opens with a language screen (Nederlands, Français, English). The choice is remembered in the browser and carried into the Lago Maggiore and S-Park pages, which then open straight in that language. Their "Explore" buttons also pass it on (`lago-maggiore/?lang=nl`, `s-park/?lang=nl`). The flag button in any header changes the language again, and someone who lands on Lago Maggiore or S-Park first gets the same language screen there.
 
-Lago Maggiore and S-Park both have an **All residences** button at the top left that goes back to the hub (on smaller screens it shows only its arrow), and a link back in the footer.
+Lago Maggiore and S-Park both have an **All residences** arrow button at the top left that goes back to the hub, and a link back in the footer.
 
 A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that language.
 

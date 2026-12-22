@@ -8,6 +8,7 @@ window.SP_I18N.nl = {
 
   'skip.content': 'Naar de inhoud',
   'brand.home': 'S-Park – terug naar de kaart',
+  'brand.sub': 'Garage · Komen',
   'header.hub': 'Alle residenties',
   'lang.label': 'Taal',
   'nav.sections': 'Rubrieken',
