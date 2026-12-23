@@ -51,13 +51,12 @@ window.HUB = {
       link: { internal: 'maison-blanche/' }
     },
     's-park': {
-      name: { nl: 'S-Park', fr: 'S-Park', en: 'S-Park' },
-      short: 'S-Park',
-      kind: 'garages',
+      name: { nl: 'S-Park garagecomplex', fr: 'Complexe de garages S-Park', en: 'S-Park garage complex' },
+      short: 'S-Park',      // on the map
       town: 'komen',
       address: 'Rue de la Gare 13, 7780 Komen',
       icon: 'assets/map/icon-s-park.webp',
-      photo: null,      // no photo yet: the card shows the building model instead
+      photo: 'assets/photos/s-park-960.webp',
       link: { internal: 's-park/' },
       // the status reads "3 garages free" from this file (the page's own availability list)
       garagesFile: 's-park/garages.json'

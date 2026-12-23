@@ -32,8 +32,6 @@ window.LM_I18N.nl = {
   'hero.stat.size': 'Woonoppervlakte',
   'hero.stat.floors': 'Verdiepingen',
   'hero.scroll': 'Scroll en ontdek de residentie',
-  'hero.hint': 'Beweeg over een verdieping om ze te ontdekken',
-  'hero.hint.touch': 'Tik op een verdieping om ze te ontdekken',
 
   'journey.1.title': 'Een wit huis aan de straat',
   'journey.1.text': 'Witte crepi, glazen balustrades en donkere dakpannen, aan de Ten Brielensteenweg 58 in Komen.',
@@ -66,7 +64,6 @@ window.LM_I18N.nl = {
   'floor.shapes': 'Appartementen op deze verdieping',
   'floor.panLeft': 'Toon meer links',
   'floor.panRight': 'Toon meer rechts',
-  'plan.parking': 'Overdekte parking',
   'transition.skip': 'Overslaan',
   'transition.loading': 'Laden',
 
@@ -173,7 +170,7 @@ window.LM_I18N.nl = {
   'form.message': 'Bericht',
   'form.message.placeholder': 'Voorkeursdagen of -uren, vragen…',
   'form.required': 'verplicht',
-  'form.invalid': 'Vul uw naam en een geldig e-mailadres in.',
+  'form.invalid': 'Vul uw naam, een geldig e-mailadres en uw telefoonnummer in.',
   'form.privacy': 'We gebruiken uw gegevens enkel om uw bezoek te plannen. Ze bereiken ons via Formspree.',
   'form.send': 'Verstuur',
   'form.sending': 'Bezig met versturen…',

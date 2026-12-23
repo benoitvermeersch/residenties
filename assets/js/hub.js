@@ -268,8 +268,8 @@
     return '<article class="pc-item">' +
       '<div class="pc-media">' + media + '</div>' +
       '<div class="pc-body">' +
-        '<p class="eyebrow">' + esc(p.kind ? t('kind.' + p.kind) : townName(p)) + '</p>' +
-        '<h3' + (headingId ? ' id="' + headingId + '" tabindex="-1"' : '') + '>' + esc(propName(p)) + '</h3>' +
+        '<p class="eyebrow">' + esc(townName(p)) + '</p>' +
+        '<h3' + (headingId ? ' id="' + headingId + '" tabindex="-1"' : '') + '>' + esc(propName(p)).replace('S-Park', '<span class="nowrap">S-Park</span>') + '</h3>' +
         '<p class="pc-address"><span class="sr-only">' + esc(t('card.address')) + ': </span>' + esc(p.address) + '</p>' +
         statusHTML(id) +
         '<div class="pc-actions">' + exploreHTML(p) + '</div>' +

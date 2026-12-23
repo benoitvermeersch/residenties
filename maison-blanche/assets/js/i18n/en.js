@@ -33,8 +33,6 @@ window.LM_I18N.en = {
   'hero.stat.size': 'Living space',
   'hero.stat.floors': 'Floors',
   'hero.scroll': 'Scroll to discover the residence',
-  'hero.hint': 'Hover a floor to explore it',
-  'hero.hint.touch': 'Tap a floor to explore it',
 
   'journey.1.title': 'A white house on the street',
   'journey.1.text': 'White render, glass balustrades and dark roof tiles, at Ten Brielensteenweg 58 in Komen.',
@@ -67,7 +65,6 @@ window.LM_I18N.en = {
   'floor.shapes': 'Apartments on this floor',
   'floor.panLeft': 'Show more to the left',
   'floor.panRight': 'Show more to the right',
-  'plan.parking': 'Covered parking',
   'transition.skip': 'Skip',
   'transition.loading': 'Loading',
 
@@ -174,7 +171,7 @@ window.LM_I18N.en = {
   'form.message': 'Message',
   'form.message.placeholder': 'Preferred days or times, questions…',
   'form.required': 'required',
-  'form.invalid': 'Please fill in your name and a valid email address.',
+  'form.invalid': 'Please fill in your name, a valid email address and your phone number.',
   'form.privacy': 'We use your details only to arrange your viewing. They reach us through Formspree.',
   'form.send': 'Send request',
   'form.sending': 'Sending…',

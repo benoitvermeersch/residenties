@@ -169,7 +169,7 @@ window.LM_I18N.fr = {
   'form.message': 'Message',
   'form.message.placeholder': 'Jours ou heures de préférence, questions…',
   'form.required': 'obligatoire',
-  'form.invalid': 'Veuillez indiquer votre nom et une adresse e-mail valide.',
+  'form.invalid': 'Veuillez indiquer votre nom, une adresse e-mail valide et votre numéro de téléphone.',
   'form.privacy': 'Nous utilisons vos données uniquement pour organiser votre visite. Elles sont envoyées via Formspree à info@residentie-lago-maggiore.be.',
   'form.send': 'Envoyer',
   'form.sending': 'Envoi en cours…',

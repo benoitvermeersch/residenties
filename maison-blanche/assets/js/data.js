@@ -6,7 +6,6 @@
  *  - floor `zone`: the floor on the hero picture (A1, also the first frame of the hero loop
  *    and of the fly-ins)
  *  - unit `shape`: the apartment on its floor plan (C0, C1, C2; the garden is at the bottom)
- *  - `planLabels`: small text on a plan that is not an apartment
  * Door numbers in the "Your own front door" section are in % of the picture (left, top).
  * Text for names and descriptions lives in assets/js/i18n/<lang>.js.
  */
@@ -65,11 +64,6 @@ window.LM_DATA = {
     { code: '9', floor: 'f2', side: 'garden', bedrooms: 2, size: 89.76, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_9.pdf',
       shape: '647,741 1275,741 1275,1255 1237,1255 1237,1363 935,1363 935,1255 647,1255' }
   ],
-
-  // Text on a plan that is not an apartment (key in the i18n files, position in px of 2560 x 1440)
-  planLabels: {
-    gf: [{ key: 'plan.parking', x: 1130, y: 1000 }]
-  },
 
   // "Your own front door": the walkway picture of each floor, with the apartment numbers on the front doors
   doors: {

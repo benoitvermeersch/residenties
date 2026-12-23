@@ -6,7 +6,7 @@ Websites of our four properties in Wervik and Komen. Static pages for GitHub Pag
 | --- | --- |
 | `/` (`index.html`) | **The hub**: the map with all four properties. Visitors choose their language here first |
 | `/lago-maggiore/` | The Residentie Lago Maggiore site (explore the building, floor by floor) |
-| `/s-park/` | The S-Park page (garage map, scroll journey, request form) |
+| `/s-park/` | The S-Park page (garage map, scroll journey, viewing form) |
 | `/maison-blanche/` | The Résidence Maison Blanche site (explore the house, floor by floor) |
 
 Residentie Lago di Como links to its current website for now.
@@ -16,6 +16,8 @@ Residentie Lago di Como links to its current website for now.
 The hub opens with a language screen (Nederlands, Français, English). The choice is remembered in the browser and carried into the Lago Maggiore, Maison Blanche and S-Park pages, which then open straight in that language. Their "Explore" buttons also pass it on (`lago-maggiore/?lang=nl`, `maison-blanche/?lang=nl`, `s-park/?lang=nl`). The flag button in any header changes the language again, and someone who lands on one of these pages first gets the same language screen there.
 
 Lago Maggiore, Maison Blanche and S-Park all have an **All residences** arrow button at the top left that goes back to the hub, and a link back in the footer.
+
+**The same on every project:** the button at the top right ("Plan een bezoek" / "Réserver une visite" / "Book a viewing", keys `book` and `book.short`), and name, email and phone number are required in every form. All three show their logo (`assets/img/logo.svg`, transparent, from L2) in the header, on the language screen and in the footer, and use part of it as the tab icon. The logo styles are the same block at the end of `site.css` (Lago Maggiore and Maison Blanche) and `s-park.css`. Lago Maggiore's logo stands a little taller (class `logo-tall`), because its name is small under the drawing.
 
 A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that language.
 
@@ -86,14 +88,14 @@ Everything is inside `s-park/`.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The page: garage map, Explore journey, inside a garage, practical information, address and directions, request form (English text in the HTML, replaced by the chosen language) |
+| `index.html` | The page: garage map, Explore journey, inside a garage, practical information, address and directions, viewing form (English text in the HTML, replaced by the chosen language) |
 | `garages.json` | **CRM hook**: one entry per garage, see below |
 | `assets/js/config.js` | Settings: languages and the language screen, price, form address, Google Maps link, which videos and stills the journey uses |
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All S-Park text, one file per language, same keys in each. The French version uses the French place names (Comines, Comines-Warneton) |
 | `assets/js/garage-shapes.js` | Where each of the 75 garages sits on the map (drawn over the hero video, along the edges of each roof) |
-| `assets/js/app.js` | Languages, map, hover labels, pan and zoom on phones, scroll journey, request form |
+| `assets/js/app.js` | Languages, map, hover labels, pan and zoom on phones, scroll journey, viewing form |
 | `assets/css/s-park.css` | Styling (same look as the Lago Maggiore site) |
-| `assets/img/` | Stills as WebP, the logo cut out of its white background, favicon, share image (`og.jpg`). `map-poster-*` is A2 lined up exactly with the hero video |
+| `assets/img/` | Stills as WebP, the logo (`logo.svg`, from L2), favicon, share image (`og.jpg`). `map-poster-*` is A2 lined up exactly with the hero video |
 | `assets/video/` | V1 (hero loop) and V2–V6 (journey), each at 1080p and 720p, all under 25 MB |
 
 **Availability (`s-park/garages.json`)**: one entry per garage, for example
@@ -102,9 +104,9 @@ Everything is inside `s-park/`.
 {"row": "S2", "number": 7, "status": "free"}
 ```
 
-`status` is `"free"` (green on the map, listed under "Free now", can be requested) or `"rented"` (grey). Rows and numbers follow the plan: S1/0–19, S2/1–19, S3/1–19, S4/1–17. The page and the hub read the file every time they open. The page never shows tenant names or payment information, only a garage's number and whether it is free.
+`status` is `"free"` (green on the map, listed under "Free now", opens the viewing form) or `"rented"` (grey). Rows and numbers follow the plan: S1/0–19, S2/1–19, S3/1–19, S4/1–17. The page and the hub read the file every time they open. The page never shows tenant names or payment information, only a garage's number and whether it is free.
 
-**Garage requests** go to Formspree (`formEndpoint` in `config.js`) with the fields name, email, phone, garage, start_date, message, a hidden `property: S-Park` and the visitor's `language`.
+**Viewing requests** go to Formspree (`formEndpoint` in `config.js`) with the fields name, email, phone, garage, message, a hidden `property: S-Park`, a subject in the visitor's language ("Viewing request – S-Park") and the visitor's `language`. The form is the same as on the residences, with the preferred garage in place of the preferred apartment.
 
 **On wide screens** the map lies on top of the first frame of V2: the first bit of scrolling fades the garages, the panel and the loop away and carries straight on into the aerial video. On phones the map stays a section of its own, and V2 is already rising as the journey slides in under it.
 
@@ -120,11 +122,11 @@ Everything is inside `maison-blanche/`. It is built on the Lago Maggiore site: t
 | --- | --- |
 | `index.html` | The page (English text in the HTML, replaced by the chosen language) |
 | `assets/js/config.js` | Settings: languages and the language screen, form address, contact details |
-| `assets/js/data.js` | The three floors (outlines on the hero picture), the nine apartments (floor, side, bedrooms, size, terrace, outline on the plan, which interiors), the "Covered parking" label, the door numbers per floor, and the order of the scroll journey |
+| `assets/js/data.js` | The three floors (outlines on the hero picture), the nine apartments (floor, side, bedrooms, size, terrace, outline on the plan, which interiors), the door numbers per floor, and the order of the scroll journey |
 | `assets/js/availability.js` | **CRM hook**: returns `{}` for now, so nothing about availability or rent is shown. Same format as Lago Maggiore, keyed by apartment number (`'1'` to `'9'`) |
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Comines for Komen |
 | `assets/js/app.js` | Hero loop and floors, fly-ins, plans, apartment cards, interiors, scroll journey, front-door switch, table, booking form |
-| `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096). Also the favicon and the share image (`og.jpg`, from A1) |
+| `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096). Also the logo (`logo.svg`, from L2), the favicon (the MB of the logo) and the share image (`og.jpg`, from A1) |
 | `assets/video/sunset/` | V1 (hero loop) and V3–V8 (scroll journey, every frame a keyframe, 24 fps) at 1080p and 720p; V2a/b/c are the fly-ins to floor 2, floor 1 and the ground floor, sped up to 2.4 s at 60 fps like Lago Maggiore's, with `-rev` copies for the way back. All under 25 MB |
 
 **How it works.** The page opens on A1 with the V1 loop; the camera in V1 does not move, so the three floors drawn on A1 fit every frame. Hover or tap a floor (or use the tabs or the picker) and V2a, V2b or V2c flies into its plan (C2, C1, C0). Between plans the page fades from one plan to the other, since they share the same framing. Scrolling down plays V3 to V8 one after the other (backwards when scrolling up), with a short stop and a caption on each still in between. The videos came out a touch wider than the stills, so the web versions are trimmed to the stills' exact framing: each video starts and ends precisely on its still. V5 and V6 do not start on the still before them, so they fade in over it.

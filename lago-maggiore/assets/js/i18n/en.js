@@ -170,7 +170,7 @@ window.LM_I18N.en = {
   'form.message': 'Message',
   'form.message.placeholder': 'Preferred days or times, questions…',
   'form.required': 'required',
-  'form.invalid': 'Please fill in your name and a valid email address.',
+  'form.invalid': 'Please fill in your name, a valid email address and your phone number.',
   'form.privacy': 'We use your details only to arrange your viewing. They are sent through Formspree to info@residentie-lago-maggiore.be.',
   'form.send': 'Send request',
   'form.sending': 'Sending…',

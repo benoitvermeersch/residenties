@@ -53,8 +53,7 @@
 <div class="lang-gate" id="langGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gate-panel">
     <button type="button" class="btn-icon gate-close" id="gateClose" aria-label="Close" data-i18n-aria="interior.close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <p class="gate-brand">Maison Blanche</p>
-    <p class="gate-sub">Résidence · Komen</p>
+    <img class="gate-logo" src="assets/img/logo.svg" alt="Maison Blanche" width="1692" height="1033">
     <h2 class="gate-title" id="gateTitle"><span class="sr-only"><span lang="nl">Kies uw taal</span> · <span lang="fr">Choisissez votre langue</span> · <span lang="en">Choose your language</span></span></h2>
     <div class="gate-choices" id="gateChoices">
       <button type="button" data-lang="nl" lang="nl"><svg class="flag" aria-hidden="true"><use href="#flag-nl"/></svg><span>Nederlands</span></button>
@@ -70,7 +69,7 @@
   <div class="header-start">
     <a class="hub-btn" href="../" aria-label="All residences" data-i18n-aria="header.hub" title="All residences" data-i18n-title="header.hub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></a>
     <a class="brand" href="#top" aria-label="Résidence Maison Blanche, back to the top" data-i18n-aria="brand.home">
-      <span class="brand-name">Maison Blanche</span>
+      <img class="brand-logo" src="assets/img/logo.svg" alt="Maison Blanche" width="1692" height="1033">
       <span class="brand-sub" data-i18n="brand.sub">Résidence · Komen</span>
     </a>
   </div>
@@ -113,7 +112,6 @@
               <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
           </defs>
-          <g class="plan-labels" id="planLabels" aria-hidden="true"></g>
         </svg>
         <svg class="floor-zones" id="floorZones" viewBox="0 0 2560 1440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
@@ -136,7 +134,6 @@
         </dl>
       </div>
 
-      <p class="hero-hint" id="heroHint"><span data-i18n="hero.hint">Hover a floor to explore it</span></p>
       <a class="scroll-cue" id="scrollCue" href="#residence"><span data-i18n="hero.scroll">Scroll to discover the residence</span><span class="cue-line" aria-hidden="true"></span></a>
 
       <div class="journey-copy" id="journeyCopy">
@@ -319,7 +316,7 @@
 <footer class="site-footer">
   <div class="footer-grid">
     <div>
-      <p class="brand-name">Maison Blanche</p>
+      <img class="footer-logo" src="assets/img/logo.svg" alt="Maison Blanche" width="1692" height="1033" loading="lazy">
       <p><a class="hub-link" href="../" data-i18n="footer.hub">← All our properties</a></p>
       <p data-i18n="contact.addressValue">Ten Brielensteenweg 58, 7780 Komen</p>
       <p><a href="mailto:info@residence-maison-blanche.be">info@residence-maison-blanche.be</a> · <a href="tel:+32479306000">+32 479 30 60 00</a></p>
@@ -375,8 +372,8 @@
         <input id="f-email" name="email" type="email" autocomplete="email" required>
       </div>
       <div class="field">
-        <label for="f-phone" data-i18n="form.phone">Phone</label>
-        <input id="f-phone" name="phone" type="tel" autocomplete="tel">
+        <label for="f-phone"><span data-i18n="form.phone">Phone</span> <span class="req" data-i18n="form.required">required</span></label>
+        <input id="f-phone" name="phone" type="tel" autocomplete="tel" required>
       </div>
     </div>
     <div class="field">

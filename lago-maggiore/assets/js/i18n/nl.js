@@ -169,7 +169,7 @@ window.LM_I18N.nl = {
   'form.message': 'Bericht',
   'form.message.placeholder': 'Voorkeursdagen of -uren, vragen…',
   'form.required': 'verplicht',
-  'form.invalid': 'Vul uw naam en een geldig e-mailadres in.',
+  'form.invalid': 'Vul uw naam, een geldig e-mailadres en uw telefoonnummer in.',
   'form.privacy': 'We gebruiken uw gegevens enkel om uw bezoek te plannen. Ze worden via Formspree verstuurd naar info@residentie-lago-maggiore.be.',
   'form.send': 'Verstuur',
   'form.sending': 'Bezig met versturen…',

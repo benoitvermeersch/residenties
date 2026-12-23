@@ -32,8 +32,6 @@ window.LM_I18N.fr = {
   'hero.stat.size': 'Surface habitable',
   'hero.stat.floors': 'Étages',
   'hero.scroll': 'Faites défiler pour découvrir la résidence',
-  'hero.hint': 'Survolez un étage pour le découvrir',
-  'hero.hint.touch': 'Touchez un étage pour le découvrir',
 
   'journey.1.title': 'Une maison blanche côté rue',
   'journey.1.text': 'Crépi blanc, garde-corps en verre et tuiles sombres, au Ten Brielensteenweg 58 à Comines.',
@@ -66,7 +64,6 @@ window.LM_I18N.fr = {
   'floor.shapes': 'Appartements de cet étage',
   'floor.panLeft': 'Voir plus à gauche',
   'floor.panRight': 'Voir plus à droite',
-  'plan.parking': 'Parking couvert',
   'transition.skip': 'Passer',
   'transition.loading': 'Chargement',
 
@@ -173,7 +170,7 @@ window.LM_I18N.fr = {
   'form.message': 'Message',
   'form.message.placeholder': 'Jours ou heures de préférence, questions…',
   'form.required': 'obligatoire',
-  'form.invalid': 'Veuillez indiquer votre nom et une adresse e-mail valide.',
+  'form.invalid': 'Veuillez indiquer votre nom, une adresse e-mail valide et votre numéro de téléphone.',
   'form.privacy': 'Nous utilisons vos données uniquement pour organiser votre visite. Elles nous parviennent via Formspree.',
   'form.send': 'Envoyer',
   'form.sending': 'Envoi en cours…',

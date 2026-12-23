@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S-Park – 75 garages in the centre of Komen</title>
-<meta name="description" content="S-Park, Rue de la Gare 13, 7780 Komen-Waasten: 75 garages in the centre of Komen at €65 a month including VAT, with 24/7 access and no minimum rental period. See which garages are free and send a request.">
+<meta name="description" content="S-Park, Rue de la Gare 13, 7780 Komen-Waasten: 75 garages in the centre of Komen at €65 a month including VAT, with 24/7 access and no minimum rental period. See which garages are free and book a viewing.">
 <meta name="theme-color" content="#12100D">
 <meta property="og:type" content="website">
 <meta property="og:title" content="S-Park – 75 garages in the centre of Komen">
@@ -51,7 +51,7 @@
 <div class="lang-gate" id="langGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gate-panel">
     <button type="button" class="btn-icon gate-close" id="gateClose" aria-label="Close" data-i18n-aria="close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <span class="logo-plate gate-logo"><img src="assets/img/logo.webp" alt="S-Park" width="605" height="220"></span>
+    <img class="gate-logo" src="assets/img/logo.svg" alt="S-Park" width="2950" height="980">
     <h2 class="gate-title" id="gateTitle"><span class="sr-only"><span lang="nl">Kies uw taal</span> · <span lang="fr">Choisissez votre langue</span> · <span lang="en">Choose your language</span></span></h2>
     <div class="gate-choices" id="gateChoices">
       <button type="button" data-lang="nl" lang="nl"><svg class="flag" aria-hidden="true"><use href="#flag-nl"/></svg><span>Nederlands</span></button>
@@ -67,7 +67,7 @@
   <div class="header-start">
     <a class="hub-btn" href="../" aria-label="All residences" data-i18n-aria="header.hub" title="All residences" data-i18n-title="header.hub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></a>
     <a class="brand" href="#top" aria-label="S-Park – back to the map" data-i18n-aria="brand.home">
-      <span class="logo-plate"><img src="assets/img/logo.webp" alt="S-Park" width="605" height="220"></span>
+      <img class="brand-logo" src="assets/img/logo.svg" alt="S-Park" width="2950" height="980">
       <span class="brand-sub" data-i18n="brand.sub">Garage · Komen</span>
     </a>
   </div>
@@ -80,7 +80,7 @@
   </nav>
   <div class="header-actions">
     <button type="button" class="lang-btn" id="langBtn" aria-haspopup="dialog" aria-controls="langGate"><svg class="flag" aria-hidden="true"><use href="#flag-en"/></svg><span class="lang-code">EN</span></button>
-    <button type="button" class="btn btn-gold btn-small" data-request><span class="label-long" data-i18n="request">Request a garage</span><span class="label-short" data-i18n="request.short">Request</span></button>
+    <button type="button" class="btn btn-outline" data-request><span class="label-long" data-i18n="book">Book a viewing</span><span class="label-short" data-i18n="book.short">Book</span></button>
   </div>
 </header>
 
@@ -125,7 +125,7 @@
         </p>
         <div class="free-list" id="freeList" aria-live="polite"></div>
       </div>
-      <p class="map-hint" id="mapHint"><span class="hint-hover" data-i18n="hint.hover">Hover over a garage to see it · click a free one to request it</span><span class="hint-touch" data-i18n="hint.touch">Pinch or use + and − to zoom · drag to move · tap a free garage to request it</span></p>
+      <p class="map-hint" id="mapHint"><span class="hint-hover" data-i18n="hint.hover">Hover over a garage to see it · click a free one to book a viewing</span><span class="hint-touch" data-i18n="hint.touch">Pinch or use + and − to zoom · drag to move · tap a free garage to book a viewing</span></p>
       <a class="scroll-cue" href="#explore"><span data-i18n="scroll">Scroll to explore</span><span class="cue-line" aria-hidden="true"></span></a>
     </div>
   </section>
@@ -186,7 +186,7 @@
           <button type="button" role="radio" aria-checked="false" data-use="I2-garage-storage" data-i18n="garage.storage">Small car + storage</button>
         </div>
         <div class="garage-actions">
-          <button type="button" class="btn btn-gold" data-request data-i18n="garage.rent">Rent a garage like this</button>
+          <button type="button" class="btn btn-gold" data-request data-i18n="book">Book a viewing</button>
           <button type="button" class="btn btn-ghost" id="backToMap" data-i18n="garage.back">Back to the map</button>
         </div>
         <p class="garage-note" data-i18n="garage.note">€65 a month incl. VAT · 24/7 access with a key · no minimum rental period</p>
@@ -215,7 +215,7 @@
         </div>
       </dl>
       <div class="practical-cta">
-        <button type="button" class="btn btn-gold btn-large" data-request data-i18n="request">Request a garage</button>
+        <button type="button" class="btn btn-gold btn-large" data-request data-i18n="book">Book a viewing</button>
         <p class="free-now" id="freeNow"></p>
       </div>
     </div>
@@ -251,12 +251,12 @@
 <footer class="site-footer">
   <div class="footer-grid">
     <div>
-      <span class="logo-plate small"><img src="assets/img/logo.webp" alt="S-Park" width="605" height="220" loading="lazy"></span>
+      <img class="footer-logo" src="assets/img/logo.svg" alt="S-Park" width="2950" height="980" loading="lazy">
       <p class="muted" data-i18n="hero.tagline">Parking · Storage · Security</p>
     </div>
     <div>
       <p data-i18n="footer.address">Rue de la Gare 13, 7780 Komen-Waasten</p>
-      <p><a href="#" data-request-link data-i18n="request">Request a garage</a></p>
+      <p><a href="#" data-request-link data-i18n="book">Book a viewing</a></p>
     </div>
     <div>
       <p><a class="hub-link" href="../" data-i18n="footer.hub">← All residences</a></p>
@@ -269,10 +269,10 @@
 <dialog class="booking" id="request" aria-labelledby="requestTitle">
   <form class="booking-form" id="requestForm" action="https://formspree.io/f/xzegjjod" method="POST" novalidate>
     <div class="booking-head">
-      <h2 id="requestTitle" data-i18n="form.title">Request a garage</h2>
+      <h2 id="requestTitle" data-i18n="form.title">Book a viewing</h2>
       <button type="button" class="btn-icon" id="requestClose" aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
-    <p class="booking-intro" data-i18n="form.intro">€65 a month including VAT, no minimum rental period. Tell us who you are and when you would like to start; we will get back to you.</p>
+    <p class="booking-intro" data-i18n="form.intro">Tell us when suits you and which garage you would like to see. We will get back to you to arrange the viewing.</p>
     <div class="field">
       <label for="f-name"><span data-i18n="form.name">Name</span> <span class="req" data-i18n="form.required">required</span></label>
       <input id="f-name" name="name" type="text" autocomplete="name" required>
@@ -283,37 +283,31 @@
         <input id="f-email" name="email" type="email" autocomplete="email" required>
       </div>
       <div class="field">
-        <label for="f-phone" data-i18n="form.phone">Phone</label>
-        <input id="f-phone" name="phone" type="tel" autocomplete="tel">
-      </div>
-    </div>
-    <div class="field-row">
-      <div class="field">
-        <label for="f-garage" data-i18n="form.garage">Garage</label>
-        <select id="f-garage" name="garage"><option value="No preference">No preference</option></select>
-      </div>
-      <div class="field">
-        <label for="f-start" data-i18n="form.start">Start date</label>
-        <input id="f-start" name="start_date" type="date">
+        <label for="f-phone"><span data-i18n="form.phone">Phone</span> <span class="req" data-i18n="form.required">required</span></label>
+        <input id="f-phone" name="phone" type="tel" autocomplete="tel" required>
       </div>
     </div>
     <div class="field">
+      <label for="f-garage" data-i18n="form.garage">Preferred garage</label>
+      <select id="f-garage" name="garage"><option value="No preference">No preference</option></select>
+    </div>
+    <div class="field">
       <label for="f-message" data-i18n="form.message">Message</label>
-      <textarea id="f-message" name="message" rows="4" placeholder="Questions, or what you would like to keep in the garage…" data-i18n-placeholder="form.message.placeholder"></textarea>
+      <textarea id="f-message" name="message" rows="4" placeholder="Preferred days or times, questions…" data-i18n-placeholder="form.message.placeholder"></textarea>
     </div>
     <input type="hidden" name="property" value="S-Park">
-    <input type="hidden" name="_subject" value="Garage request – S-Park">
+    <input type="hidden" name="_subject" value="Viewing request – S-Park">
     <input type="hidden" name="language" value="en">
     <div class="hp" aria-hidden="true"><label for="f-gotcha" data-i18n="form.leaveEmpty">Leave this empty</label><input id="f-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
     <p class="form-status" id="formStatus" role="status"></p>
     <div class="booking-foot">
-      <p class="privacy" data-i18n="form.privacy">We use your details only to answer your request. They reach us through Formspree.</p>
+      <p class="privacy" data-i18n="form.privacy">We use your details only to arrange your viewing. They reach us through Formspree.</p>
       <button type="submit" class="btn btn-gold" id="formSubmit" data-i18n="form.send">Send request</button>
     </div>
   </form>
   <div class="booking-done" id="requestDone" hidden>
     <h2 data-i18n="form.success.title">Thank you</h2>
-    <p data-i18n="form.success">Your request has been sent. We will get back to you shortly.</p>
+    <p data-i18n="form.success">Your request has been sent. We will contact you shortly to arrange your viewing.</p>
     <button type="button" class="btn btn-outline" id="requestDoneClose" data-i18n="close">Close</button>
   </div>
 </dialog>

@@ -687,11 +687,9 @@
     }).join('');
     sel.selectedIndex = Math.max(0, opts.indexOf(keep || ''));
   }
-  function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   function openRequest(garage) {
     fillGarageSelect(garage || '');
     $('#f-garage').closest('.field').classList.toggle('is-picked', !!garage);
-    $('#f-start').min = today();
     form.hidden = false; $('#requestDone').hidden = true;
     $('#formStatus').textContent = '';
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
@@ -707,22 +705,23 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var ok = true, first = null;
-    ['#f-name', '#f-email'].forEach(function (s) {
-      var f = $(s), bad = !f.value.trim() || (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.value.trim()));
+    ['#f-name', '#f-email', '#f-phone'].forEach(function (s) {
+      var f = $(s), bad = !f.value.trim() || (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.value.trim())) ||
+        (f.type === 'tel' && f.value.replace(/\D/g, '').length < 8);   // enough digits to call back
       f.setAttribute('aria-invalid', bad ? 'true' : 'false');
       if (bad) { ok = false; first = first || f; }
     });
     var st = $('#formStatus');
     if (!ok) { st.textContent = t('form.invalid'); first.focus(); return; }
     var btn = $('#formSubmit');
-    btn.disabled = true; st.textContent = '';
+    btn.disabled = true; btn.textContent = t('form.sending'); st.textContent = '';
     fetch(C.formEndpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); })
       .then(function () {
         form.reset(); applyI18n(); form.hidden = true; $('#requestDone').hidden = false; $('#requestDoneClose').focus();
       })
       .catch(function () { st.textContent = t('form.error'); })
-      .then(function () { btn.disabled = false; });
+      .then(function () { btn.disabled = false; btn.textContent = t('form.send'); });
   });
 
   /* ---------------- start ---------------- */

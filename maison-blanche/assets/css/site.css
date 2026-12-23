@@ -467,3 +467,39 @@ dialog { color: var(--ivory); }
   .header-start { gap: 6px; }
   .brand-name { font-size: 11px; letter-spacing: 0.04em; }
 }
+
+/* ---------- the project's logo (assets/img/logo.svg, transparent): the same on Lago Maggiore, Maison Blanche and S-Park ----------
+   header, language screen and footer; always straight on the dark page, without a plate behind it */
+/* the logo stands centred above the line of text */
+.brand { gap: 6px; align-items: center; }
+.brand-logo { display: block; height: 46px; width: auto; max-width: none; filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.5)); }
+.brand-sub { font-size: 10.5px; line-height: 1; letter-spacing: 0.3em; margin-right: -0.3em; text-transform: uppercase; color: var(--ivory-2); white-space: nowrap; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7); }
+.gate-logo { display: block; height: 84px; width: auto; max-width: 100%; margin: 0 auto 30px; }
+.footer-logo { display: block; height: 58px; width: auto; margin: 0 0 16px; }
+/* Lago Maggiore: the name is small under the drawing, so its logo stands a little taller */
+.brand:has(.logo-tall) { gap: 4px; }
+.brand-logo.logo-tall { height: 60px; }
+.gate-logo.logo-tall { height: 116px; }
+.footer-logo.logo-tall { height: 80px; }
+/* the header's shade is a little deeper in the corner behind the logo, so it also reads over a pale sky */
+.site-header::before { background: radial-gradient(520px 126px at 130px 0, rgba(14, 11, 8, 0.6), rgba(14, 11, 8, 0.36) 45%, rgba(14, 11, 8, 0)), linear-gradient(180deg, rgba(14, 11, 8, 0.7), rgba(14, 11, 8, 0)); }
+@media (max-width: 900px) {
+  .brand { gap: 4px; }
+  .brand:has(.logo-tall) { gap: 3px; }
+  .brand-logo { height: 34px; }
+  .brand-logo.logo-tall { height: 43px; }
+  .site-header::before { background: radial-gradient(300px 100px at 90px 0, rgba(14, 11, 8, 0.6), rgba(14, 11, 8, 0.36) 45%, rgba(14, 11, 8, 0)), linear-gradient(180deg, rgba(14, 11, 8, 0.7), rgba(14, 11, 8, 0)); }
+  .brand-sub { font-size: 9px; letter-spacing: 0.24em; margin-right: -0.24em; }
+}
+@media (max-width: 640px) {
+  .gate-logo { height: 68px; margin-bottom: 24px; }
+  .gate-logo.logo-tall { height: 96px; }
+}
+@media (max-width: 400px) {
+  .brand-sub { display: block; font-size: 8.5px; letter-spacing: 0.12em; margin-right: -0.12em; }
+}
+@media (max-width: 340px) {
+  .brand-logo { height: 30px; }
+  .brand-logo.logo-tall { height: 41px; }
+  .brand-sub { font-size: 8px; letter-spacing: 0.06em; margin-right: -0.06em; }
+}

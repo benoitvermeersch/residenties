@@ -627,10 +627,8 @@
   function hideHint() { clearTimeout(hintTimer); $('#floorHint').classList.remove('is-on'); }
 
   /* apartment outlines on the plan */
-  var planLabels = $('#planLabels');
   function clearShapes() {
     $$('.unit', shapesSvg).forEach(function (g) { g.parentNode.removeChild(g); });
-    planLabels.textContent = '';
   }
   function renderShapes(id) {
     clearShapes();
@@ -647,25 +645,6 @@
       p.setAttribute('points', u.shape);
       g.appendChild(p);
       shapesSvg.appendChild(g);
-    });
-    // text on the plan that is not an apartment, such as the covered parking
-    ((D.planLabels || {})[id] || []).forEach(function (l) {
-      var plate = document.createElementNS(NS, 'rect');
-      plate.setAttribute('class', 'plan-label-plate');
-      planLabels.appendChild(plate);
-      var tx = document.createElementNS(NS, 'text');
-      tx.setAttribute('x', l.x); tx.setAttribute('y', l.y);
-      tx.setAttribute('class', 'plan-label');
-      tx.textContent = t(l.key);
-      planLabels.appendChild(tx);
-      // a dark plate behind the text, sized to it
-      try {
-        var bb = tx.getBBox();
-        if (bb.width) {
-          plate.setAttribute('x', bb.x - 22); plate.setAttribute('y', bb.y - 12);
-          plate.setAttribute('width', bb.width + 44); plate.setAttribute('height', bb.height + 24);
-        }
-      } catch (e) { /* not drawn yet */ }
     });
   }
   function shapeFor(code) { return shapesSvg.querySelector('.unit[data-code="' + code + '"]'); }
@@ -1035,9 +1014,10 @@
     e.preventDefault();
     var status = $('#formStatus');
     var bad = [];
-    ['f-name', 'f-email'].forEach(function (id) {
+    ['f-name', 'f-email', 'f-phone'].forEach(function (id) {
       var el = $('#' + id);
       var ok = el.value.trim() && el.checkValidity();
+      if (id === 'f-phone') ok = ok && el.value.replace(/\D/g, '').length >= 8;   // enough digits to call back
       el.setAttribute('aria-invalid', ok ? 'false' : 'true');
       if (!ok) bad.push(el);
     });
@@ -1498,7 +1478,6 @@
   /* ---------------- start ---------------- */
   function renderAll() {
     renderTabs(); renderStats(); renderTable(); renderSwitches(); fillApartmentSelect(); renderDoors();
-    $('#heroHint span').textContent = t(canHover() ? 'hero.hint' : 'hero.hint.touch');
     if (state.mode === 'floor' && state.floor) {
       var active = state.activeUnit;
       renderFloorUi(state.floor); renderShapes(state.floor);

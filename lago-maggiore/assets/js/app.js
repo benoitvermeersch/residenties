@@ -937,9 +937,10 @@
     e.preventDefault();
     var status = $('#formStatus');
     var bad = [];
-    ['f-name', 'f-email'].forEach(function (id) {
+    ['f-name', 'f-email', 'f-phone'].forEach(function (id) {
       var el = $('#' + id);
       var ok = el.value.trim() && el.checkValidity();
+      if (id === 'f-phone') ok = ok && el.value.replace(/\D/g, '').length >= 8;   // enough digits to call back
       el.setAttribute('aria-invalid', ok ? 'false' : 'true');
       if (!ok) bad.push(el);
     });
