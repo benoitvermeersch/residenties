@@ -7,14 +7,15 @@ Websites of our four properties in Wervik and Komen. Static pages for GitHub Pag
 | `/` (`index.html`) | **The hub**: the map with all four properties. Visitors choose their language here first |
 | `/lago-maggiore/` | The Residentie Lago Maggiore site (explore the building, floor by floor) |
 | `/s-park/` | The S-Park page (garage map, scroll journey, request form) |
+| `/maison-blanche/` | The Résidence Maison Blanche site (explore the house, floor by floor) |
 
-Residentie Lago di Como and Résidence Maison Blanche link to their current websites for now.
+Residentie Lago di Como links to its current website for now.
 
 ## Language
 
-The hub opens with a language screen (Nederlands, Français, English). The choice is remembered in the browser and carried into the Lago Maggiore and S-Park pages, which then open straight in that language. Their "Explore" buttons also pass it on (`lago-maggiore/?lang=nl`, `s-park/?lang=nl`). The flag button in any header changes the language again, and someone who lands on Lago Maggiore or S-Park first gets the same language screen there.
+The hub opens with a language screen (Nederlands, Français, English). The choice is remembered in the browser and carried into the Lago Maggiore, Maison Blanche and S-Park pages, which then open straight in that language. Their "Explore" buttons also pass it on (`lago-maggiore/?lang=nl`, `maison-blanche/?lang=nl`, `s-park/?lang=nl`). The flag button in any header changes the language again, and someone who lands on one of these pages first gets the same language screen there.
 
-Lago Maggiore and S-Park both have an **All residences** arrow button at the top left that goes back to the hub, and a link back in the footer.
+Lago Maggiore, Maison Blanche and S-Park all have an **All residences** arrow button at the top left that goes back to the hub, and a link back in the footer.
 
 A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that language.
 
@@ -111,6 +112,27 @@ Everything is inside `s-park/`.
 
 The journey videos have every frame as a keyframe at 24 frames per second and are held in memory, so they play forwards as you scroll down and backwards as you scroll up.
 
+## The Maison Blanche page: what's where
+
+Everything is inside `maison-blanche/`. It is built on the Lago Maggiore site: the same `site.css`, header, language screen, floor tabs and picker, floor and apartment cards, "Step inside" viewer, apartments table, booking window and footer. `assets/css/maison-blanche.css` only adds what Lago Maggiore does not have.
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The page (English text in the HTML, replaced by the chosen language) |
+| `assets/js/config.js` | Settings: languages and the language screen, form address, contact details |
+| `assets/js/data.js` | The three floors (outlines on the hero picture), the nine apartments (floor, side, bedrooms, size, terrace, outline on the plan, which interiors), the "Covered parking" label, the door numbers per floor, and the order of the scroll journey |
+| `assets/js/availability.js` | **CRM hook**: returns `{}` for now, so nothing about availability or rent is shown. Same format as Lago Maggiore, keyed by apartment number (`'1'` to `'9'`) |
+| `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Comines for Komen |
+| `assets/js/app.js` | Hero loop and floors, fly-ins, plans, apartment cards, interiors, scroll journey, front-door switch, table, booking form |
+| `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096). Also the favicon and the share image (`og.jpg`, from A1) |
+| `assets/video/sunset/` | V1 (hero loop) and V3–V8 (scroll journey, every frame a keyframe, 24 fps) at 1080p and 720p; V2a/b/c are the fly-ins to floor 2, floor 1 and the ground floor, sped up to 2.4 s at 60 fps like Lago Maggiore's, with `-rev` copies for the way back. All under 25 MB |
+
+**How it works.** The page opens on A1 with the V1 loop; the camera in V1 does not move, so the three floors drawn on A1 fit every frame. Hover or tap a floor (or use the tabs or the picker) and V2a, V2b or V2c flies into its plan (C2, C1, C0). Between plans the page fades from one plan to the other, since they share the same framing. Scrolling down plays V3 to V8 one after the other (backwards when scrolling up), with a short stop and a caption on each still in between. The videos came out a touch wider than the stills, so the web versions are trimmed to the stills' exact framing: each video starts and ends precisely on its still. V5 and V6 do not start on the still before them, so they fade in over it.
+
+**Plans (PDF).** `maison-blanche/pdf/` holds the plans from residence-maison-blanche.be: `app_1.pdf` to `app_9.pdf` for the apartments, and `verdieping0.pdf`, `verdieping1.pdf` and `verdieping2.pdf` for the ground floor, floor 1 and floor 2. `data.js` says which file belongs to which apartment (`pdf`) and floor (`floorPlans`). The apartment plans are linked in the table and the "Step inside" viewer, the floor plans in the floor view and under the table. Setting `pdf: null`, or taking a floor out of `floorPlans`, hides the link.
+
+**Viewing requests** go to Formspree (`formEndpoint` in `config.js`) with a hidden `property: Maison Blanche`, a subject in the visitor's language ("Viewing request – Maison Blanche", "Aanvraag bezoek – Maison Blanche" or "Demande de visite – Maison Blanche"), the visitor's `language` and the chosen apartment.
+
 ## Publishing
 
-Commit and push. In GitHub: Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`. The hub is then the home page, the Lago Maggiore site lives at `/lago-maggiore/` and S-Park at `/s-park/`.
+Commit and push. In GitHub: Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`. The hub is then the home page, the Lago Maggiore site lives at `/lago-maggiore/`, Maison Blanche at `/maison-blanche/` and S-Park at `/s-park/`.

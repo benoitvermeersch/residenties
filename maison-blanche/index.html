@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Résidence Maison Blanche – nine apartments with a garden in Komen</title>
+<meta name="description" content="Résidence Maison Blanche, Ten Brielensteenweg 58, 7780 Komen: nine apartments for long-term rent, with a large garden and covered parking. Explore every floor and book a viewing.">
+<meta name="theme-color" content="#12100D">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Résidence Maison Blanche – white walls, evening sun and a large garden">
+<meta property="og:description" content="Nine apartments for long-term rent in Komen. Explore every floor and book a viewing.">
+<meta property="og:image" content="assets/img/og.jpg">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<script>
+  /* Show the language screen straight away when this visit has no language yet (no flash of the site first). */
+  try {
+    if (!/[?&]lang=(nl|fr|en)\b/.test(location.search) && !sessionStorage.getItem('lm.langChosen')) document.documentElement.classList.add('gate-open');
+  } catch (e) { /* storage blocked: app.js decides */ }
+</script>
+<link rel="preload" href="assets/fonts/arimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/img/sunset/A1-hero-2560.webp" as="image" media="(min-width: 1000px)">
+<link rel="preload" href="assets/img/sunset/A1-hero-1280.webp" as="image" media="(max-width: 999px)">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/maison-blanche.css">
+</head>
+<body class="mode-street">
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="ukClipS"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+    <clipPath id="ukClipT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+    <clipPath id="flagClipTL"><path d="M0,0 H30 L0,20 Z"/></clipPath>
+  </defs>
+  <!-- Dutch and French: split diagonally with the Belgian flag -->
+  <symbol id="flag-nl" viewBox="0 0 30 20" preserveAspectRatio="none">
+    <rect width="30" height="20" fill="#EF3340"/><rect width="20" height="20" fill="#FDDA24"/><rect width="10" height="20" fill="#000000"/>
+    <g clip-path="url(#flagClipTL)"><rect width="30" height="20" fill="#21468B"/><rect width="30" height="13.334" fill="#FFFFFF"/><rect width="30" height="6.667" fill="#AE1C28"/></g>
+  </symbol>
+  <symbol id="flag-fr" viewBox="0 0 30 20" preserveAspectRatio="none">
+    <rect width="30" height="20" fill="#EF3340"/><rect width="20" height="20" fill="#FDDA24"/><rect width="10" height="20" fill="#000000"/>
+    <g clip-path="url(#flagClipTL)"><rect width="30" height="20" fill="#CE1126"/><rect width="20" height="20" fill="#FFFFFF"/><rect width="10" height="20" fill="#002654"/></g>
+  </symbol>
+  <symbol id="flag-en" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice">
+    <g clip-path="url(#ukClipS)">
+      <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+      <path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/>
+      <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukClipT)" stroke="#C8102E" stroke-width="4"/>
+      <path d="M30,0 v30 M0,15 h60" stroke="#FFFFFF" stroke-width="10"/>
+      <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="lang-gate" id="langGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-panel">
+    <button type="button" class="btn-icon gate-close" id="gateClose" aria-label="Close" data-i18n-aria="interior.close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <p class="gate-brand">Maison Blanche</p>
+    <p class="gate-sub">Résidence · Komen</p>
+    <h2 class="gate-title" id="gateTitle"><span class="sr-only"><span lang="nl">Kies uw taal</span> · <span lang="fr">Choisissez votre langue</span> · <span lang="en">Choose your language</span></span></h2>
+    <div class="gate-choices" id="gateChoices">
+      <button type="button" data-lang="nl" lang="nl"><svg class="flag" aria-hidden="true"><use href="#flag-nl"/></svg><span>Nederlands</span></button>
+      <button type="button" data-lang="fr" lang="fr"><svg class="flag" aria-hidden="true"><use href="#flag-fr"/></svg><span>Français</span></button>
+      <button type="button" data-lang="en" lang="en"><svg class="flag" aria-hidden="true"><use href="#flag-en"/></svg><span>English</span></button>
+    </div>
+  </div>
+</div>
+
+<a class="skip-link" href="#residence" data-i18n="skip.content">Skip to content</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="header-start">
+    <a class="hub-btn" href="../" aria-label="All residences" data-i18n-aria="header.hub" title="All residences" data-i18n-title="header.hub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></a>
+    <a class="brand" href="#top" aria-label="Résidence Maison Blanche, back to the top" data-i18n-aria="brand.home">
+      <span class="brand-name">Maison Blanche</span>
+      <span class="brand-sub" data-i18n="brand.sub">Résidence · Komen</span>
+    </a>
+  </div>
+  <nav class="floor-tabs" id="floorTabs" aria-label="Floors"></nav>
+  <nav class="section-nav" aria-label="Sections" data-i18n-aria="nav.sections">
+    <a href="#residence" data-i18n="nav.residence">The residence</a>
+    <a href="#apartments" data-i18n="nav.apartments">Apartments</a>
+    <a href="#location" data-i18n="nav.location">Location</a>
+    <a href="#rental" data-i18n="nav.rental">Renting</a>
+    <a href="#contact" data-i18n="nav.contact">Contact</a>
+  </nav>
+  <div class="header-actions">
+    <div class="switcher" id="timeSwitch" hidden></div>
+    <button type="button" class="lang-btn" id="langBtn" aria-haspopup="dialog" aria-controls="langGate" hidden><svg class="flag" aria-hidden="true"><use href="#flag-en"/></svg><span class="lang-code">EN</span></button>
+    <button type="button" class="btn btn-outline" data-book><span class="label-long" data-i18n="book">Book a viewing</span><span class="label-short" data-i18n="book.short">Book</span></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="journey" id="explore" aria-label="Explore the house" data-i18n-aria="explore.label">
+    <div class="scene" id="scene">
+      <div class="stage" id="stage">
+        <img class="layer hero-poster" id="heroPoster"
+             src="assets/img/sunset/A1-hero-1280.webp"
+             srcset="assets/img/sunset/A1-hero-1280.webp 1280w, assets/img/sunset/A1-hero-2560.webp 2560w"
+             sizes="100vw" alt="Résidence Maison Blanche from the air, on the garden side, in the evening light" data-i18n-alt="alt.hero">
+        <video class="layer hero-loop" id="heroVideo" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <div class="journey-layers" id="journeyLayers" aria-hidden="true"></div>
+        <video class="stage-media is-hidden" id="clipA" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+        <video class="stage-media is-hidden" id="clipB" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+        <img class="cutaway is-hidden" id="cutaway" alt="" draggable="false">
+        <img class="cutaway is-hidden" id="cutawayNext" alt="" draggable="false">
+        <div class="stage-shade" aria-hidden="true"></div>
+        <div class="journey-shade" id="journeyShade" aria-hidden="true"></div>
+        <h2 class="sr-only" id="floorTitle" tabindex="-1"></h2>
+        <svg class="unit-shapes" id="unitShapes" viewBox="0 0 2560 1440" preserveAspectRatio="none" tabindex="-1" focusable="false" role="group" aria-label="Apartments on this floor" data-i18n-aria="floor.shapes">
+          <defs>
+            <filter id="unitGlow" x="-15%" y="-15%" width="130%" height="130%">
+              <feGaussianBlur stdDeviation="12" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <g class="plan-labels" id="planLabels" aria-hidden="true"></g>
+        </svg>
+        <svg class="floor-zones" id="floorZones" viewBox="0 0 2560 1440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <filter id="zoneGlow" x="-10%" y="-60%" width="120%" height="220%">
+              <feGaussianBlur stdDeviation="14" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+        </svg>
+      </div>
+
+      <div class="hero-copy" id="heroCopy">
+        <p class="eyebrow" data-i18n="hero.eyebrow">Ten Brielensteenweg 58 · 7780 Komen</p>
+        <h1 data-i18n="hero.title">Résidence Maison Blanche</h1>
+        <p class="tagline" data-i18n="hero.tagline">White walls, evening sun and a large garden</p>
+        <dl class="stats">
+          <div><dt data-i18n="hero.stat.apartments">Apartments</dt><dd id="statUnits">9</dd></div>
+          <div><dt data-i18n="hero.stat.size">Living space</dt><dd id="statSize">78–137 m²</dd></div>
+          <div><dt data-i18n="hero.stat.floors">Floors</dt><dd id="statFloors">3</dd></div>
+        </dl>
+      </div>
+
+      <p class="hero-hint" id="heroHint"><span data-i18n="hero.hint">Hover a floor to explore it</span></p>
+      <a class="scroll-cue" id="scrollCue" href="#residence"><span data-i18n="hero.scroll">Scroll to discover the residence</span><span class="cue-line" aria-hidden="true"></span></a>
+
+      <div class="journey-copy" id="journeyCopy">
+        <div class="scene-caption" data-seg="0"><h2 data-i18n="journey.1.title">A white house on the street</h2><p data-i18n="journey.1.text">White render, glass balustrades and dark roof tiles, at Ten Brielensteenweg 58 in Komen.</p></div>
+        <div class="scene-caption" data-seg="1"><h2 data-i18n="journey.2.title">Through the gate</h2><p data-i18n="journey.2.text">The covered drive-in leads to the parking, the lift and the steel staircase between the two halves of the house.</p></div>
+        <div class="scene-caption" data-seg="2"><h2 data-i18n="journey.3.title">Your own front door</h2><p data-i18n="journey.3.text">On every floor you go in from outside, by the stairs or the lift.</p></div>
+        <div class="scene-caption" data-seg="3"><h2 data-i18n="journey.4.title">Welcome home</h2><p data-i18n="journey.4.text">Apartment 4: a living room, dining area and open kitchen in one light space.</p></div>
+        <div class="scene-caption" data-seg="4"><h2 data-i18n="journey.5.title">Out onto the terrace</h2><p data-i18n="journey.5.text">The large window slides open to a terrace above the garden.</p></div>
+        <div class="scene-caption" data-seg="5"><h2 data-i18n="journey.6.title">A garden to share</h2><p data-i18n="journey.6.text">A large lawn with palm trees, right behind the house.</p></div>
+      </div>
+      <div class="journey-progress" aria-hidden="true"><span id="journeyBar"></span></div>
+
+      <aside class="floor-card" id="floorCard" hidden aria-live="polite"></aside>
+
+      <div class="floor-ui" id="floorUi" hidden>
+        <button type="button" class="pan-btn left" id="panLeft" aria-label="Show more to the left" data-i18n-aria="floor.panLeft" hidden>‹</button>
+        <button type="button" class="pan-btn right" id="panRight" aria-label="Show more to the right" data-i18n-aria="floor.panRight" hidden>›</button>
+        <div class="floor-bar">
+          <button type="button" class="btn btn-ghost" id="backBtn" aria-label="Back to the house" data-i18n-aria="floor.back"><span aria-hidden="true">←</span> <span class="back-label" data-i18n="floor.back">Back to the house</span></button>
+          <div class="picker" id="picker">
+            <button type="button" class="btn btn-ghost picker-btn" id="pickerBtn" aria-haspopup="true" aria-expanded="false" aria-controls="pickerList"><span class="picker-floor" id="pickerFloor"></span><span class="picker-count" id="pickerCount"></span><span aria-hidden="true" class="chev">▾</span></button>
+            <ul class="picker-list" id="pickerList" hidden></ul>
+          </div>
+          <div class="floor-extra">
+            <a class="text-link" id="floorPlan" href="#" target="_blank" rel="noopener" data-i18n="floor.plan" hidden>Floor plan (PDF)</a>
+          </div>
+        </div>
+        <p class="floor-hint" id="floorHint" aria-live="polite"></p>
+      </div>
+
+      <aside class="unit-card" id="unitCard" hidden></aside>
+
+      <div class="transition-ui" id="transitionUi" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="sr-only" data-i18n="transition.loading">Loading</span>
+        <button type="button" class="btn btn-ghost btn-small" id="skipBtn" data-i18n="transition.skip">Skip</button>
+      </div>
+
+      <div class="mobile-picker" id="mobilePicker">
+        <button type="button" class="btn btn-ghost" id="mobilePickerBtn" aria-haspopup="true" aria-expanded="false"><span data-i18n="floor.choose">Choose a floor</span> <span aria-hidden="true" class="chev">▾</span></button>
+      </div>
+      <div class="jump-veil" id="jumpVeil" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="section residence" id="residence">
+    <div class="split">
+      <div class="split-text">
+        <p class="eyebrow" data-i18n="res.eyebrow">The residence</p>
+        <h2 data-i18n="res.title">Nine apartments, two white volumes</h2>
+        <p data-i18n="res.p1">Maison Blanche is made of two parts: one on the street and one on the garden. Together they hold nine apartments of 78 to 137 m²: one large apartment on the ground floor, four on the first floor and four on the second floor.</p>
+        <p data-i18n="res.p2">The white facade and the white balconies are in architectural concrete, with clear glass balustrades.</p>
+        <p class="signature" data-i18n="res.architect">Designed by architects Frédéric Domicent sprl.</p>
+      </div>
+      <figure class="split-media">
+        <img loading="lazy" src="assets/img/sunset/E1-street-1280.webp" srcset="assets/img/sunset/E1-street-1280.webp 1280w, assets/img/sunset/E1-street-2560.webp 2560w" sizes="(min-width: 900px) 55vw, 100vw" data-i18n-alt="alt.e1" alt="The white street facade at Ten Brielensteenweg 58, with the gate to the covered drive-in">
+      </figure>
+    </div>
+
+    <figure class="quote-band">
+      <img loading="lazy" src="assets/img/sunset/E7-terrace-view-1280.webp" srcset="assets/img/sunset/E7-terrace-view-1280.webp 1280w, assets/img/sunset/E7-terrace-view-2560.webp 2560w" sizes="100vw" data-i18n-alt="alt.e7" alt="A terrace with a glass balustrade, looking out over the garden">
+      <figcaption data-i18n="band.caption">A terrace above the garden.</figcaption>
+    </figure>
+
+    <div class="split reverse">
+      <div class="split-text">
+        <p class="eyebrow" data-i18n="door.eyebrow">Access</p>
+        <h2 data-i18n="door.title">Your own front door</h2>
+        <p data-i18n="door.p1">Between the two halves of the house, a steel staircase and a lift go up to every floor. You go in from outside, not through an indoor corridor.</p>
+      </div>
+      <figure class="split-media whole">
+        <img loading="lazy" src="assets/img/sunset/E4-staircase-1280.webp" srcset="assets/img/sunset/E4-staircase-1280.webp 1280w, assets/img/sunset/E4-staircase-2560.webp 2560w" sizes="(min-width: 900px) 55vw, 100vw" data-i18n-alt="alt.e4" alt="Looking up the steel staircase between the two halves of the house">
+      </figure>
+    </div>
+
+    <div class="doors" id="doors">
+      <div class="doors-bar">
+        <div class="doors-switch" id="doorSwitch" role="radiogroup" aria-label="Front doors per floor" data-i18n-aria="door.floors"></div>
+        <p class="doors-hint" id="doorHint" data-i18n="door.hint">Click a number to see the apartment</p>
+      </div>
+      <figure class="doors-media" id="doorsMedia">
+        <div class="doors-pic">
+          <img id="doorImg" loading="lazy" src="assets/img/sunset/E5-walkway-first-floor-1280.webp" srcset="assets/img/sunset/E5-walkway-first-floor-1280.webp 1280w, assets/img/sunset/E5-walkway-first-floor-2560.webp 2560w" sizes="(min-width: 1520px) 1480px, calc(100vw - 2 * var(--pad))" alt="The walkway on the first floor, with the front doors of apartments 2 to 5">
+          <div class="door-marks" id="doorMarks"></div>
+        </div>
+        <aside class="door-card" id="doorCard" hidden></aside>
+      </figure>
+    </div>
+
+    <div class="split">
+      <div class="split-text">
+        <p class="eyebrow" data-i18n="inside.eyebrow">Inside</p>
+        <h2 data-i18n="inside.title">Living inside</h2>
+        <p data-i18n="inside.p1">Light rooms, white kitchens and wooden floors.</p>
+      </div>
+      <div class="split-media gallery">
+        <figure class="g-main"><img loading="lazy" src="assets/img/sunset/I1-living-1280.webp" srcset="assets/img/sunset/I1-living-1280.webp 1280w, assets/img/sunset/I1-living-2560.webp 2560w" sizes="(min-width: 900px) 55vw, 100vw" data-i18n-alt="alt.i1" alt="Living room with dining area and open kitchen"><figcaption data-i18n="room.I1">Living room and kitchen</figcaption></figure>
+        <figure><img loading="lazy" src="assets/img/sunset/I2-bedroom-2048.webp" sizes="(min-width: 900px) 28vw, 50vw" data-i18n-alt="alt.i2" alt="A bedroom"><figcaption data-i18n="room.I2">Bedroom</figcaption></figure>
+        <figure><img loading="lazy" src="assets/img/sunset/I3-bathroom-2048.webp" sizes="(min-width: 900px) 28vw, 50vw" data-i18n-alt="alt.i3" alt="A bathroom"><figcaption data-i18n="room.I3">Bathroom</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="split reverse">
+      <div class="split-text">
+        <p class="eyebrow" data-i18n="garden.eyebrow">Outside</p>
+        <h2 data-i18n="garden.title">Garden and parking</h2>
+        <p data-i18n="garden.p1">A large garden with a lawn and palm trees.</p>
+        <p data-i18n="garden.p2">On the ground floor, 8 covered parking spaces next to the lift.</p>
+      </div>
+      <figure class="split-media">
+        <img loading="lazy" src="assets/img/sunset/E8-garden-1280.webp" srcset="assets/img/sunset/E8-garden-1280.webp 1280w, assets/img/sunset/E8-garden-2560.webp 2560w" sizes="(min-width: 900px) 55vw, 100vw" data-i18n-alt="alt.e8" alt="The garden behind the house, with a lawn and palm trees">
+      </figure>
+    </div>
+  </section>
+
+  <section class="section apartments" id="apartments">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="apts.eyebrow">Apartments</p>
+      <h2 data-i18n="apts.title">Every apartment at a glance</h2>
+      <p data-i18n="apts.intro">Click an apartment to see it on its floor plan, or download its plan.</p>
+    </div>
+    <div class="table-wrap" id="unitTable">
+      <noscript><p>Please contact us at info@residence-maison-blanche.be or +32 479 30 60 00 for the list of apartments.</p></noscript>
+    </div>
+    <p class="floorplans" id="floorPlans" hidden></p>
+  </section>
+
+  <section class="section location" id="location">
+    <div class="split">
+      <div class="split-text">
+        <p class="eyebrow" data-i18n="loc.eyebrow">Location</p>
+        <h2 data-i18n="loc.title">Komen, quiet and green</h2>
+        <p data-i18n="loc.p1">Maison Blanche lies in a quiet area, with green space for sport and shops nearby.</p>
+        <p data-i18n="loc.p2">The village centre has its terraces, and cycling, walking and jogging paths are close by.</p>
+        <a class="text-link" id="mapsLink" href="https://www.google.com/maps/search/?api=1&amp;query=Ten+Brielensteenweg+58%2C+7780+Komen%2C+Belgium" target="_blank" rel="noopener"><span data-i18n="loc.map">Open in Google Maps</span> ↗</a>
+      </div>
+      <figure class="split-media">
+        <img loading="lazy" src="assets/img/sunset/A1-hero-1280.webp" srcset="assets/img/sunset/A1-hero-1280.webp 1280w, assets/img/sunset/A1-hero-2560.webp 2560w" sizes="(min-width: 900px) 55vw, 100vw" data-i18n-alt="alt.a1" alt="Maison Blanche from the air, among the neighbouring houses">
+      </figure>
+    </div>
+  </section>
+
+  <section class="section rental" id="rental">
+    <div class="split reverse">
+      <div class="split-text">
+        <p class="eyebrow" data-i18n="rent.eyebrow">Renting</p>
+        <h2 data-i18n="rent.title">Flexible, or for life</h2>
+        <p data-i18n="rent.p1">The apartments are let on a long-term basis: with flexibility, or lifelong for lasting security.</p>
+        <p class="list-title" data-i18n="rent.list.title">As a tenant, you enjoy:</p>
+        <ul class="benefits">
+          <li data-i18n="rent.b1">A large garden</li>
+          <li data-i18n="rent.b2">Spacious apartments</li>
+          <li data-i18n="rent.b3">Easy access, with covered parking</li>
+          <li data-i18n="rent.b4">Fair rents</li>
+          <li data-i18n="rent.b5">A low energy bill</li>
+          <li data-i18n="rent.b6">Lifelong rental, or flexibility</li>
+        </ul>
+      </div>
+      <figure class="split-media">
+        <img loading="lazy" src="assets/img/sunset/E2-entrance-1280.webp" srcset="assets/img/sunset/E2-entrance-1280.webp 1280w, assets/img/sunset/E2-entrance-2560.webp 2560w" sizes="(min-width: 900px) 55vw, 100vw" data-i18n-alt="alt.e2" alt="The street facade with the gate to the covered drive-in">
+      </figure>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <div class="contact-inner">
+      <p class="eyebrow" data-i18n="contact.eyebrow">Contact</p>
+      <h2 data-i18n="contact.title">Come and see it for yourself</h2>
+      <p data-i18n="contact.p1">For more information or to see the plans, contact our rental office.</p>
+      <dl class="contact-list">
+        <div><dt data-i18n="contact.email">Email</dt><dd><a href="mailto:info@residence-maison-blanche.be">info@residence-maison-blanche.be</a></dd></div>
+        <div><dt data-i18n="contact.phone">Mobile</dt><dd><a href="tel:+32479306000">+32 479 30 60 00</a></dd></div>
+        <div><dt data-i18n="contact.address">Address</dt><dd data-i18n="contact.addressValue">Ten Brielensteenweg 58, 7780 Komen</dd></div>
+      </dl>
+      <button type="button" class="btn btn-gold btn-large" data-book data-i18n="book">Book a viewing</button>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <p class="brand-name">Maison Blanche</p>
+      <p><a class="hub-link" href="../" data-i18n="footer.hub">← All our properties</a></p>
+      <p data-i18n="contact.addressValue">Ten Brielensteenweg 58, 7780 Komen</p>
+      <p><a href="mailto:info@residence-maison-blanche.be">info@residence-maison-blanche.be</a> · <a href="tel:+32479306000">+32 479 30 60 00</a></p>
+    </div>
+    <div>
+      <p data-i18n="footer.architect">Architect: Frédéric Domicent sprl</p>
+      <p class="muted" data-i18n="footer.renders">Images are artist’s impressions; all dimensions, fittings and furniture are illustrative.</p>
+    </div>
+  </div>
+  <details class="disclaimer">
+    <summary data-i18n="footer.disclaimer">Legal disclaimer</summary>
+    <div data-i18n-html="footer.disclaimer.text"><p>By accessing and using this website, you expressly agree to the following conditions.</p><p>We treat personal data with the utmost care. Personal data is treated confidentially and used only for the purposes for which the person concerned provided it. Data may be stored in one or more databases. Personal data is not passed on to third parties without the consent of the person concerned, who has the right to inspect their personal data.</p><p>This website is managed and owned by Verman bvba, Oude Bruggestraat 50, 8750 Wingene, RPR Brugge, company number 0478.451.213. The information on this website is general in nature. It is not adapted to personal or specific circumstances and cannot be regarded as personal, professional or legal advice. We cannot be held liable towards anyone, in any case, for direct or indirect damage arising from the use of (the information on) this site.</p><p>If you notice inconsistencies in the information on this site, please contact the site administrator.</p></div>
+  </details>
+</footer>
+
+<dialog class="interior" id="interior" aria-labelledby="interiorTitle">
+  <div class="pano" id="pano"><img id="panoImg" alt="" draggable="false"></div>
+  <div class="interior-shade" aria-hidden="true"></div>
+  <div class="interior-top">
+    <div class="interior-meta">
+      <p class="eyebrow" id="interiorEyebrow"></p>
+      <h2 id="interiorTitle"></h2>
+      <p class="interior-facts" id="interiorFacts"></p>
+    </div>
+    <div class="interior-actions">
+      <button type="button" class="btn btn-outline" id="interiorBook" data-book><span class="label-long" data-i18n="book">Book a viewing</span><span class="label-short" data-i18n="book.short">Book</span></button>
+      <button type="button" class="btn-icon" id="interiorClose" aria-label="Close" data-i18n-aria="interior.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+  </div>
+  <div class="interior-bottom">
+    <div class="rooms" id="rooms" role="group" aria-label="Rooms"></div>
+    <div class="pano-progress" aria-hidden="true"><span id="panoBar"></span></div>
+    <p class="drag-hint"><span aria-hidden="true">⟵</span> <span data-i18n="interior.drag">Drag to look around</span> <span aria-hidden="true">⟶</span></p>
+    <a class="text-link" id="interiorPlan" href="#" target="_blank" rel="noopener" data-i18n="unit.plan" hidden>Plan (PDF)</a>
+  </div>
+  <p class="interior-note" data-i18n="interior.note">Representative render: furniture and finishes are illustrative.</p>
+</dialog>
+
+<dialog class="booking" id="booking" aria-labelledby="bookingTitle">
+  <form class="booking-form" id="bookingForm" action="https://formspree.io/f/xzegjjod" method="POST" novalidate>
+    <div class="booking-head">
+      <h2 id="bookingTitle" data-i18n="form.title">Book a viewing</h2>
+      <button type="button" class="btn-icon" id="bookingClose" aria-label="Close" data-i18n-aria="interior.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <p class="booking-intro" data-i18n="form.intro">Tell us when suits you and which apartment you would like to see. We will get back to you to arrange the viewing.</p>
+    <div class="field">
+      <label for="f-name"><span data-i18n="form.name">Name</span> <span class="req" data-i18n="form.required">required</span></label>
+      <input id="f-name" name="name" type="text" autocomplete="name" required>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="f-email"><span data-i18n="form.email">Email</span> <span class="req" data-i18n="form.required">required</span></label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="f-phone" data-i18n="form.phone">Phone</label>
+        <input id="f-phone" name="phone" type="tel" autocomplete="tel">
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-apartment" data-i18n="form.apartment">Preferred apartment</label>
+      <select id="f-apartment" name="apartment"><option value="" data-i18n="form.apartment.any">No preference</option></select>
+    </div>
+    <div class="field">
+      <label for="f-message" data-i18n="form.message">Message</label>
+      <textarea id="f-message" name="message" rows="4" data-i18n-placeholder="form.message.placeholder" placeholder="Preferred days or times, questions…"></textarea>
+    </div>
+    <input type="hidden" name="property" value="Maison Blanche">
+    <input type="hidden" name="_subject" value="Viewing request – Maison Blanche">
+    <input type="hidden" name="language" value="en">
+    <div class="hp" aria-hidden="true"><label for="f-gotcha" data-i18n="form.leaveEmpty">Leave this empty</label><input id="f-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+    <p class="form-status" id="formStatus" role="status"></p>
+    <div class="booking-foot">
+      <p class="privacy" data-i18n="form.privacy">We use your details only to arrange your viewing. They reach us through Formspree.</p>
+      <button type="submit" class="btn btn-gold" id="formSubmit" data-i18n="form.send">Send request</button>
+    </div>
+  </form>
+  <div class="booking-done" id="bookingDone" hidden>
+    <h2 data-i18n="form.success.title">Thank you</h2>
+    <p data-i18n="form.success">Your request has been sent. We will contact you shortly to arrange your viewing.</p>
+    <button type="button" class="btn btn-outline" id="bookingDoneClose" data-i18n="interior.close">Close</button>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/i18n/nl.js"></script>
+<script src="assets/js/i18n/fr.js"></script>
+<script src="assets/js/i18n/en.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/availability.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

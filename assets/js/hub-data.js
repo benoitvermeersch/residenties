@@ -48,11 +48,7 @@ window.HUB = {
       address: 'Ten Brielensteenweg 58, 7780 Komen',
       icon: 'assets/map/icon-maison-blanche.webp',
       photo: 'assets/photos/maison-blanche-960.webp',
-      link: {
-        nl: 'https://www.residence-maison-blanche.be/index.html',
-        fr: 'https://www.residence-maison-blanche.be/index_fr.html',
-        en: 'https://www.residence-maison-blanche.be/index.html'
-      }
+      link: { internal: 'maison-blanche/' }
     },
     's-park': {
       name: { nl: 'S-Park', fr: 'S-Park', en: 'S-Park' },

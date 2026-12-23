@@ -1,0 +1,87 @@
+/*
+ * Building data for Résidence Maison Blanche, Ten Brielensteenweg 58, 7780 Komen.
+ * Apartments, floors, sizes, bedrooms and terraces as given by the owner.
+ *
+ * All shapes are in pixels of a 2560 x 1440 frame:
+ *  - floor `zone`: the floor on the hero picture (A1, also the first frame of the hero loop
+ *    and of the fly-ins)
+ *  - unit `shape`: the apartment on its floor plan (C0, C1, C2; the garden is at the bottom)
+ *  - `planLabels`: small text on a plan that is not an apartment
+ * Door numbers in the "Your own front door" section are in % of the picture (left, top).
+ * Text for names and descriptions lives in assets/js/i18n/<lang>.js.
+ */
+window.LM_DATA = {
+  // Shot codes of the images and videos (files live in assets/img/<time>/ and assets/video/<time>/)
+  media: {
+    hero: 'A1-hero',                    // the garden side from the air; the floors are chosen here
+    heroLoop: 'V1-hero-loop',           // the same view, looping
+    // the scroll journey, in order: each video runs from one still to the next.
+    // `fade`: the video does not start exactly on the still before it, so it fades in over that still.
+    journey: [
+      { video: 'V3-over-the-roof', from: 'A1-hero', to: 'E1-street', seconds: 10 },
+      { video: 'V4-through-the-gate', from: 'E1-street', to: 'E3-courtyard', seconds: 12 },
+      { video: 'V5-up-the-stairs', from: 'E3-courtyard', to: 'E5-walkway-first-floor', seconds: 10, fade: true },
+      { video: 'V6-into-apartment-4', from: 'E5-walkway-first-floor', to: 'I1-living', seconds: 10, fade: true },
+      { video: 'V7-onto-the-terrace', from: 'I1-living', to: 'E7-terrace-view', seconds: 6 },
+      { video: 'V8-down-to-the-garden', from: 'E7-terrace-view', to: 'E8-garden', seconds: 10 }
+    ],
+    interiors: {
+      I1: 'I1-living',
+      I2: 'I2-bedroom',
+      I3: 'I3-bathroom'
+    }
+  },
+
+  // Top to bottom as they appear in the picker; `order` is the physical level.
+  floors: [
+    { id: 'f2', order: 3, flyIn: 'V2a-to-second-floor', cutaway: 'C2-second-floor',
+      zone: '2052,629 633,742 625,649 600,359 1931,306 2069,548' },
+    { id: 'f1', order: 2, flyIn: 'V2b-to-first-floor', cutaway: 'C1-first-floor',
+      zone: '2034,815 650,957 633,742 2052,629' },
+    { id: 'gf', order: 1, flyIn: 'V2c-to-ground-floor', cutaway: 'C0-ground-floor',
+      zone: '2018,982 666,1148 650,957 2034,815' }
+  ],
+
+  // Every apartment. side: 'street' | 'garden' | 'through' (street to garden).
+  // `interiors`: renders shown for it, the first one opens first. `terrace`: m², or null for none.
+  // `pdf`: the apartment's plan, a file in pdf/ (null hides the link).
+  units: [
+    { code: '1', floor: 'gf', side: 'through', bedrooms: 2, size: 137.03, terrace: 12.67, interiors: ['I2', 'I3'], pdf: 'app_1.pdf',
+      shape: '1313,125 1907,125 1907,619 1899,619 1899,1421 1600,1421 1600,1255 1616,1255 1616,741 1803,741 1803,637 1313,637' },
+    { code: '2', floor: 'f1', side: 'street', bedrooms: 1, size: 81.15, terrace: null, interiors: ['I2', 'I3'], pdf: 'app_2.pdf',
+      shape: '1336,125 1917,125 1917,637 1336,637' },
+    { code: '3', floor: 'f1', side: 'street', bedrooms: 1, size: 78.17, terrace: null, interiors: ['I2', 'I3'], pdf: 'app_3.pdf',
+      shape: '771,125 1336,125 1336,637 771,637' },
+    { code: '4', floor: 'f1', side: 'garden', bedrooms: 2, size: 96.73, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_4.pdf',
+      shape: '1275,741 1901,741 1901,1255 1615,1255 1615,1363 1312,1363 1312,1255 1275,1255' },
+    { code: '5', floor: 'f1', side: 'garden', bedrooms: 2, size: 96.56, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_5.pdf',
+      shape: '647,741 1275,741 1275,1255 1237,1255 1237,1363 935,1363 935,1255 647,1255' },
+    { code: '6', floor: 'f2', side: 'street', bedrooms: 1, size: 81.15, terrace: null, interiors: ['I2', 'I3'], pdf: 'app_6.pdf',
+      shape: '1336,125 1917,125 1917,637 1336,637' },
+    { code: '7', floor: 'f2', side: 'street', bedrooms: 1, size: 78.17, terrace: null, interiors: ['I2', 'I3'], pdf: 'app_7.pdf',
+      shape: '771,125 1336,125 1336,637 771,637' },
+    { code: '8', floor: 'f2', side: 'garden', bedrooms: 2, size: 89.90, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_8.pdf',
+      shape: '1275,741 1901,741 1901,1255 1615,1255 1615,1363 1312,1363 1312,1255 1275,1255' },
+    { code: '9', floor: 'f2', side: 'garden', bedrooms: 2, size: 89.76, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_9.pdf',
+      shape: '647,741 1275,741 1275,1255 1237,1255 1237,1363 935,1363 935,1255 647,1255' }
+  ],
+
+  // Text on a plan that is not an apartment (key in the i18n files, position in px of 2560 x 1440)
+  planLabels: {
+    gf: [{ key: 'plan.parking', x: 1130, y: 1000 }]
+  },
+
+  // "Your own front door": the walkway picture of each floor, with the apartment numbers on the front doors
+  doors: {
+    gf: { image: 'E3-courtyard', marks: [['1', 37, 50]] },
+    f1: { image: 'E5-walkway-first-floor', marks: [['4', 11, 45], ['5', 39, 53], ['3', 60.5, 53], ['2', 90, 47]] },
+    f2: { image: 'E6-walkway-second-floor', marks: [['8', 11, 45], ['9', 39, 53], ['7', 60.5, 53], ['6', 90, 47]] }
+  },
+
+  // Whole-floor plans in pdf/ (leave a floor out to hide its link)
+  floorPlans: {
+    gf: 'verdieping0.pdf',
+    f1: 'verdieping1.pdf',
+    f2: 'verdieping2.pdf'
+  }
+};
