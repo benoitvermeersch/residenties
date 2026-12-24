@@ -34,12 +34,7 @@ window.HUB = {
       address: 'Speiestraat 122, 8940 Wervik',
       icon: 'assets/map/icon-lago-di-como.webp',
       photo: 'assets/photos/lago-di-como-960.webp',
-      // current website (Dutch and French only)
-      link: {
-        nl: 'https://www.residentie-lago-di-como.be/index.html',
-        fr: 'https://www.residentie-lago-di-como.be/index_fr.html',
-        en: 'https://www.residentie-lago-di-como.be/index.html'
-      }
+      link: { internal: 'lago-di-como/' }
     },
     'maison-blanche': {
       name: { nl: 'Residentie Maison Blanche', fr: 'Résidence Maison Blanche', en: 'Résidence Maison Blanche' },

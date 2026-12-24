@@ -1,0 +1,125 @@
+/* Residentie Lago di Como: only what the shared site.css does not have */
+
+/* ---------- hero: the loop fades in over its poster (they show the same view) ---------- */
+#heroVideo { opacity: 0; transition: opacity .8s ease; }
+#heroVideo.is-playing { opacity: 1; }
+
+/* the hero text can stand over the facade: a soft shadow keeps the small lines readable */
+.hero-copy .eyebrow, .hero-copy .tagline, .hero-copy .stats { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.7), 0 0 2px rgba(0, 0, 0, 0.35); }
+/* the address stands on the pale garden steps */
+.hero-copy .eyebrow { color: var(--gold-hi); text-shadow: 0 0 5px rgba(0, 0, 0, 0.75), 0 1px 16px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.6); }
+/* the ramp to the garage lies behind the title: it steps back while the garage is pointed at */
+body:has(.zone[data-floor="garage"].is-active) .hero-copy { opacity: 0.12; }
+
+/* ---------- the scroll journey: stills and videos stacked, shown by the script ---------- */
+.journey-layers { position: absolute; inset: 0; pointer-events: none; }
+.journey-layers .layer { opacity: 0; visibility: hidden; }
+body:not(.mode-street) .journey-layers { visibility: hidden; }
+.scene-caption { z-index: 1; }
+/* on very wide screens the pictures slide down a little at the lift, so the wall above the doors stays in view */
+.journey-layers .layer { object-position: 50% var(--crop-y, 50%); }
+
+.scene-caption h2 { text-wrap: balance; }
+/* the ramp, the garage, the lift and the penthouse are pale pictures: a soft shade in the corner keeps their captions readable */
+.scene-caption[data-seg="2"]::before, .scene-caption[data-seg="3"]::before, .scene-caption[data-seg="4"]::before, .scene-caption[data-seg="5"]::before { content: ''; position: absolute; z-index: -1; left: calc(-1 * var(--pad) - 1px); bottom: calc(-1 * clamp(80px, 15vh, 150px)); width: min(1180px, 100vw); height: min(74vh, 700px); background: radial-gradient(ellipse 100% 100% at 0% 100%, rgba(14, 11, 8, .8), rgba(14, 11, 8, .66) 30%, rgba(14, 11, 8, .4) 55%, rgba(14, 11, 8, .14) 80%, rgba(14, 11, 8, 0) 100%); pointer-events: none; }
+
+.scene-caption[data-seg="2"]::after, .scene-caption[data-seg="3"]::after, .scene-caption[data-seg="4"]::after, .scene-caption[data-seg="5"]::after { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 1px; background: var(--gold); }
+
+/* the floor counter above the lift doors: a slim dark display with a warm gold number, part of the picture (E5) */
+.lift-counter { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; overflow: visible; opacity: 0; visibility: hidden; }
+.lift-plate { fill: url(#liftGlass); stroke: rgba(120, 108, 92, .75); stroke-width: 2; }
+.lift-shadow { fill: rgba(40, 32, 22, .3); filter: blur(7px); }
+.lift-shine { fill: none; stroke: rgba(255, 244, 224, .14); stroke-width: 1.5; }
+.lift-arrow { fill: #F2C67E; filter: drop-shadow(0 0 7px rgba(242, 190, 110, .65)); animation: liftArrow 1.5s ease-in-out infinite; }
+@keyframes liftArrow { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+.lift-strip { transition: transform .32s cubic-bezier(.3, .1, .2, 1); }
+.lift-strip text { fill: #F7CE8B; font-family: var(--sans); font-size: 56px; font-weight: 500; text-anchor: middle; dominant-baseline: central; filter: drop-shadow(0 0 8px rgba(242, 190, 110, .55)); }
+@media (prefers-reduced-motion: reduce) { .lift-strip { transition: none; } .lift-arrow { animation: none; opacity: 1; } }
+
+/* ---------- floor plans: the second plan that fades in over the first ---------- */
+#cutawayNext { z-index: 1; }
+/* to and from the garage, whose plan is framed differently, the fade takes a little longer */
+#cutawayNext.is-slow { transition: opacity .85s ease, visibility .85s, left .5s var(--ease); }
+/* small names on the garage plan, not clickable */
+.plan-labels { pointer-events: none; animation: planLabels .6s .15s ease both; }
+@keyframes planLabels { from { opacity: 0; } }
+.plan-label { fill: var(--ivory); font-family: var(--sans); font-size: 25px; letter-spacing: .16em; text-transform: uppercase; text-anchor: middle; dominant-baseline: central; }
+.plan-label-plate { fill: rgba(18, 16, 13, .76); stroke: rgba(211, 176, 124, .6); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+
+/* the apartment card names the apartment in words ("Apartment A/01"), so the title is a little smaller,
+   and the floor and side above it may take two lines */
+.unit-card .card-title { font-size: 27px; white-space: nowrap; }
+.unit-card .card-count { white-space: normal; line-height: 1.5; }
+
+/* ---------- living inside: three interior pictures ---------- */
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gallery figure { position: relative; margin: 0; }
+.gallery .g-main { grid-column: 1 / -1; }
+.split-media.gallery img { aspect-ratio: 16 / 9; object-fit: cover; }
+.gallery figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 10px; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ivory); background: linear-gradient(180deg, rgba(14, 11, 8, 0), rgba(14, 11, 8, 0.7)); pointer-events: none; }
+
+/* ---------- apartments table: bedrooms and terrace; a click on a row shows the apartment on its plan ---------- */
+.lc-table tbody tr[data-row] { cursor: pointer; }
+.lc-table .code { width: 1%; }
+.lc-table .th-short { display: none; }
+
+/* tablets: the row itself opens the plan, so the button makes room and the table fits */
+@media (max-width: 1000px) {
+  .lc-table .actions .btn.explore-btn { display: none; }
+}
+@media (max-width: 820px) {
+  .lc-table { min-width: 0; }
+  .lc-table .th-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lc-table .th-short { display: inline; }
+  .units-table.lc-table th, .units-table.lc-table td, .units-table.lc-table tbody th { padding-left: 10px; padding-right: 10px; }
+}
+@media (max-width: 400px) {
+  /* very narrow phones: the way back is the arrow alone, so the floor picker keeps its room */
+  #backBtn .back-label { display: none; }
+}
+@media (max-width: 640px) {
+  .unit-card .card-title { font-size: 25px; }
+  /* "Step inside": the apartment's name keeps to one line; the buttons move above it when they don't fit beside it */
+  .interior-top { flex-wrap: wrap-reverse; }
+  .interior-actions { margin-left: auto; }
+  .interior-meta h2 { white-space: nowrap; font-size: 30px; }
+  .gallery { gap: 8px; }
+  /* the table fits the phone: short column names, tighter cells */
+  .lc-table { font-size: 13.5px; }
+  .lc-table .th-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lc-table .th-short { display: inline; }
+  .lc-table thead th { letter-spacing: 0.1em; font-size: 10px; }
+  .units-table.lc-table th, .units-table.lc-table td, .units-table.lc-table tbody th { padding: 12px 6px; }
+  .lc-table .c-beds { text-align: center; }
+  .lc-table .actions .btn { min-height: 36px; padding: 0 10px; margin-left: 0; letter-spacing: 0.12em; }
+}
+@media (max-width: 384px) {
+  .units-table.lc-table th, .units-table.lc-table td, .units-table.lc-table tbody th { padding: 11px 4px; }
+  .lc-table { font-size: 12.5px; }
+  .lc-table .actions .btn { padding: 0 7px; letter-spacing: 0.06em; }
+}
+@media (max-width: 340px) {
+  .units-table.lc-table th, .units-table.lc-table td, .units-table.lc-table tbody th { padding: 11px 3px; }
+  .lc-table thead th { letter-spacing: 0.04em; }
+  .lc-table .actions .btn { padding: 0 5px; letter-spacing: 0.02em; }
+  .units-table.lc-table tbody th { font-size: 17px; }
+}
+
+/* ---------- logo: thin letters under a high drawing, so in the header it uses the full height ---------- */
+.brand-logo.logo-tall { height: 67px; filter: brightness(1.14) drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55)); }
+@media (max-width: 900px) { .brand-logo.logo-tall { height: 47px; } }
+@media (max-width: 640px) {
+  .scene-caption[data-seg="2"]::before, .scene-caption[data-seg="3"]::before, .scene-caption[data-seg="4"]::before, .scene-caption[data-seg="5"]::before { bottom: -74px; height: 56vh; background: radial-gradient(ellipse 130% 100% at 35% 100%, rgba(14, 11, 8, .82), rgba(14, 11, 8, .64) 38%, rgba(14, 11, 8, .3) 68%, rgba(14, 11, 8, 0) 100%); }
+}
+/* small phones: the three figures fit beside each other in every language */
+@media (max-width: 420px) {
+  .hero-copy .stats dt { letter-spacing: 0.08em; font-size: 9.5px; }
+  .hero-copy .stats dd { white-space: nowrap; }
+  .hero-copy .stats div { padding-left: 11px; padding-right: 11px; }
+  .hero-copy .stats div:first-child { padding-left: 0; }
+  .hero-copy .stats div:last-child { padding-right: 0; }
+}
+@media (max-width: 340px) {
+  .hero-copy .stats dt { letter-spacing: 0.03em; font-size: 9px; }
+  .hero-copy .stats dd { font-size: 20px; }
+}
