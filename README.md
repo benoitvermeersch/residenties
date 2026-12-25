@@ -1,28 +1,34 @@
 # residenties
 
-Websites of our four properties in Wervik and Komen. Static pages for GitHub Pages: no build step.
+Websites of our five properties in Wervik and Komen. Static pages for GitHub Pages: no build step.
 
 | Address | What it is |
 | --- | --- |
-| `/` (`index.html`) | **The hub**: the map with all four properties. Visitors choose their language here first |
+| `/` (`index.html`) | **The hub**: the map with all five properties. Visitors choose their language here first |
 | `/lago-maggiore/` | The Residentie Lago Maggiore site (explore the building, floor by floor) |
 | `/lago-di-como/` | The Residentie Lago di Como site (explore the building, floor by floor) |
 | `/s-park/` | The S-Park page (garage map, scroll journey, viewing form) |
 | `/maison-blanche/` | The Résidence Maison Blanche site (explore the house, floor by floor) |
 
+**Rond-Point has no page yet.** On the hub its card shows the building model and a button "Vraag info" / "Demander des infos" / "Ask for information", which opens an email to cv@groupverman.com. When there is a page, add `link: { internal: 'rond-point/' }` to Rond-Point in `assets/js/hub-data.js`: "Explore" then takes the place of the email button. A photo goes in the same way (`photo: 'assets/photos/rond-point-960.webp'`).
+
 ## Language
 
-The hub opens with a language screen (Nederlands, Français, English). The choice is remembered in the browser and carried into the pages of the four properties, which then open straight in that language. Their "Explore" buttons also pass it on (`lago-maggiore/?lang=nl`, `lago-di-como/?lang=nl`, `maison-blanche/?lang=nl`, `s-park/?lang=nl`). The flag button in any header changes the language again, and someone who lands on one of these pages first gets the same language screen there.
+The hub opens with a language screen (Nederlands, Français, English). The choice is remembered in the browser and carried into the property pages, which then open straight in that language. Their "Explore" buttons also pass it on (`lago-maggiore/?lang=nl`, `lago-di-como/?lang=nl`, `maison-blanche/?lang=nl`, `s-park/?lang=nl`). The flag button in any header changes the language again, and someone who lands on one of these pages first gets the same language screen there.
 
-All four have an **All residences** arrow button at the top left that goes back to the hub, and a link back in the footer.
+All four pages have an **All residences** arrow button at the top left that goes back to the hub, and a link back in the footer.
 
-**The same on every project:** the button at the top right ("Plan een bezoek" / "Réserver une visite" / "Book a viewing", keys `book` and `book.short`), and name, email and phone number are required in every form. All four show their logo (`assets/img/logo.svg`, transparent, from L2) in the header, on the language screen and in the footer, and use part of it as the tab icon. The logo styles are the same block at the end of `site.css` (the three residences) and `s-park.css`. The logos of Lago Maggiore and Lago di Como stand a little taller (class `logo-tall`), because their names are small under the drawing.
+**The same on every project:** the button at the top right ("Plan een bezoek" / "Réserver une visite" / "Book a viewing", keys `book` and `book.short`), and name, email and phone number are required in every form. All four pages show their logo (`assets/img/logo.svg`, transparent, from L2) in the header, on the language screen and in the footer, and use part of it as the tab icon. The logo styles are the same block at the end of `site.css` (the three residences) and `s-park.css`. The logos of Lago Maggiore and Lago di Como stand a little taller (class `logo-tall`), because their names are small under the drawing.
+
+**One email address everywhere:** cv@groupverman.com. It stands in `index.html`, `assets/js/config.js` (`contact.email`) and the `nl`, `fr` and `en` texts of the three residences, and for Rond-Point in `assets/js/hub-data.js` (`mail`). Where the viewing requests arrive is set in the Formspree account, not on the website.
+
+**The legal disclaimer** in the footer of the three residences (key `footer.disclaimer.text`, and the English text in `index.html`) names Home Discovery as the company behind the website.
 
 A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that language.
 
 ## Statuses (for the CRM)
 
-`status.json` holds one status per property:
+`status.json` holds one status per property. Rond-Point has none for now, so the hub shows no status for it; add a line `"rond-point": "Available"` to show one:
 
 ```json
 {
@@ -43,15 +49,15 @@ Allowed values: `"Available"` (green), `"Few left"` (amber), `"Fully booked"` (g
 | --- | --- |
 | `index.html` | The hub page |
 | `status.json` | Statuses, see above |
-| `assets/js/hub-data.js` | The properties: names, addresses, links, and where the markers sit on the map |
+| `assets/js/hub-data.js` | The properties: names, addresses, links, where the markers sit on the map, and how far each building stands to the side of its dot |
 | `assets/js/hub-i18n.js` | All hub text in Dutch, French and English |
 | `assets/js/hub.js` | Map, markers, cards, language screen |
 | `assets/css/hub.css` | Styling (same look as the Lago Maggiore site) |
-| `assets/map/` | The map (`hub-map-*.webp`, 3 sizes), the four building icons cut out of their background (`icon-*.webp`), and the share image (`og.jpg`) |
+| `assets/map/` | The map (`hub-map-*.webp`, 3 sizes), the five building icons cut out of their background (`icon-*.webp`), and the share image (`og.jpg`) |
 | `assets/photos/` | Photos on the cards |
 | `assets/fonts/` | Arimo, the font of all the sites (SIL Open Font License) |
 
-Marker positions are in pixels of the original 5440 × 3060 map, taken from the coloured dots in `hub-map copy.png`.
+Marker positions are in pixels of the original 5440 × 3060 map, taken from the dots in `hub-map copy.png` (Rond-Point is the white one, at 1742, 1531). Maison Blanche, Rond-Point and S-Park are close together, so some buildings stand a little to the side of their dots (`shift` or `nameLeft`), with separate values for phones (`phone`). **The name always stands under its building, centred,** on every screen. The dots themselves never move.
 
 ## The Lago Maggiore site: what's where
 
@@ -77,7 +83,7 @@ Common changes:
 - **Language screen**: `languageGate` in `config.js`: `'session'` (every visit, default), `'first'` (first visit only) or `false` (never).
 - **Daytime images**: put files with the same names in `lago-maggiore/assets/img/day/` and `lago-maggiore/assets/video/day/`, then add `'day'` to `times` in `config.js`. A sunset/daytime switch appears in the header.
 - **Apartment outlines**: the `shape` of each apartment in `data.js`, in pixels of the 2560 × 1440 cut-away.
-- **Viewing requests** go to Formspree (`formEndpoint` in `config.js`) and arrive at info@residentie-lago-maggiore.be.
+- **Viewing requests** go to Formspree (`formEndpoint` in `config.js`) and should arrive at cv@groupverman.com (the address is set in the Formspree account).
 
 Every video is H.264 (MP4) and under 25 MB. The two scroll videos (`V2-approach-*-reverse-scrub.mp4` and `V10-orbit-*-scrub.mp4`) have every frame as a keyframe at 12 frames per second, so scroll-scrubbing is smooth in every browser.
 

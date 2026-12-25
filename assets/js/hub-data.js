@@ -1,5 +1,5 @@
 /*
- * The four properties on the map. Change names, addresses and links here.
+ * The five properties on the map. Change names, addresses and links here.
  * Statuses are NOT here: they live in /status.json so a CRM can update them.
  *
  * Positions are in pixels of the original map (assets/map/hub-map, 5440 x 3060),
@@ -45,6 +45,16 @@ window.HUB = {
       photo: 'assets/photos/maison-blanche-960.webp',
       link: { internal: 'maison-blanche/' }
     },
+    'rond-point': {
+      name: { nl: 'Residentie Rond-Point', fr: 'Résidence Rond-Point', en: 'Résidence Rond-Point' },
+      short: 'Rond-Point',
+      town: 'komen',
+      address: 'Ten Brielensteenweg 1, 7780 Komen',
+      icon: 'assets/map/icon-rond-point.webp',
+      // no photo yet: the card shows the building model. Add  photo: 'assets/photos/rond-point-960.webp'  when there is one.
+      // no page yet: the button opens an email. Add  link: { internal: 'rond-point/' }  and "Explore" takes its place.
+      mail: { to: 'cv@groupverman.com', subject: 'Rond-Point' }
+    },
     's-park': {
       name: { nl: 'S-Park garagecomplex', fr: 'Complexe de garages S-Park', en: 'S-Park garage complex' },
       short: 'S-Park',      // on the map
@@ -59,17 +69,27 @@ window.HUB = {
   },
 
   // Markers: point = the dot on the map. Lago Maggiore and Lago di Como share one marker.
+  // The name always stands under its building, centred. To keep neighbours apart, building and name can move sideways together:
+  //   shift      by a number of building widths (-0.5 = half a building to the left of the dot), or
+  //   nameLeft   so that the name starts this many pixels right of the dot (nameRight: so that it ends there).
+  // name: 'below' = under the dot (building, dot, name), 'stack' = above the dot (building, name, dot).
+  // `phone` holds what is different on phones.
   markers: [
-    { id: 'wervik', point: [4010, 1355], props: ['lago-maggiore', 'lago-di-como'], title: 'marker.wervik', text: 'below' },
-    { id: 'maison-blanche', point: [1816, 1309], props: ['maison-blanche'], text: 'below', textNarrow: 'right' },
-    { id: 's-park', point: [1879, 2069], props: ['s-park'], text: 'right', textNarrow: 'below' }
+    { id: 'wervik', point: [4010, 1355], props: ['lago-maggiore', 'lago-di-como'], title: 'marker.wervik', name: 'below',
+      phone: { name: 'stack', nameRight: 60 } },
+    { id: 'maison-blanche', point: [1816, 1309], props: ['maison-blanche'], name: 'below', nameLeft: -4,
+      phone: { name: 'stack', shift: 0.8 } },
+    { id: 'rond-point', point: [1742, 1531], props: ['rond-point'], name: 'below', shift: -0.47,
+      phone: { name: 'below', shift: -0.52 } },
+    { id: 's-park', point: [1879, 2069], props: ['s-park'], name: 'below',
+      phone: { name: 'below', shift: 0.79 } }
   ],
 
-  // Text on the map (in map pixels). Rotation in degrees.
+  // Text on the map (in map pixels). Rotation in degrees. atPhone: the place on phones.
   labels: [
-    { key: 'map.wervik', at: [3330, 1010], kind: 'town' },
-    { key: 'map.komen', at: [2330, 1690], kind: 'town' },
-    { key: 'map.leie', at: [2960, 1772], kind: 'river', rotate: -10 },
+    { key: 'map.wervik', at: [3330, 1010], atPhone: [3220, 1490], kind: 'town' },
+    { key: 'map.komen', at: [2330, 1690], atPhone: [2380, 1520], kind: 'town' },
+    { key: 'map.leie', at: [2960, 1772], atPhone: [3090, 1748], kind: 'river', rotate: -10 },
     { key: 'map.leie', at: [4960, 1650], kind: 'river', rotate: 4, wideOnly: true }
   ]
 };

@@ -29,7 +29,7 @@ window.LM_CONFIG = {
   formEndpoint: 'https://formspree.io/f/xzegjjod',
 
   contact: {
-    email: 'info@residentie-lago-di-como.be',
+    email: 'cv@groupverman.com',
     phone: '+32 479 30 60 00',
     phoneHref: '+32479306000',
     address: 'Speiestraat 122, 8940 Wervik',

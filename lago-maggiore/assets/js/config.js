@@ -24,11 +24,11 @@ window.LM_CONFIG = {
   times: ['sunset'],
   defaultTime: 'sunset',
 
-  // Viewing requests are posted here and arrive at info@residentie-lago-maggiore.be.
+  // Viewing requests are posted here and arrive at cv@groupverman.com.
   formEndpoint: 'https://formspree.io/f/xzegjjod',
 
   contact: {
-    email: 'info@residentie-lago-maggiore.be',
+    email: 'cv@groupverman.com',
     phone: '+32 479 30 60 00',
     phoneHref: '+32479306000',
     address: 'Leiekaai 5–17, 8940 Wervik',

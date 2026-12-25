@@ -25,7 +25,7 @@
     set: function (k, v) { try { window.sessionStorage.setItem('lm.' + k, v); } catch (e) { /* private mode */ } }
   };
 
-  var state = { lang: 'en', statuses: null, free: {}, open: null, narrow: false, s: 1 };
+  var state = { lang: 'en', statuses: null, free: {}, open: null, narrow: false, phone: false, s: 1 };
 
   /* ---------------- text ---------------- */
   function t(key) {
@@ -140,8 +140,13 @@
     if (p.link.internal) return { href: p.link.internal + '?lang=' + state.lang, external: false };
     return { href: p.link[state.lang] || p.link.en, external: true };
   }
+  // "Explore", or as long as a property has no page (no `link`, but a `mail` in hub-data.js) a button that opens an email
   function exploreHTML(p, cls) {
-    var l = linkFor(p); if (!l) return '';
+    var l = linkFor(p);
+    if (!l) {
+      return p.mail ? '<a class="btn btn-gold ' + (cls || '') + '" href="' + esc('mailto:' + p.mail.to + '?subject=' + encodeURIComponent(p.mail.subject)) + '">' +
+        esc(t('card.ask')) + ' <span aria-hidden="true">→</span></a>' : '';
+    }
     return '<a class="btn btn-gold ' + (cls || '') + '" href="' + esc(l.href) + '"' +
       (l.external ? ' target="_blank" rel="noopener" aria-label="' + esc(t('card.explore') + ' ' + propName(p) + ' – ' + t('card.external')) + '"' : '') + '>' +
       esc(t('card.explore')) + (l.external ? ' <span aria-hidden="true">↗</span>' : ' <span aria-hidden="true">→</span>') + '</a>';
@@ -159,7 +164,8 @@
 
   function renderLabels() {
     labelsBox.innerHTML = D.labels.map(function (l) {
-      return '<span class="map-label ' + l.kind + (l.wideOnly ? ' wide-only' : '') + '" style="left:' + pct(l.at[0], D.map.width) + ';top:' + pct(l.at[1], D.map.height) +
+      var at = state.phone && l.atPhone ? l.atPhone : l.at;
+      return '<span class="map-label ' + l.kind + (l.wideOnly ? ' wide-only' : '') + '" style="left:' + pct(at[0], D.map.width) + ';top:' + pct(at[1], D.map.height) +
         (l.rotate ? ';--rot:' + l.rotate + 'deg' : '') + '">' + esc(t(l.key)) + '</span>';
     }).join('');
   }
@@ -169,13 +175,15 @@
     markersBox.innerHTML = '';
     D.markers.forEach(function (m, i) {
       var props = m.props.map(function (id) { return D.properties[id]; });
+      var place = state.phone && m.phone ? m.phone : m;
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'marker marker-' + m.id + ' text-' + (state.narrow && m.textNarrow ? m.textNarrow : m.text) + (props.length > 1 ? ' is-group' : '');
+      b.className = 'marker marker-' + m.id + ' name-' + place.name + (props.length > 1 ? ' is-group' : '');
       b.setAttribute('data-id', m.id);
       b.style.left = pct(m.point[0], D.map.width);
       b.style.top = pct(m.point[1], D.map.height);
       b.style.setProperty('--delay', (i * 140) + 'ms');
+      b.style.setProperty('--shift', place.shift || 0);
       var label = props.map(function (p, k) {
         return propName(p) + (statusOf(m.props[k]) ? ', ' + statusOf(m.props[k]).text : '');
       }).join('; ');
@@ -188,15 +196,18 @@
       var rows = props.map(function (p, k) {
         return '<span class="m-row"><span class="m-name">' + esc(p.short) + '</span>' + statusHTML(m.props[k], true) + '</span>';
       }).join('');
-      var place = state.narrow && m.textNarrow ? m.textNarrow : m.text;
       var text = '<span class="m-text" aria-hidden="true">' + (m.title ? '<span class="m-title">' + esc(t(m.title)) + '</span>' : '') + rows + '</span>';
+      // the name always comes under the building: under the dot ('below') or between building and dot ('stack')
       b.innerHTML =
-        '<span class="m-above" aria-hidden="true">' + (place === 'above' ? text : '') +
-          '<span class="m-icons"><span class="m-glow"></span>' + icons + '</span></span>' +
+        '<span class="m-above" aria-hidden="true"><span class="m-icons"><span class="m-glow"></span>' + icons + '</span>' + (place.name === 'stack' ? text : '') + '</span>' +
         '<span class="m-pin" aria-hidden="true"></span>' +
-        (place === 'above' ? '' : text);
+        (place.name === 'stack' ? '' : text);
       if (openId === m.id) b.classList.add('is-active');
       markersBox.appendChild(b);
+      // nameLeft / nameRight: the edge of the name decides, and the building stands centred above it
+      var half = $('.m-text', b).offsetWidth / 2;
+      if (place.nameLeft != null) b.style.setProperty('--dx', (place.nameLeft + half) + 'px');
+      else if (place.nameRight != null) b.style.setProperty('--dx', (place.nameRight - half) + 'px');
     });
   }
 
@@ -207,8 +218,10 @@
     // narrow: phones, portrait tablets and short landscape phones
     var narrow = W < 760 || W < H * 0.95 || H < 560;
     var short = narrow && W > H;
-    var changed = narrow !== state.narrow;
+    var phone = narrow && (W < 700 || short);
+    var changed = narrow !== state.narrow || phone !== state.phone;
     state.narrow = narrow;
+    state.phone = phone;
     body.classList.toggle('is-narrow', narrow);
     body.classList.toggle('is-short', short);
     var xs = D.markers.map(function (m) { return m.point[0]; }), ys = D.markers.map(function (m) { return m.point[1]; });
@@ -225,15 +238,17 @@
     var sCover = Math.max(W / MW, H / MH);
     var k, pad, s;
     if (narrow) {
-      k = 0.45;
-      for (var i = 0; i < 3; i++) {
-        pad = { l: 16 + 86 * k, r: 16 + Math.max(80, 125 * k), t: 20 + 100 * k, b: 72 };
+      k = 0.42;
+      for (var i = 0; i < 8; i++) {
+        pad = phone
+          ? { l: Math.max(51 + 67 * k, 10 + 130 * k), r: 66, t: 82 + 84 * k, b: 72 }
+          : { l: 10 + 124 * k, r: Math.max(106, 8 + 126 * k), t: 20 + 100 * k, b: 72 };
         var sFit = Math.min((W - pad.l - pad.r) / (bx1 - bx0), (bottom - top - pad.t - pad.b) / (by1 - by0));
         s = Math.min(sCover, sFit);
-        k = clamp(s / 0.29, 0.45, 1);
+        k = clamp(s / 0.29, 0.42, 1);
       }
     } else {
-      s = sCover;
+      s = Math.max(sCover, 0.235); // never smaller than on a 1280 px screen, so that all names keep their room
       k = clamp(s / 0.294, 0.85, 1.35);
       pad = { l: 150 * k, r: 220 * k, t: 190 * k, b: 120 * k };
     }
@@ -246,6 +261,11 @@
     if (!narrow) {
       // wide screens: the map always fills the screen
       ox = mw >= W ? clamp(ox, W - mw, 0) : (W - mw) / 2;
+      // low windows: move the map up a little when the name of the lowest marker would touch the title (or the small line above it)
+      var hubCopy = $('.hub-copy'), small = $('.eyebrow', hubCopy), range = document.createRange();
+      range.selectNodeContents(small);
+      var beside = xs[ys.indexOf(by1)] * s + ox - 90 > range.getBoundingClientRect().right;
+      oy = Math.min(oy, hubCopy.offsetTop + (beside ? $('h1', hubCopy) : small).offsetTop - 76 - by1 * s);
       oy = mh >= H ? clamp(oy, H - mh, 0) : oy;
     }
     // narrow screens keep every marker in view; the map edges then fade into the background
@@ -255,7 +275,7 @@
     mapEl.style.transform = 'translate(' + Math.round(ox) + 'px,' + Math.round(oy) + 'px)';
     mapEl.classList.toggle('is-floating', narrow || mh < H - 1);
     mapImg.sizes = Math.ceil(mw) + 'px';
-    if (changed) renderMarkers();
+    if (changed) { renderLabels(); renderMarkers(); }
     if (state.open) positionCard();
   }
 
@@ -269,8 +289,8 @@
       '<div class="pc-media">' + media + '</div>' +
       '<div class="pc-body">' +
         '<p class="eyebrow">' + esc(townName(p)) + '</p>' +
-        '<h3' + (headingId ? ' id="' + headingId + '" tabindex="-1"' : '') + '>' + esc(propName(p)).replace('S-Park', '<span class="nowrap">S-Park</span>') + '</h3>' +
-        '<p class="pc-address"><span class="sr-only">' + esc(t('card.address')) + ': </span>' + esc(p.address) + '</p>' +
+        '<h3' + (headingId ? ' id="' + headingId + '" tabindex="-1"' : '') + '>' + esc(propName(p)).replace(/S-Park|Rond-Point/, '<span class="nowrap">$&</span>') + '</h3>' +
+        '<p class="pc-address"><span class="sr-only">' + esc(t('card.address')) + ': </span>' + esc(p.address).replace(/(\d{4}) /, '$1&nbsp;') + '</p>' +
         statusHTML(id) +
         '<div class="pc-actions">' + exploreHTML(p) + '</div>' +
       '</div>' +
@@ -397,6 +417,7 @@
     if (!urlLang && !session.get('langChosen')) openGate(false);
     else { root.classList.remove('gate-open'); reveal(); }
     loadStatuses().then(function () { renderAll(); layout(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { renderMarkers(); });
   }
   init();
 })();

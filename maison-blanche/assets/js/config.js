@@ -29,7 +29,7 @@ window.LM_CONFIG = {
   formEndpoint: 'https://formspree.io/f/xzegjjod',
 
   contact: {
-    email: 'info@residence-maison-blanche.be',
+    email: 'cv@groupverman.com',
     phone: '+32 479 30 60 00',
     phoneHref: '+32479306000',
     address: 'Ten Brielensteenweg 58, 7780 Komen',
