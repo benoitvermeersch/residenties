@@ -38,7 +38,7 @@ body:not(.mode-street) .journey-layers { visibility: hidden; }
 .doors-media img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: opacity .22s ease; }
 .doors-media img.is-swapping, .door-marks.is-swapping { opacity: 0; }
 .door-marks { position: absolute; inset: 0; transition: opacity .22s ease; }
-.door-mark { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; display: grid; place-items: center; padding: 0; border: 1px solid var(--gold-hi); border-radius: 50%; background: rgba(18, 16, 13, 0.78); color: var(--ivory); font-family: var(--serif); font-size-adjust: var(--display-adjust); font-size: 19px; font-weight: 500; cursor: pointer; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45); transition: background .25s, color .25s, transform .25s var(--ease); }
+.door-mark { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; display: grid; place-items: center; padding: 0; border: 1px solid var(--gold-hi); border-radius: 50%; background: rgba(18, 16, 13, 0.78); color: var(--ivory); font-family: var(--serif); font-size-adjust: var(--display-adjust); font-size: 15px; font-weight: 500; cursor: pointer; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45); transition: background .25s, color .25s, transform .25s var(--ease); }
 .door-mark::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 1px solid rgba(232, 207, 164, 0.55); animation: doorPulse 2.6s ease-in-out infinite; pointer-events: none; }
 .door-mark:hover, .door-mark.is-active { background: var(--gold); color: var(--ink); transform: scale(1.08); }
 .door-mark.is-active::after { animation: none; opacity: 0; }
@@ -80,7 +80,7 @@ body:not(.mode-street) .journey-layers { visibility: hidden; }
 @media (max-width: 640px) {
   .doors-switch { width: 100%; }
   .doors-switch button { flex: 1 1 0; padding: 0 8px; letter-spacing: 0.1em; font-size: 10.5px; white-space: normal; line-height: 1.3; }
-  .door-mark { width: 34px; height: 34px; margin: -17px 0 0 -17px; font-size: 16px; }
+  .door-mark { width: 34px; height: 34px; margin: -17px 0 0 -17px; font-size: 12.5px; }
   .door-mark::after { inset: -5px; }
   .door-card { position: relative; left: auto !important; top: auto !important; width: auto; margin-top: 12px; padding: 16px 18px 14px; }
   .door-card .unit-actions { flex-direction: row; flex-wrap: wrap; }

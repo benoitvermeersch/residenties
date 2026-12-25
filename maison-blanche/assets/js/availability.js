@@ -4,12 +4,12 @@
  * Nothing about availability or rent is shown anywhere until this returns data.
  *
  * When the CRM is ready, make loadAvailability() return an object keyed by
- * apartment number (exactly as `code` in assets/js/data.js), for example:
+ * apartment name (exactly as `code` in assets/js/data.js), for example:
  *
  *   {
- *     '4': { status: 'available', rent: 950, availableFrom: '2027-03-01' },
- *     '2': { status: 'let' },
- *     '9': { status: 'option' }
+ *     '1.01': { status: 'available', rent: 950, availableFrom: '2027-03-01' },
+ *     '1.04': { status: 'let' },
+ *     'GV': { status: 'option' }
  *   }
  *
  * status: 'available' | 'option' | 'let'   (labels live in the i18n files)

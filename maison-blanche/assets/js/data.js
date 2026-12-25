@@ -42,34 +42,36 @@ window.LM_DATA = {
   ],
 
   // Every apartment. side: 'street' | 'garden' | 'through' (street to garden).
+  // `code`: the name of the apartment. GV (ground floor) is shown per language: `unit.code.GV` in the i18n files (GV, RDC, GF).
   // `interiors`: renders shown for it, the first one opens first. `terrace`: m², or null for none.
-  // `pdf`: the apartment's plan, a file in pdf/ (null hides the link).
+  // `pdf`: the apartment's plan, a file in pdf/ (null hides the link). The files still carry
+  // the old numbers 1 to 9, and so does the video V6-into-apartment-4 (now 1.01).
   units: [
-    { code: '1', floor: 'gf', side: 'through', bedrooms: 2, size: 137.03, terrace: 12.67, interiors: ['I2', 'I3'], pdf: 'app_1.pdf',
+    { code: 'GV', floor: 'gf', side: 'through', bedrooms: 2, size: 137.03, terrace: 12.67, interiors: ['I2', 'I3'], pdf: 'app_1.pdf',
       shape: '1313,125 1907,125 1907,619 1899,619 1899,1421 1600,1421 1600,1255 1616,1255 1616,741 1803,741 1803,637 1313,637' },
-    { code: '2', floor: 'f1', side: 'street', bedrooms: 1, size: 81.15, terrace: null, interiors: ['I2', 'I3'], pdf: 'app_2.pdf',
+    { code: '1.04', floor: 'f1', side: 'street', bedrooms: 1, size: 81.15, terrace: null, interiors: ['I2', 'I3'], pdf: 'app_2.pdf',
       shape: '1336,125 1917,125 1917,637 1336,637' },
-    { code: '3', floor: 'f1', side: 'street', bedrooms: 1, size: 78.17, terrace: null, interiors: ['I2', 'I3'], pdf: 'app_3.pdf',
+    { code: '1.03', floor: 'f1', side: 'street', bedrooms: 1, size: 78.17, terrace: null, interiors: ['I2', 'I3'], pdf: 'app_3.pdf',
       shape: '771,125 1336,125 1336,637 771,637' },
-    { code: '4', floor: 'f1', side: 'garden', bedrooms: 2, size: 96.73, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_4.pdf',
+    { code: '1.01', floor: 'f1', side: 'garden', bedrooms: 2, size: 96.73, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_4.pdf',
       shape: '1275,741 1901,741 1901,1255 1615,1255 1615,1363 1312,1363 1312,1255 1275,1255' },
-    { code: '5', floor: 'f1', side: 'garden', bedrooms: 2, size: 96.56, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_5.pdf',
+    { code: '1.02', floor: 'f1', side: 'garden', bedrooms: 2, size: 96.56, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_5.pdf',
       shape: '647,741 1275,741 1275,1255 1237,1255 1237,1363 935,1363 935,1255 647,1255' },
-    { code: '6', floor: 'f2', side: 'street', bedrooms: 1, size: 81.15, terrace: null, interiors: ['I2', 'I3'], pdf: 'app_6.pdf',
+    { code: '2.04', floor: 'f2', side: 'street', bedrooms: 1, size: 81.15, terrace: null, interiors: ['I2', 'I3'], pdf: 'app_6.pdf',
       shape: '1336,125 1917,125 1917,637 1336,637' },
-    { code: '7', floor: 'f2', side: 'street', bedrooms: 1, size: 78.17, terrace: null, interiors: ['I2', 'I3'], pdf: 'app_7.pdf',
+    { code: '2.03', floor: 'f2', side: 'street', bedrooms: 1, size: 78.17, terrace: null, interiors: ['I2', 'I3'], pdf: 'app_7.pdf',
       shape: '771,125 1336,125 1336,637 771,637' },
-    { code: '8', floor: 'f2', side: 'garden', bedrooms: 2, size: 89.90, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_8.pdf',
+    { code: '2.01', floor: 'f2', side: 'garden', bedrooms: 2, size: 89.90, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_8.pdf',
       shape: '1275,741 1901,741 1901,1255 1615,1255 1615,1363 1312,1363 1312,1255 1275,1255' },
-    { code: '9', floor: 'f2', side: 'garden', bedrooms: 2, size: 89.76, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_9.pdf',
+    { code: '2.02', floor: 'f2', side: 'garden', bedrooms: 2, size: 89.76, terrace: 8.38, interiors: ['I1', 'I2', 'I3'], pdf: 'app_9.pdf',
       shape: '647,741 1275,741 1275,1255 1237,1255 1237,1363 935,1363 935,1255 647,1255' }
   ],
 
   // "Your own front door": the walkway picture of each floor, with the apartment numbers on the front doors
   doors: {
-    gf: { image: 'E3-courtyard', marks: [['1', 37, 50]] },
-    f1: { image: 'E5-walkway-first-floor', marks: [['4', 11, 45], ['5', 39, 53], ['3', 60.5, 53], ['2', 90, 47]] },
-    f2: { image: 'E6-walkway-second-floor', marks: [['8', 11, 45], ['9', 39, 53], ['7', 60.5, 53], ['6', 90, 47]] }
+    gf: { image: 'E3-courtyard', marks: [['GV', 37, 50]] },
+    f1: { image: 'E5-walkway-first-floor', marks: [['1.01', 11, 45], ['1.02', 39, 53], ['1.03', 60.5, 53], ['1.04', 90, 47]] },
+    f2: { image: 'E6-walkway-second-floor', marks: [['2.01', 11, 45], ['2.02', 39, 53], ['2.03', 60.5, 53], ['2.04', 90, 47]] }
   },
 
   // Whole-floor plans in pdf/ (leave a floor out to hide its link)

@@ -69,7 +69,9 @@
   function floorName(id) { return t('floor.' + id); }
   function countLabel(n) { return t(n === 1 ? 'floor.count.one' : 'floor.count.other', { n: n }); }
   function sideLabel(u) { return t('unit.side.' + u.side); }
-  function unitName(u) { return t('unit.title', { n: u.code }); }
+  // the apartment's name as shown: the ground floor is GV, RDC or GF depending on the language
+  function unitCode(u) { var k = 'unit.code.' + u.code; return dict[k] != null ? dict[k] : u.code; }
+  function unitName(u) { return t('unit.title', { n: unitCode(u) }); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 
   function applyI18n() {
@@ -1061,7 +1063,7 @@
       units.forEach(function (u) {
         var a = state.availability[u.code] || {};
         html += '<tr data-row="' + esc(u.code) + '">' +
-          '<th scope="row" class="code"><span class="sr-only">' + esc(t('unit.apartment')) + ' </span>' + esc(u.code) + '</th>' +
+          '<th scope="row" class="code"><span class="sr-only">' + esc(t('unit.apartment')) + ' </span>' + esc(unitCode(u)) + '</th>' +
           '<td class="c-side">' + esc(sideLabel(u)) + '</td>' +
           '<td class="num c-beds">' + esc(String(u.bedrooms)) + '</td>' +
           '<td class="num">' + fmtSize(u.size) + '</td>' +
@@ -1344,7 +1346,7 @@
     doorMarks.innerHTML = d.marks.map(function (m) {
       var u = unitsByCode[m[0]];
       return '<button type="button" class="door-mark" data-code="' + esc(m[0]) + '" style="left:' + m[1] + '%;top:' + m[2] + '%"' +
-        ' aria-label="' + esc(unitName(u) + ', ' + sideLabel(u)) + '" aria-expanded="' + (doors.open === m[0]) + '" aria-controls="doorCard">' + esc(m[0]) + '</button>';
+        ' aria-label="' + esc(unitName(u) + ', ' + sideLabel(u)) + '" aria-expanded="' + (doors.open === m[0]) + '" aria-controls="doorCard">' + esc(unitCode(u)) + '</button>';
     }).join('');
     if (doors.open) {
       var u = unitsByCode[doors.open];

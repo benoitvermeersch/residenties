@@ -4,12 +4,12 @@
  */
 window.HUB_I18N = {
   nl: {
-    'meta.title': 'LysLiving – Residenties in Wervik en Komen',
+    'meta.title': 'LysLiving',
     'meta.description': 'Vijf projecten in Wervik en Komen op één kaart: Residentie Lago Maggiore, Residentie Lago di Como, Residentie Maison Blanche, Residentie Rond-Point en het garagecomplex S-Park.',
     'brand.home': 'LysLiving – naar de kaart',
     'lang.label': 'Taal',
     'hero.eyebrow': 'Wervik · Komen',
-    'hero.title': 'Residenties te huur',
+    'hero.title': 'Huren langs de Leie',
     'hero.text': 'Vijf projecten in Wervik en Komen. Kies er een op de kaart.',
     'hero.hint': 'Klik op een gebouw',
     'hero.hint.touch': 'Tik op een gebouw',
@@ -40,12 +40,12 @@ window.HUB_I18N = {
     'footer.note': 'Kaart en gebouwen zijn illustraties.'
   },
   fr: {
-    'meta.title': 'LysLiving – Résidences à Wervicq et Comines',
+    'meta.title': 'LysLiving',
     'meta.description': 'Cinq projets à Wervicq et Comines sur une seule carte : Résidence Lago Maggiore, Résidence Lago di Como, Résidence Maison Blanche, Résidence Rond-Point et le complexe de garages S-Park.',
     'brand.home': 'LysLiving – vers la carte',
     'lang.label': 'Langue',
     'hero.eyebrow': 'Wervicq · Comines',
-    'hero.title': 'Résidences à louer',
+    'hero.title': 'Louer au bord de la Lys',
     'hero.text': 'Cinq projets à Wervicq et Comines. Choisissez-en un sur la carte.',
     'hero.hint': 'Cliquez sur un bâtiment',
     'hero.hint.touch': 'Touchez un bâtiment',
@@ -76,12 +76,12 @@ window.HUB_I18N = {
     'footer.note': 'La carte et les bâtiments sont des illustrations.'
   },
   en: {
-    'meta.title': 'LysLiving – Residences in Wervik and Komen',
+    'meta.title': 'LysLiving',
     'meta.description': 'Five properties in Wervik and Komen on one map: Residentie Lago Maggiore, Residentie Lago di Como, Résidence Maison Blanche, Résidence Rond-Point and the S-Park garage complex.',
     'brand.home': 'LysLiving – back to the map',
     'lang.label': 'Language',
     'hero.eyebrow': 'Wervik · Komen',
-    'hero.title': 'Residences to rent',
+    'hero.title': 'Renting along the Lys',
     'hero.text': 'Five properties in Wervik and Komen. Choose one on the map.',
     'hero.hint': 'Click a building',
     'hero.hint.touch': 'Tap a building',
