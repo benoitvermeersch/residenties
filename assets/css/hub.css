@@ -77,7 +77,8 @@ html.gate-open, html.gate-open body { overflow: hidden; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cardIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .gate-panel { position: relative; width: min(580px, 100%); padding: clamp(34px, 6vw, 56px) clamp(24px, 5vw, 56px) clamp(30px, 5vw, 48px); text-align: center; background: rgba(18, 16, 13, 0.78); border: 1px solid var(--line); box-shadow: 0 30px 100px rgba(0, 0, 0, 0.55); animation: cardIn .8s .1s var(--ease) both; }
-.gate-brand { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-size: clamp(26px, 4vw, 34px); font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; margin: 0 0 8px; padding-left: 0.3em; }
+.gate-brand { margin: 0 0 22px; }
+.gate-brand img { display: block; width: clamp(200px, 40vw, 264px); height: auto; margin: 0 auto; }
 .gate-sub { font-size: 10.5px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); margin: 0 0 30px; text-wrap: balance; }
 .gate-title { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: clamp(19px, 2.4vw, 24px); font-style: italic; color: var(--ivory-2); margin: 0 0 28px; padding-top: 0; border-top: 1px solid var(--line); }
 .gate-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -92,9 +93,8 @@ html.gate-open, html.gate-open body { overflow: hidden; }
 .site-header::before { content: ''; position: absolute; inset: 0 0 -40px; z-index: -1; background: linear-gradient(180deg, rgba(14, 11, 8, 0.72), rgba(14, 11, 8, 0)); pointer-events: none; transition: opacity .35s; }
 body.is-scrolled .site-header { background: rgba(18, 16, 13, 0.97); border-bottom-color: var(--line-soft); }
 body.is-scrolled .site-header::before { opacity: 0; }
-.brand { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--ivory); }
-.brand-name { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-size: 21px; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; line-height: 1.1; }
-.brand-sub { font-size: 10.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
+.brand { display: block; flex: none; text-decoration: none; color: var(--ivory); }
+.brand-logo { display: block; width: auto; height: 52px; }
 .header-actions { display: flex; align-items: center; gap: 22px; }
 .header-link { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ivory-2); text-decoration: none; padding: 12px 0; }
 .header-link:hover { color: var(--gold-hi); }
@@ -152,13 +152,12 @@ body.is-ready .marker { animation: markerIn .8s var(--ease) var(--delay, 0ms) bo
 .marker:not(.is-group) .m-row { flex-direction: column; gap: 2px; align-items: flex-start; }
 
 /* copy, hint and legend over the map */
-.hub-copy { position: absolute; z-index: 3; left: var(--pad); bottom: clamp(28px, 5.5vh, 56px); max-width: min(560px, 46vw); pointer-events: none; }
+.hub-copy { position: absolute; z-index: 3; left: var(--pad); bottom: clamp(28px, 5.5vh, 56px); max-width: min(760px, 52vw); pointer-events: none; }
 .hub-copy h1 { font-size: clamp(42px, 5vw, 82px); line-height: 0.98; margin-bottom: 14px; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.4); }
 .hub-text { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-style: italic; font-size: clamp(19px, 1.7vw, 25px); line-height: 1.35; color: var(--ivory-2); margin: 0; }
 .hub-hint { position: absolute; z-index: 3; left: 50%; top: calc(var(--header-h) + 10px); transform: translateX(-50%); margin: 0; padding: 8px 18px; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ivory); background: rgba(18, 16, 13, 0.5); border: 1px solid var(--line-soft); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: none; transition: opacity .4s; }
 body.has-card .hub-hint { opacity: 0; }
-/* low windows: the title sits a little lower and the hint moves to the left, so they stay clear of the buildings and their names */
-@media (max-height: 800px) and (min-width: 1000px) { .hub-copy { max-width: 640px; } }
+/* low windows: the hint moves to the left, so it stays clear of the buildings and their names */
 @media (max-height: 700px) and (min-width: 1000px) { .hub-hint { left: var(--pad); transform: none; } }
 .legend { position: absolute; z-index: 3; right: var(--pad); bottom: clamp(32px, 6vh, 60px); display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ivory-2); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
 .legend li { display: flex; align-items: center; gap: 8px; }
@@ -214,8 +213,7 @@ body.has-card .hub-hint { opacity: 0; }
 @media (max-width: 900px) {
   :root { --header-h: 64px; }
   body { font-size: 16px; }
-  .brand-name { font-size: 15px; letter-spacing: 0.2em; }
-  .brand-sub { font-size: 9px; }
+  .brand-logo { height: 38px; }
 }
 /* narrow: the class comes from hub.js (phones and portrait tablets) */
 body.is-narrow .hub-copy { top: calc(var(--header-h) + 18px); bottom: auto; right: var(--pad); max-width: none; }
@@ -271,7 +269,7 @@ body.is-narrow .prop-card:not(.is-group) .pc-body h3 { max-width: calc(62vw - 70
   .gate-choices { grid-template-columns: 1fr; gap: 8px; }
   .gate-choices button { flex-direction: row; justify-content: center; padding: 16px 12px; gap: 14px; }
   .gate-choices button .flag { width: 30px; height: 20px; }
-  .gate-brand { font-size: 23px; letter-spacing: 0.2em; padding-left: 0.2em; }
+  .gate-brand { margin-bottom: 18px; }
   .gate-sub { margin-bottom: 22px; letter-spacing: 0.14em; }
   .gate-title { margin-bottom: 22px; }
 }

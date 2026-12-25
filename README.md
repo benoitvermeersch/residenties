@@ -1,6 +1,6 @@
-# residenties
+# LysLiving
 
-Websites of our five properties in Wervik and Komen. Static pages for GitHub Pages: no build step.
+The website **LysLiving** (lysliving.be): five properties in Wervik and Komen. Static pages for GitHub Pages: no build step.
 
 | Address | What it is |
 | --- | --- |
@@ -18,7 +18,11 @@ The hub opens with a language screen (Nederlands, Français, English). The choic
 
 All four pages have an **All residences** arrow button at the top left that goes back to the hub, and a link back in the footer.
 
-**The same on every project:** the button at the top right ("Plan een bezoek" / "Réserver une visite" / "Book a viewing", keys `book` and `book.short`), and name, email and phone number are required in every form. All four pages show their logo (`assets/img/logo.svg`, transparent, from L2) in the header, on the language screen and in the footer, and use part of it as the tab icon. The logo styles are the same block at the end of `site.css` (the three residences) and `s-park.css`. The logos of Lago Maggiore and Lago di Como stand a little taller (class `logo-tall`), because their names are small under the drawing.
+**The same on every project:** the button at the top right ("Plan een bezoek" / "Réserver une visite" / "Book a viewing", keys `book` and `book.short`), and name, email and phone number are required in every form. All four pages show their logo (`assets/img/logo.svg`, transparent, from L2) in the header, on the language screen and in the footer. The logo styles are the same block at the end of `site.css` (the three residences) and `s-park.css`. The logos of Lago Maggiore and Lago di Como stand a little taller (class `logo-tall`), because their names are small under the drawing.
+
+**The LysLiving logo** (`assets/img/logo.svg`, white and transparent, from `map/logo/L2b.svg` with the empty margin cut off) stands at the top left of the hub and on its language screen.
+
+**One tab icon for every page:** the green LysLiving house, from `map/logo/favicon.svg`. Each folder has its own copy in `assets/img/`: `favicon.svg`, and for browsers and phones that don't take SVG `favicon.png` (96 px) and `apple-touch-icon.png` (180 px). To change it, replace all three in the hub and the four project folders, and raise the number in `?v=2` in the five `index.html` files so that browsers fetch the new one.
 
 **One email address everywhere:** cv@groupverman.com. It stands in `index.html`, `assets/js/config.js` (`contact.email`) and the `nl`, `fr` and `en` texts of the three residences, and for Rond-Point in `assets/js/hub-data.js` (`mail`). Where the viewing requests arrive is set in the Formspree account, not on the website.
 
@@ -54,6 +58,7 @@ Allowed values: `"Available"` (green), `"Few left"` (amber), `"Fully booked"` (g
 | `assets/js/hub.js` | Map, markers, cards, language screen |
 | `assets/css/hub.css` | Styling (same look as the Lago Maggiore site) |
 | `assets/map/` | The map (`hub-map-*.webp`, 3 sizes), the five building icons cut out of their background (`icon-*.webp`), and the share image (`og.jpg`) |
+| `assets/img/` | The LysLiving logo and the tab icon |
 | `assets/photos/` | Photos on the cards |
 | `assets/fonts/` | Arimo, the font of all the sites (SIL Open Font License) |
 
@@ -100,7 +105,7 @@ Everything is inside `s-park/`.
 | `assets/js/garage-shapes.js` | Where each of the 75 garages sits on the map (drawn over the hero video, along the edges of each roof) |
 | `assets/js/app.js` | Languages, map, hover labels, pan and zoom on phones, scroll journey, viewing form |
 | `assets/css/s-park.css` | Styling (same look as the Lago Maggiore site) |
-| `assets/img/` | Stills as WebP, the logo (`logo.svg`, from L2), favicon, share image (`og.jpg`). `map-poster-*` is A2 lined up exactly with the hero video |
+| `assets/img/` | Stills as WebP, the logo (`logo.svg`, from L2), the tab icon, share image (`og.jpg`). `map-poster-*` is A2 lined up exactly with the hero video |
 | `assets/video/` | V1 (hero loop) and V2–V6 (journey), each at 1080p and 720p, all under 25 MB |
 
 **Availability (`s-park/garages.json`)**: one entry per garage, for example
@@ -131,7 +136,7 @@ Everything is inside `maison-blanche/`. It is built on the Lago Maggiore site: t
 | `assets/js/availability.js` | **CRM hook**: returns `{}` for now, so nothing about availability or rent is shown. Same format as Lago Maggiore, keyed by apartment number (`'1'` to `'9'`) |
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Comines for Komen |
 | `assets/js/app.js` | Hero loop and floors, fly-ins, plans, apartment cards, interiors, scroll journey, front-door switch, table, booking form |
-| `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096). Also the logo (`logo.svg`, from L2), the favicon (the MB of the logo) and the share image (`og.jpg`, from A1) |
+| `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |
 | `assets/video/sunset/` | V1 (hero loop) and V3–V8 (scroll journey, every frame a keyframe, 24 fps) at 1080p and 720p; V2a/b/c are the fly-ins to floor 2, floor 1 and the ground floor, sped up to 2.4 s at 60 fps like Lago Maggiore's, with `-rev` copies for the way back. All under 25 MB |
 
 **How it works.** The page opens on A1 with the V1 loop; the camera in V1 does not move, so the three floors drawn on A1 fit every frame. Hover or tap a floor (or use the tabs or the picker) and V2a, V2b or V2c flies into its plan (C2, C1, C0). Between plans the page fades from one plan to the other, since they share the same framing. Scrolling down plays V3 to V8 one after the other (backwards when scrolling up), with a short stop and a caption on each still in between. The videos came out a touch wider than the stills, so the web versions are trimmed to the stills' exact framing: each video starts and ends precisely on its still. V5 and V6 do not start on the still before them, so they fade in over it.
@@ -152,7 +157,7 @@ Everything is inside `lago-di-como/`. It is built on the Maison Blanche page: th
 | `assets/js/availability.js` | **CRM hook**: returns `{}` for now, so nothing about availability or rent is shown. Same format as the other residences, keyed by apartment (`'A/01'` to `'A/41'`) |
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Wervicq for Wervik and la Lys for the Leie |
 | `assets/js/app.js` | Hero loop and floors, fly-ins, plans, apartment cards, interiors, scroll journey with the floor counter, table, booking form |
-| `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096; `A1-location` is a crop of A1). Also the logo (`logo.svg`, from L2), the favicon (the moon and the hill of the logo) and the share image (`og.jpg`, from A1) |
+| `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096; `A1-location` is a crop of A1). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |
 | `assets/video/sunset/` | V1 (hero loop) and V3–V10 (scroll journey, every frame a keyframe, 24 fps) at 1080p and 720p; V2a–V2f are the fly-ins to the penthouse, floors 3, 2 and 1, the ground floor and the garage, 2.4 s at 60 fps, with `-rev` copies for the way back. No sound, all under 25 MB |
 | `pdf/` | The 24 apartment plans from residentie-lago-di-como.be (`A01.pdf` to `A41.pdf`) |
 
