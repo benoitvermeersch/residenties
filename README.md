@@ -1,6 +1,6 @@
 # LysLiving
 
-The website **LysLiving** (lysliving.be): five properties in Wervik and Komen. Static pages for GitHub Pages: no build step.
+The website **LysLiving**, live at **https://lysliving.be/**: five properties in Wervik and Komen. Static pages for GitHub Pages: no build step.
 
 | Address | What it is |
 | --- | --- |
@@ -170,3 +170,15 @@ Everything is inside `lago-di-como/`. It is built on the Maison Blanche page: th
 ## Publishing
 
 Commit and push. In GitHub: Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`. The hub is then the home page, the Lago Maggiore site lives at `/lago-maggiore/`, Lago di Como at `/lago-di-como/`, Maison Blanche at `/maison-blanche/` and S-Park at `/s-park/`.
+
+**The address.** The website runs on GitHub Pages under its own domain, https://lysliving.be/. The file `CNAME` tells GitHub so: never delete or change it.
+
+| Page | Full address |
+| --- | --- |
+| The hub | https://lysliving.be/ |
+| Lago Maggiore | https://lysliving.be/lago-maggiore/ |
+| Lago di Como | https://lysliving.be/lago-di-como/ |
+| Maison Blanche | https://lysliving.be/maison-blanche/ |
+| S-Park | https://lysliving.be/s-park/ |
+
+Only three lines at the top of each `index.html` use the full address, because WhatsApp, Facebook and Google need it there: the share image (`og:image`), `og:url` and the `canonical` link. All other links are relative. A new page gets its own three lines; if the domain ever changes, change them in all five files.
