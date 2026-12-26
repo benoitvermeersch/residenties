@@ -9,24 +9,25 @@ The website **LysLiving**, live at **https://lysliving.be/**: five properties in
 | `/lago-di-como/` | The Residentie Lago di Como site (explore the building, floor by floor) |
 | `/s-park/` | The S-Park page (garage map, scroll journey, viewing form) |
 | `/maison-blanche/` | The Résidence Maison Blanche site (explore the house, floor by floor) |
+| `/rond-point/` | The Résidence Rond-Point page (one house, three spaces: visitors choose a space, not a floor) |
 
-**Rond-Point has no page yet.** On the hub its card shows the building model and a button "Vraag info" / "Demander des infos" / "Ask for information", which opens an email to cv@groupverman.com. When there is a page, add `link: { internal: 'rond-point/' }` to Rond-Point in `assets/js/hub-data.js`: "Explore" then takes the place of the email button. A photo goes in the same way (`photo: 'assets/photos/rond-point-960.webp'`).
+A property without a page can still be on the hub: leave out `link` in `assets/js/hub-data.js` and add `mail: { to: '…', subject: '…' }`. Its button then reads "Vraag info" / "Demander des infos" / "Ask for information" and opens an email.
 
 ## Language
 
-The hub opens with a language screen (Nederlands, Français, English). The choice is remembered in the browser and carried into the property pages, which then open straight in that language. Their "Explore" buttons also pass it on (`lago-maggiore/?lang=nl`, `lago-di-como/?lang=nl`, `maison-blanche/?lang=nl`, `s-park/?lang=nl`). The flag button in any header changes the language again, and someone who lands on one of these pages first gets the same language screen there.
+The hub opens with a language screen (Nederlands, Français, English). The choice is remembered in the browser and carried into the property pages, which then open straight in that language. Their "Explore" buttons also pass it on (`lago-maggiore/?lang=nl`, `lago-di-como/?lang=nl`, `maison-blanche/?lang=nl`, `rond-point/?lang=nl`, `s-park/?lang=nl`). The flag button in any header changes the language again, and someone who lands on one of these pages first gets the same language screen there.
 
-All four pages have an **All residences** arrow button at the top left that goes back to the hub, and a link back in the footer.
+All five pages have an **All residences** arrow button at the top left that goes back to the hub, and a link back in the footer.
 
-**The same on every project:** the button at the top right ("Plan een bezoek" / "Réserver une visite" / "Book a viewing", keys `book` and `book.short`), and name, email and phone number are required in every form. All four pages show their logo (`assets/img/logo.svg`, transparent, from L2) in the header, on the language screen and in the footer. The logo styles are the same block at the end of `site.css` (the three residences) and `s-park.css`. The logos of Lago Maggiore and Lago di Como stand a little taller (class `logo-tall`), because their names are small under the drawing.
+**The same on every project:** the button at the top right ("Plan een bezoek" / "Réserver une visite" / "Book a viewing", keys `book` and `book.short`), and name, email and phone number are required in every form. All five pages show their logo (`assets/img/logo.svg`, transparent, from L2) in the header, on the language screen and in the footer. The logo styles are the same block at the end of `site.css` (the four residences) and `s-park.css`. The logos of Lago Maggiore, Lago di Como and Rond-Point stand a little taller (class `logo-tall`), because their names are small under the drawing.
 
 **The LysLiving logo** (`assets/img/logo.svg`, white and transparent, from `map/logo/L2b.svg` with the empty margin cut off) stands at the top left of the hub and on its language screen.
 
-**One tab icon for every page:** the green LysLiving house with the lily, from `map/logo/favicon.svg` without its square background. Each folder has its own copy in `assets/img/`: `favicon.svg`, and for browsers and phones that don't take SVG `favicon.png` (96 px) and `apple-touch-icon.png` (180 px; this one keeps the dark green square, because an iPhone turns a transparent background black). To change it, replace all three in the hub and the four project folders, and raise the number in `?v=3` in the five `index.html` files so that browsers fetch the new one.
+**One tab icon for every page:** the green LysLiving house with the lily, from `map/logo/favicon.svg` without its square background. Each folder has its own copy in `assets/img/`: `favicon.svg`, and for browsers and phones that don't take SVG `favicon.png` (96 px) and `apple-touch-icon.png` (180 px; this one keeps the dark green square, because an iPhone turns a transparent background black). To change it, replace all three in the hub and the five project folders, and raise the number in `?v=3` in the six `index.html` files so that browsers fetch the new one.
 
-**One email address everywhere:** cv@groupverman.com. It stands in `index.html`, `assets/js/config.js` (`contact.email`) and the `nl`, `fr` and `en` texts of the three residences, and for Rond-Point in `assets/js/hub-data.js` (`mail`). Where the viewing requests arrive is set in the Formspree account, not on the website.
+**One email address everywhere:** cv@groupverman.com. It stands in `index.html`, `assets/js/config.js` (`contact.email`) and the `nl`, `fr` and `en` texts of the four residences. Where the viewing requests arrive is set in the Formspree account, not on the website.
 
-**The legal disclaimer** in the footer of the three residences (key `footer.disclaimer.text`, and the English text in `index.html`) names Home Discovery as the company behind the website.
+**The legal disclaimer** in the footer of the four residences (key `footer.disclaimer.text`, and the English text in `index.html`) names Home Discovery as the company behind the website.
 
 A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that language.
 
@@ -167,9 +168,36 @@ Everything is inside `lago-di-como/`. It is built on the Maison Blanche page: th
 
 **Viewing requests** go to Formspree (`formEndpoint` in `config.js`) with a hidden `property: Lago di Como`, a subject in the visitor's language ("Viewing request – Lago di Como", "Aanvraag bezoek – Lago di Como" or "Demande de visite – Lago di Como"), the visitor's `language` and the chosen apartment.
 
+## The Rond-Point page: what's where
+
+Everything is inside `rond-point/`. It is built on the Lago di Como page: the same `site.css`, header, language screen, picker, "Step inside" viewer, table, booking window and footer. `assets/css/rond-point.css` only adds what the shared `site.css` does not have.
+
+**One house, three spaces.** Triplex 2B, Duplex 2A and Commercial space 1 fit into each other: on the ground floor there is a part of all three. So visitors choose a **space**, never a floor. Each space has its own colour everywhere on the page (house, cards, tabs, plans, table, scroll journey): 2B `#8FB3D1`, 2A `#A9BE8C`, 1 `#DB9A78`. They are set once, at the top of `rond-point.css`, and only used for lines, dots, soft fills and small labels.
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The page (English text in the HTML, replaced by the chosen language) |
+| `assets/js/config.js` | Settings: languages and the language screen, form address, contact details |
+| `assets/js/data.js` | The three spaces (shape and label on the hero picture, size, bedrooms, rooms per floor, interiors), the three plans (shapes, labels, picture buttons, entrances), the marks on the doors, and the order of the scroll journey |
+| `assets/js/availability.js` | **CRM hook**: returns `{}` for now, so nothing about availability or rent is shown. Same format as the other residences, keyed by space (`'2B'`, `'2A'` and `'1'`) |
+| `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Comines, Chaussée de Ten-Brielen and Avenue des Châteaux |
+| `assets/js/app.js` | Hero with the three spaces, fly-ins, plans with floor switch and 3D drawing, space card, interiors, scroll journey with the space label, door marks, table, booking form |
+| `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096; `A1-location` is a crop of A1, `C0-`, `C1-` and `C2-stack` are the crops for the 3D drawing). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |
+| `assets/video/sunset/` | V1 (hero loop) and V3–V8 (scroll journey, every frame a keyframe, 24 fps) at 1080p and 720p; V2a/b/c are the fly-ins to the top floor (C2), floor 1 (C1) and the ground floor (C0), 2.4 s at 60 fps, with `-rev` copies for the way back. No sound, all under 25 MB |
+
+**The hero.** Picture, shapes and labels are one frame of 2560 × 1440, so the shapes always lie exactly on the house. On most screens it fills the screen. Where the house would come under the cards or the title, or would not fit in height, the frame moves aside or becomes a little smaller and its edges fade into the dark page; it fills the screen again as soon as a video starts.
+
+**The plans.** A space opens on its `start` floor in `data.js`: 2B on C2, 2A on C1, 1 on C0. C1 and C2 have the same framing and fade into each other. C0 is drawn smaller: `zoom` in `data.js` says how much, so the camera seems to move back or closer. The switch and the 3D drawing always show the same floor.
+
+**The scroll journey** (`media.journey` in `data.js`) plays V3 to V8, with a stop and a caption after each. `space` sets from which moment of a video the small label names another space. V6 starts in a warmer light than the picture before it, so it fades in over it (`fade: true`).
+
+**The commercial space** is shown as a coffee bar, only as an example. Keep the note (`interior.note.shop`) with the picture.
+
+**Viewing requests** go to Formspree (`formEndpoint` in `config.js`) with a hidden `property: Rond-Point`, a subject in the visitor's language ("Viewing request – Rond-Point", "Aanvraag bezoek – Rond-Point" or "Demande de visite – Rond-Point"), the visitor's `language` and the chosen `space`.
+
 ## Publishing
 
-Commit and push. In GitHub: Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`. The hub is then the home page, the Lago Maggiore site lives at `/lago-maggiore/`, Lago di Como at `/lago-di-como/`, Maison Blanche at `/maison-blanche/` and S-Park at `/s-park/`.
+Commit and push. In GitHub: Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`. The hub is then the home page, the Lago Maggiore site lives at `/lago-maggiore/`, Lago di Como at `/lago-di-como/`, Maison Blanche at `/maison-blanche/`, Rond-Point at `/rond-point/` and S-Park at `/s-park/`.
 
 **The address.** The website runs on GitHub Pages under its own domain, https://lysliving.be/. The file `CNAME` tells GitHub so: never delete or change it.
 
@@ -179,6 +207,7 @@ Commit and push. In GitHub: Settings → Pages → Deploy from a branch → `mai
 | Lago Maggiore | https://lysliving.be/lago-maggiore/ |
 | Lago di Como | https://lysliving.be/lago-di-como/ |
 | Maison Blanche | https://lysliving.be/maison-blanche/ |
+| Rond-Point | https://lysliving.be/rond-point/ |
 | S-Park | https://lysliving.be/s-park/ |
 
-Only three lines at the top of each `index.html` use the full address, because WhatsApp, Facebook and Google need it there: the share image (`og:image`), `og:url` and the `canonical` link. All other links are relative. A new page gets its own three lines; if the domain ever changes, change them in all five files.
+Only three lines at the top of each `index.html` use the full address, because WhatsApp, Facebook and Google need it there: the share image (`og:image`), `og:url` and the `canonical` link. All other links are relative. A new page gets its own three lines; if the domain ever changes, change them in all six files.

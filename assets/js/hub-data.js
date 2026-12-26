@@ -51,9 +51,8 @@ window.HUB = {
       town: 'komen',
       address: 'Ten Brielensteenweg 1, 7780 Komen',
       icon: 'assets/map/icon-rond-point.webp',
-      // no photo yet: the card shows the building model. Add  photo: 'assets/photos/rond-point-960.webp'  when there is one.
-      // no page yet: the button opens an email. Add  link: { internal: 'rond-point/' }  and "Explore" takes its place.
-      mail: { to: 'cv@groupverman.com', subject: 'Rond-Point' }
+      photo: 'assets/photos/rond-point-960.webp',
+      link: { internal: 'rond-point/' }
     },
     's-park': {
       name: { nl: 'S-Park garagecomplex', fr: 'Complexe de garages S-Park', en: 'S-Park garage complex' },

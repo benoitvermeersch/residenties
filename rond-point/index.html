@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Résidence Rond-Point – a triplex, a duplex and a commercial space in Komen</title>
+<meta name="description" content="Résidence Rond-Point, Ten Brielensteenweg 1 and Kastelenlaan 2A–2B, 7780 Komen: a white corner house on the roundabout with three spaces for rent: a triplex, a duplex and a commercial space. Explore each space and book a viewing.">
+<meta name="theme-color" content="#12100D">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Résidence Rond-Point – one corner house, three spaces for rent">
+<meta property="og:description" content="A triplex, a duplex and a commercial space on the roundabout in Komen. Explore each space and book a viewing.">
+<meta property="og:image" content="https://lysliving.be/rond-point/assets/img/og.jpg">
+<meta property="og:url" content="https://lysliving.be/rond-point/">
+<link rel="canonical" href="https://lysliving.be/rond-point/">
+<link rel="icon" href="assets/img/favicon.png?v=3" sizes="96x96" type="image/png">
+<link rel="icon" href="assets/img/favicon.svg?v=3" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=3">
+<script>
+  /* Show the language screen straight away when this visit has no language yet (no flash of the site first). */
+  try {
+    if (!/[?&]lang=(nl|fr|en)\b/.test(location.search) && !sessionStorage.getItem('lm.langChosen')) document.documentElement.classList.add('gate-open');
+  } catch (e) { /* storage blocked: app.js decides */ }
+</script>
+<link rel="preload" href="assets/fonts/arimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/img/sunset/A1-hero-2560.webp" as="image" media="(min-width: 1000px)">
+<link rel="preload" href="assets/img/sunset/A1-hero-1280.webp" as="image" media="(max-width: 999px)">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/rond-point.css">
+</head>
+<body class="mode-street hero-wait">
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="ukClipS"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+    <clipPath id="ukClipT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+    <clipPath id="flagClipTL"><path d="M0,0 H30 L0,20 Z"/></clipPath>
+  </defs>
+  <!-- Dutch and French: split diagonally with the Belgian flag -->
+  <symbol id="flag-nl" viewBox="0 0 30 20" preserveAspectRatio="none">
+    <rect width="30" height="20" fill="#EF3340"/><rect width="20" height="20" fill="#FDDA24"/><rect width="10" height="20" fill="#000000"/>
+    <g clip-path="url(#flagClipTL)"><rect width="30" height="20" fill="#21468B"/><rect width="30" height="13.334" fill="#FFFFFF"/><rect width="30" height="6.667" fill="#AE1C28"/></g>
+  </symbol>
+  <symbol id="flag-fr" viewBox="0 0 30 20" preserveAspectRatio="none">
+    <rect width="30" height="20" fill="#EF3340"/><rect width="20" height="20" fill="#FDDA24"/><rect width="10" height="20" fill="#000000"/>
+    <g clip-path="url(#flagClipTL)"><rect width="30" height="20" fill="#CE1126"/><rect width="20" height="20" fill="#FFFFFF"/><rect width="10" height="20" fill="#002654"/></g>
+  </symbol>
+  <symbol id="flag-en" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice">
+    <g clip-path="url(#ukClipS)">
+      <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+      <path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/>
+      <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukClipT)" stroke="#C8102E" stroke-width="4"/>
+      <path d="M30,0 v30 M0,15 h60" stroke="#FFFFFF" stroke-width="10"/>
+      <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="lang-gate" id="langGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-panel">
+    <button type="button" class="btn-icon gate-close" id="gateClose" aria-label="Close" data-i18n-aria="interior.close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <img class="gate-logo logo-tall" src="assets/img/logo.svg" alt="Rond-Point" width="988" height="967">
+    <h2 class="gate-title" id="gateTitle"><span class="sr-only"><span lang="nl">Kies uw taal</span> · <span lang="fr">Choisissez votre langue</span> · <span lang="en">Choose your language</span></span></h2>
+    <div class="gate-choices" id="gateChoices">
+      <button type="button" data-lang="nl" lang="nl"><svg class="flag" aria-hidden="true"><use href="#flag-nl"/></svg><span>Nederlands</span></button>
+      <button type="button" data-lang="fr" lang="fr"><svg class="flag" aria-hidden="true"><use href="#flag-fr"/></svg><span>Français</span></button>
+      <button type="button" data-lang="en" lang="en"><svg class="flag" aria-hidden="true"><use href="#flag-en"/></svg><span>English</span></button>
+    </div>
+  </div>
+</div>
+
+<a class="skip-link" href="#house" data-i18n="skip.content">Skip to content</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="header-start">
+    <a class="hub-btn" href="../" aria-label="All residences" data-i18n-aria="header.hub" title="All residences" data-i18n-title="header.hub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></a>
+    <a class="brand" href="#top" aria-label="Résidence Rond-Point, back to the top" data-i18n-aria="brand.home">
+      <img class="brand-logo logo-tall" src="assets/img/logo.svg" alt="Résidence Rond-Point" width="988" height="967">
+      <span class="brand-sub" data-i18n="brand.sub">Résidence · Komen</span>
+    </a>
+  </div>
+  <nav class="floor-tabs space-tabs" id="spaceTabs" aria-label="Choose a space"></nav>
+  <nav class="section-nav" aria-label="Sections" data-i18n-aria="nav.sections">
+    <a href="#house" data-i18n="nav.house">The house</a>
+    <a href="#spaces" data-i18n="nav.spaces">The spaces</a>
+    <a href="#location" data-i18n="nav.location">Location</a>
+    <a href="#rental" data-i18n="nav.rental">Renting</a>
+    <a href="#contact" data-i18n="nav.contact">Contact</a>
+  </nav>
+  <div class="header-actions">
+    <div class="switcher" id="timeSwitch" hidden></div>
+    <button type="button" class="lang-btn" id="langBtn" aria-haspopup="dialog" aria-controls="langGate" hidden><svg class="flag" aria-hidden="true"><use href="#flag-en"/></svg><span class="lang-code">EN</span></button>
+    <button type="button" class="btn btn-outline" data-book><span class="label-long" data-i18n="book">Book a viewing</span><span class="label-short" data-i18n="book.short">Book</span></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="journey" id="explore" aria-label="Explore the house" data-i18n-aria="explore.label">
+    <div class="scene" id="scene">
+      <div class="stage" id="stage">
+        <!-- the hero picture with everything that lies on it: one frame of 2560 x 1440, placed by the script so that the house stays clear -->
+        <div class="hero-frame" id="heroFrame">
+          <img class="layer hero-poster" id="heroPoster"
+               src="assets/img/sunset/A1-hero-1280.webp"
+               srcset="assets/img/sunset/A1-hero-1280.webp 1280w, assets/img/sunset/A1-hero-2560.webp 2560w"
+               sizes="100vw" alt="Résidence Rond-Point from the air: the white corner house with its brown roof, in the evening light" data-i18n-alt="alt.hero">
+          <video class="layer hero-loop" id="heroVideo" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          <div class="hero-edges" aria-hidden="true"></div>
+          <svg class="house-shapes hero-ui" id="houseShapes" viewBox="0 0 2560 1440" preserveAspectRatio="none" focusable="false" role="group" aria-label="The three spaces on the house" data-i18n-aria="hero.shapes"></svg>
+          <div class="house-labels hero-ui" id="houseLabels" aria-hidden="true"></div>
+        </div>
+        <div class="journey-layers" id="journeyLayers" aria-hidden="true"></div>
+        <video class="stage-media is-hidden" id="clipA" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+        <video class="stage-media is-hidden" id="clipB" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+        <img class="cutaway is-hidden" id="cutaway" alt="" draggable="false">
+        <img class="cutaway is-hidden" id="cutawayNext" alt="" draggable="false">
+        <div class="stage-shade" aria-hidden="true"></div>
+        <div class="journey-shade" id="journeyShade" aria-hidden="true"></div>
+        <h2 class="sr-only" id="floorTitle" tabindex="-1"></h2>
+        <svg class="plan-shapes" id="planShapes" viewBox="0 0 2560 1440" preserveAspectRatio="none" tabindex="-1" focusable="false" role="group" aria-label="The spaces on this floor" data-i18n-aria="floor.shapes"></svg>
+        <div class="plan-marks" id="planMarks"></div>
+      </div>
+
+      <div class="hero-copy" id="heroCopy">
+        <p class="eyebrow" data-i18n="hero.eyebrow">On the roundabout · 7780 Komen</p>
+        <h1 data-i18n="hero.title">Résidence Rond⁠-⁠Point</h1>
+        <p class="tagline" data-i18n="hero.tagline">One corner house, three spaces for rent</p>
+        <p class="hero-tip" id="heroTip">Hover a space to explore it</p>
+      </div>
+
+      <div class="space-cards hero-ui" id="spaceCards" role="group" aria-label="Choose your space" data-i18n-aria="hero.choose"></div>
+
+      <a class="scroll-cue" id="scrollCue" href="#house"><span data-i18n="hero.scroll">Scroll to discover the house</span><span class="cue-line" aria-hidden="true"></span></a>
+
+      <p class="space-now" id="spaceNow" aria-hidden="true"><span class="dot"></span><span class="space-now-name"></span></p>
+      <div class="journey-copy" id="journeyCopy">
+        <div class="scene-caption" data-seg="0"><h2 data-i18n="journey.1.title">Down to the corner</h2><p data-i18n="journey.1.text">A white house on the corner of Ten Brielensteenweg and Kastelenlaan.</p></div>
+        <div class="scene-caption" data-seg="1"><h2 data-i18n="journey.2.title">Through the shop door</h2><p data-i18n="journey.2.text">The commercial space: about 73 m², with windows on two streets. Here as a coffee bar, just as an example.</p></div>
+        <div class="scene-caption" data-seg="2"><h2 data-i18n="journey.3.title">Straight through the wall</h2><p data-i18n="journey.3.text">Right behind it lies the duplex, with its living room around a glass corner.</p></div>
+        <div class="scene-caption" data-seg="3"><h2 data-i18n="journey.4.title">Into the courtyard</h2><p data-i18n="journey.4.text">Behind the house, the duplex and the triplex each have their own entrance.</p></div>
+        <div class="scene-caption" data-seg="4"><h2 data-i18n="journey.5.title">Up under the roof</h2><p data-i18n="journey.5.text">The triplex: a high kitchen and dining room, open up to the ridge.</p></div>
+        <div class="scene-caption" data-seg="5"><h2 data-i18n="journey.6.title">Evening on the corner</h2><p data-i18n="journey.6.text">One house, three spaces. Which one is yours?</p><div class="caption-spaces" id="captionSpaces"></div></div>
+      </div>
+      <div class="journey-progress" aria-hidden="true"><span id="journeyBar"></span></div>
+
+      <div class="floor-ui" id="floorUi" hidden>
+        <button type="button" class="pan-btn left" id="panLeft" aria-label="Show more to the left" data-i18n-aria="floor.panLeft" hidden>‹</button>
+        <button type="button" class="pan-btn right" id="panRight" aria-label="Show more to the right" data-i18n-aria="floor.panRight" hidden>›</button>
+        <div class="floor-bar">
+          <button type="button" class="btn btn-ghost" id="backBtn" aria-label="Back to the house" data-i18n-aria="floor.back"><span aria-hidden="true">←</span> <span class="label-long" data-i18n="floor.back">Back to the house</span><span class="label-short" data-i18n="floor.back.short">The house</span></button>
+          <div class="picker" id="picker">
+            <button type="button" class="btn btn-ghost picker-btn" id="pickerBtn" aria-haspopup="true" aria-expanded="false" aria-controls="pickerList"><span class="picker-floor" id="pickerSpace"></span><span aria-hidden="true" class="chev">▾</span></button>
+            <ul class="picker-list" id="pickerList" hidden></ul>
+          </div>
+          <div class="floor-extra"><p class="floor-hint" id="floorHint" aria-live="polite"></p></div>
+        </div>
+      </div>
+
+      <!-- an open space: the small 3D drawing of the house with the floor switch, and the card of the space -->
+      <div class="space-panel" id="spacePanel" hidden>
+        <div class="floor-side">
+          <div class="stack" id="stack" role="group"></div>
+          <div class="floor-switch" id="floorSwitch" role="group" aria-label="Choose a floor" data-i18n-aria="floor.switch"></div>
+        </div>
+        <aside class="space-card" id="spaceCard" aria-live="polite"></aside>
+      </div>
+
+      <div class="transition-ui" id="transitionUi" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="sr-only" data-i18n="transition.loading">Loading</span>
+        <button type="button" class="btn btn-ghost btn-small" id="skipBtn" data-i18n="transition.skip">Skip</button>
+      </div>
+
+      <div class="jump-veil" id="jumpVeil" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="section residence" id="house">
+    <div class="split">
+      <div class="split-text">
+        <p class="eyebrow" data-i18n="house.eyebrow">The house</p>
+        <h2 data-i18n="house.title">One house, three spaces</h2>
+        <p data-i18n="house.p1">Résidence Rond-Point is a white corner house on the roundabout in Komen. It has three spaces for rent: a commercial space on the corner, a duplex and a triplex.</p>
+        <p data-i18n="house.p2">White-painted brick, a charcoal plinth and roof edge, brown roof tiles and black window frames.</p>
+      </div>
+      <figure class="split-media">
+        <img loading="lazy" src="assets/img/sunset/E4-avenue-1280.webp" srcset="assets/img/sunset/E4-avenue-1280.webp 1280w, assets/img/sunset/E4-avenue-2560.webp 2560w" sizes="(min-width: 900px) 55vw, 100vw" data-i18n-alt="alt.e4" alt="The house seen from Kastelenlaan">
+      </figure>
+    </div>
+
+    <div class="entrances" id="entrances">
+      <div class="block-head">
+        <div>
+          <p class="eyebrow" data-i18n="entr.eyebrow">Entrances</p>
+          <h2 data-i18n="entr.title">Three spaces, three entrances</h2>
+        </div>
+        <p class="block-hint" id="entrHint">Click an entrance to open the space</p>
+      </div>
+      <div class="entr-grid" id="entrGrid">
+        <figure class="entr">
+          <div class="entr-pic"><img loading="lazy" src="assets/img/sunset/E1-corner-1280.webp" srcset="assets/img/sunset/E1-corner-1280.webp 1280w, assets/img/sunset/E1-corner-2560.webp 2560w" sizes="(min-width: 900px) 48vw, 100vw" data-i18n-alt="alt.e1" alt="The corner of the house, with the glass door of the commercial space"><div class="entr-marks" data-door="0"></div></div>
+          <figcaption data-i18n="entr.corner">The commercial space opens onto the corner.</figcaption>
+        </figure>
+        <figure class="entr">
+          <div class="entr-pic"><img loading="lazy" src="assets/img/sunset/E2-courtyard-1280.webp" srcset="assets/img/sunset/E2-courtyard-1280.webp 1280w, assets/img/sunset/E2-courtyard-2560.webp 2560w" sizes="(min-width: 900px) 48vw, 100vw" data-i18n-alt="alt.e2" alt="The courtyard, with the glass doors of the duplex and the dark front door of the triplex"><div class="entr-marks" data-door="1"></div></div>
+          <figcaption data-i18n="entr.courtyard">The two homes have their entrance in the courtyard, on the Kastelenlaan side.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="inside" id="inside">
+      <div class="block-head">
+        <div>
+          <p class="eyebrow" data-i18n="inside.eyebrow">Inside</p>
+          <h2 data-i18n="inside.title">Look inside</h2>
+        </div>
+        <p class="block-hint" id="insideHint">Click a picture to look around</p>
+      </div>
+      <div class="inside-groups" id="insideGroups"></div>
+    </div>
+  </section>
+
+  <section class="section apartments spaces" id="spaces">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="spaces.eyebrow">The spaces</p>
+      <h2 data-i18n="spaces.title">Three spaces at a glance</h2>
+      <p data-i18n="spaces.intro">Click a space to see it on its plan.</p>
+    </div>
+    <div class="table-wrap" id="spaceTable">
+      <noscript><p>Please contact us at cv@groupverman.com or +32 479 30 60 00 for the list of spaces.</p></noscript>
+    </div>
+    <p class="table-note" data-i18n="space.approx">Sizes are approximate.</p>
+  </section>
+
+  <figure class="quote-band">
+    <img loading="lazy" src="assets/img/sunset/E3-evening-1280.webp" srcset="assets/img/sunset/E3-evening-1280.webp 1280w, assets/img/sunset/E3-evening-2560.webp 2560w" sizes="100vw" data-i18n-alt="alt.e3" alt="The house in the evening, with light behind the windows">
+    <figcaption data-i18n="band.caption">Evening on the corner.</figcaption>
+  </figure>
+
+  <section class="section location" id="location">
+    <div class="split">
+      <div class="split-text">
+        <p class="eyebrow" data-i18n="loc.eyebrow">Location</p>
+        <h2 data-i18n="loc.title">Komen, on the roundabout</h2>
+        <p data-i18n="loc.p1">You find the house on the corner of Ten Brielensteenweg and Kastelenlaan. Look for the white corner house at the roundabout with the statue.</p>
+        <p data-i18n="loc.p2">Komen lies on the Leie, right on the French border.</p>
+        <a class="text-link" id="mapsLink" href="https://www.google.com/maps/search/?api=1&amp;query=Ten+Brielensteenweg+1%2C+7780+Komen%2C+Belgium" target="_blank" rel="noopener"><span data-i18n="loc.map">Open in Google Maps</span> ↗</a>
+      </div>
+      <figure class="split-media">
+        <img loading="lazy" src="assets/img/sunset/A1-location-1280.webp" srcset="assets/img/sunset/A1-location-1280.webp 1280w, assets/img/sunset/A1-location-2560.webp 2560w" sizes="(min-width: 900px) 55vw, 100vw" data-i18n-alt="alt.a1" alt="The house on the corner of Ten Brielensteenweg and Kastelenlaan, from the air">
+      </figure>
+    </div>
+  </section>
+
+  <section class="section rental" id="rental">
+    <div class="split reverse">
+      <div class="split-text">
+        <p class="eyebrow" data-i18n="rent.eyebrow">Renting</p>
+        <h2 data-i18n="rent.title">A home or a business</h2>
+        <h3 class="rent-title"><span class="dot" data-c="2A"></span><span class="dot" data-c="2B"></span><span data-i18n="rent.home.title">The duplex and the triplex</span></h3>
+        <p data-i18n="rent.home.p">The duplex and the triplex are let on a long-term basis: with flexibility, or lifelong for lasting security.</p>
+        <ul class="benefits">
+          <li data-i18n="rent.b1">Fair rents</li>
+          <li data-i18n="rent.b2">Lifelong rental, or flexibility</li>
+        </ul>
+        <h3 class="rent-title"><span class="dot" data-c="1"></span><span data-i18n="rent.shop.title">The commercial space</span></h3>
+        <p data-i18n="rent.shop.p">Do you have a plan for the corner? Tell us what you have in mind.</p>
+      </div>
+      <figure class="split-media">
+        <img loading="lazy" src="assets/img/sunset/I3-triplex-kitchen-1280.webp" srcset="assets/img/sunset/I3-triplex-kitchen-1280.webp 1280w, assets/img/sunset/I3-triplex-kitchen-2560.webp 2560w" sizes="(min-width: 900px) 55vw, 100vw" data-i18n-alt="alt.i3" alt="The high kitchen and dining room of the triplex, under the roof">
+      </figure>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <div class="contact-inner">
+      <p class="eyebrow" data-i18n="contact.eyebrow">Contact</p>
+      <h2 data-i18n="contact.title">Come and see it for yourself</h2>
+      <p data-i18n="contact.p1">For more information or to see the plans, contact our rental office.</p>
+      <dl class="contact-list">
+        <div><dt data-i18n="contact.email">Email</dt><dd><a href="mailto:cv@groupverman.com">cv@groupverman.com</a></dd></div>
+        <div><dt data-i18n="contact.phone">Mobile</dt><dd><a href="tel:+32479306000">+32 479 30 60 00</a></dd></div>
+        <div><dt data-i18n="contact.address">Address</dt><dd data-i18n="contact.addressValue">Ten Brielensteenweg 1 and Kastelenlaan 2A–2B, 7780 Komen</dd></div>
+      </dl>
+      <button type="button" class="btn btn-gold btn-large" data-book data-i18n="book">Book a viewing</button>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <img class="footer-logo logo-tall" src="assets/img/logo.svg" alt="Résidence Rond-Point" width="988" height="967" loading="lazy">
+      <p><a class="hub-link" href="../" data-i18n="footer.hub">← All our properties</a></p>
+      <p data-i18n="contact.addressValue">Ten Brielensteenweg 1 and Kastelenlaan 2A–2B, 7780 Komen</p>
+      <p><a href="mailto:cv@groupverman.com">cv@groupverman.com</a> · <a href="tel:+32479306000">+32 479 30 60 00</a></p>
+    </div>
+    <div>
+      <p class="muted" data-i18n="footer.renders">Images are artist’s impressions; all dimensions, fittings and furniture are illustrative.</p>
+    </div>
+  </div>
+  <details class="disclaimer">
+    <summary data-i18n="footer.disclaimer">Legal disclaimer</summary>
+    <div data-i18n-html="footer.disclaimer.text"><p>By accessing and using this website, you expressly agree to the following conditions.</p><p>We treat personal data with the utmost care. Personal data is treated confidentially and used only for the purposes for which the person concerned provided it. Data may be stored in one or more databases. Personal data is not passed on to third parties without the consent of the person concerned, who has the right to inspect their personal data.</p><p>This website is managed and owned by Home Discovery BV, Ten-Brielensteenweg 1, 7780 Komen-Waasten, RPR Hainaut, Tournai division, company number 0553.496.153. The information on this website is general in nature. It is not adapted to personal or specific circumstances and cannot be regarded as personal, professional or legal advice. We cannot be held liable towards anyone, in any case, for direct or indirect damage arising from the use of (the information on) this site.</p><p>If you notice inconsistencies in the information on this site, please contact the site administrator.</p></div>
+  </details>
+</footer>
+
+<dialog class="interior" id="interior" aria-labelledby="interiorTitle">
+  <div class="pano" id="pano"><img id="panoImg" alt="" draggable="false"></div>
+  <div class="interior-shade" aria-hidden="true"></div>
+  <div class="interior-top">
+    <div class="interior-meta">
+      <p class="eyebrow" id="interiorEyebrow"></p>
+      <h2 id="interiorTitle"></h2>
+      <p class="interior-facts" id="interiorFacts"></p>
+    </div>
+    <div class="interior-actions">
+      <button type="button" class="btn btn-outline" id="interiorBook" data-book><span class="label-long" data-i18n="book">Book a viewing</span><span class="label-short" data-i18n="book.short">Book</span></button>
+      <button type="button" class="btn-icon" id="interiorClose" aria-label="Close" data-i18n-aria="interior.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+  </div>
+  <div class="interior-bottom">
+    <div class="rooms" id="rooms" role="group" aria-label="Rooms"></div>
+    <div class="pano-progress" aria-hidden="true"><span id="panoBar"></span></div>
+    <p class="drag-hint"><span aria-hidden="true">⟵</span> <span data-i18n="interior.drag">Drag to look around</span> <span aria-hidden="true">⟶</span></p>
+  </div>
+  <p class="interior-shop" id="interiorShop" hidden></p>
+  <p class="interior-note" data-i18n="interior.note">Representative render: furniture and finishes are illustrative.</p>
+</dialog>
+
+<dialog class="booking" id="booking" aria-labelledby="bookingTitle">
+  <form class="booking-form" id="bookingForm" action="https://formspree.io/f/xzegjjod" method="POST" novalidate>
+    <div class="booking-head">
+      <h2 id="bookingTitle" data-i18n="form.title">Book a viewing</h2>
+      <button type="button" class="btn-icon" id="bookingClose" aria-label="Close" data-i18n-aria="interior.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <p class="booking-intro" data-i18n="form.intro">Tell us when suits you and which space you would like to see. We will get back to you to arrange the viewing.</p>
+    <div class="field">
+      <label for="f-name"><span data-i18n="form.name">Name</span> <span class="req" data-i18n="form.required">required</span></label>
+      <input id="f-name" name="name" type="text" autocomplete="name" required>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="f-email"><span data-i18n="form.email">Email</span> <span class="req" data-i18n="form.required">required</span></label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="f-phone"><span data-i18n="form.phone">Phone</span> <span class="req" data-i18n="form.required">required</span></label>
+        <input id="f-phone" name="phone" type="tel" autocomplete="tel" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-space" data-i18n="form.space">Which space?</label>
+      <select id="f-space" name="space"><option value="">No preference</option></select>
+    </div>
+    <div class="field">
+      <label for="f-message" data-i18n="form.message">Message</label>
+      <textarea id="f-message" name="message" rows="4" data-i18n-placeholder="form.message.placeholder" placeholder="Preferred days or times, questions…"></textarea>
+    </div>
+    <input type="hidden" name="property" value="Rond-Point">
+    <input type="hidden" name="_subject" value="Viewing request – Rond-Point">
+    <input type="hidden" name="language" value="en">
+    <div class="hp" aria-hidden="true"><label for="f-gotcha" data-i18n="form.leaveEmpty">Leave this empty</label><input id="f-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+    <p class="form-status" id="formStatus" role="status"></p>
+    <div class="booking-foot">
+      <p class="privacy" data-i18n="form.privacy">We use your details only to arrange your viewing. They reach us through Formspree.</p>
+      <button type="submit" class="btn btn-gold" id="formSubmit" data-i18n="form.send">Send request</button>
+    </div>
+  </form>
+  <div class="booking-done" id="bookingDone" hidden>
+    <h2 data-i18n="form.success.title">Thank you</h2>
+    <p data-i18n="form.success">Your request has been sent. We will contact you shortly to arrange your viewing.</p>
+    <button type="button" class="btn btn-outline" id="bookingDoneClose" data-i18n="interior.close">Close</button>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/i18n/nl.js"></script>
+<script src="assets/js/i18n/fr.js"></script>
+<script src="assets/js/i18n/en.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/availability.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
