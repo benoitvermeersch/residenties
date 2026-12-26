@@ -61,6 +61,7 @@ window.HUB_I18N = {
     'status.Available': 'Disponible',
     'status.Garages available': 'Garages disponibles',
     'status.Few left': 'Dernières disponibilités',
+    'status.short.Few left': 'Dernières dispos',      // on the map on phones
     'status.Fully booked': 'Complet',
     'status.garagesFree': '{n} garages libres',
     'status.garagesFree.one': '1 garage libre',

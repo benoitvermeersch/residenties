@@ -68,6 +68,7 @@ p { margin: 0 0 1em; }
 .status.available { color: #B5DDB2; }
 .status.few { color: #F0CE8A; }
 .status.full { color: #BDB5AA; }
+.status-slot { display: contents; }
 
 /* ---------- Language screen (same as the Lago Maggiore site) ---------- */
 .lang-gate { display: none; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(ellipse at 50% 45%, rgba(14, 11, 8, 0.42) 0%, rgba(14, 11, 8, 0.82) 100%); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); animation: fadeIn .7s var(--ease) both; }
@@ -138,7 +139,7 @@ body.is-ready .marker { animation: markerIn .8s var(--ease) var(--delay, 0ms) bo
 .marker:hover .m-icons, .marker.is-active .m-icons, .marker:focus-visible .m-icons { transform: translateY(-5px); }
 .marker:hover .m-glow, .marker.is-active .m-glow, .marker:focus-visible .m-glow { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
 /* the building can stand a little to the side of its dot (hub-data.js); its name, always centred under it, moves along */
-.marker { --iw: calc(128px * var(--mk, 1)); --dx: calc(var(--shift, 0) * 128px * var(--mk, 1)); }
+.marker { --iw: calc(128px * var(--mk, 1)); --dx: 0px; }
 .marker-rond-point { --iw: calc(126px * var(--mk, 1)); }
 .marker-s-park { --iw: calc(176px * var(--mk, 1)); }
 .m-text { position: absolute; display: flex; flex-direction: column; gap: 3px; padding: 7px 12px 8px; background: rgba(18, 16, 13, 0.62); border: 1px solid var(--line-soft); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); white-space: nowrap; text-align: left; transition: border-color .3s, background .3s; }
@@ -149,6 +150,11 @@ body.is-ready .marker { animation: markerIn .8s var(--ease) var(--delay, 0ms) bo
 .m-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
 .m-name { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-size: 19px; font-weight: 400; line-height: 1.15; }
 .m-row .status { font-size: 10px; letter-spacing: 0.14em; }
+.m-row .status.is-waiting { visibility: hidden; }
+/* the statuses have arrived: the text fades in, and a building whose name got longer glides along */
+.has-news .m-row .status { animation: statusIn .5s ease both; }
+.has-news.name-below > .m-above { transition: left .5s var(--ease); }
+@keyframes statusIn { from { opacity: 0; } }
 .marker:not(.is-group) .m-row { flex-direction: column; gap: 2px; align-items: flex-start; }
 
 /* copy, hint and legend over the map */
@@ -256,11 +262,20 @@ body.is-narrow .prop-card .pc-body .eyebrow { font-size: 10px; margin-bottom: 4p
 body.is-narrow .prop-card:not(.is-group) .pc-body { padding-right: 56px; }
 /* a wide button may run under the close button, the name may not */
 body.is-narrow .prop-card:not(.is-group) .pc-body h3 { max-width: calc(62vw - 70px); }
-@media (max-width: 384px) {
-  body.is-narrow .m-text { padding: 5px 6px 6px; }
+@media (max-width: 480px) {
   body.is-narrow .m-row { gap: 6px; }
   body.is-narrow .m-row .status { letter-spacing: 0; gap: 4px; }
+}
+@media (max-width: 384px) {
+  body.is-narrow .m-text { padding: 5px 6px 6px; }
+  body.is-narrow .m-row .status { font-size: 8px; }
+  body.is-narrow .is-group .m-row { gap: 5px; }
+  body.is-narrow .is-group .m-name { font-size: 13px; }
   body.is-narrow .m-name { font-size: 14px; }
+}
+/* the smallest phones: the status under the name, also where two projects share a label */
+@media (max-width: 345px) {
+  body.is-narrow .is-group .m-row { flex-direction: column; gap: 1px; align-items: flex-start; }
 }
 @media (max-width: 640px) {
   .header-link { display: none; }

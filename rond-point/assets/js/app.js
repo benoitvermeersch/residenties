@@ -822,9 +822,8 @@
       '<div class="sc-head"><h3 class="sc-name">' + dot(c) + esc(spaceName(c)) + '</h3>' + statusChip(c) + '<p class="sc-address">' + esc(spaceText(c, 'address')) + '</p></div>' +
       '<dl class="sc-facts"><div><dt>' + esc(t('space.size')) + '</dt><dd>' + esc(aboutSize(s)) + '</dd></div>' +
         (s.bedrooms ? '<div><dt>' + esc(t('space.bedrooms')) + '</dt><dd>' + s.bedrooms + '</dd></div>' : '') +
-        (a.rent ? '<div><dt>' + esc(t('spaces.col.rent')) + '</dt><dd>' + esc(t('rent.month', { rent: num(a.rent, 0) })) + '</dd></div>' : '') +
-        (a.availableFrom ? '<div><dt>' + esc(t('spaces.col.status')) + '</dt><dd>' + esc(t('availableFrom', { date: fmtDate(a.availableFrom) })) + '</dd></div>' : '') + '</dl>' +
-      '<button type="button" class="sc-more" data-more aria-expanded="' + open + '">' + esc(factsText(c)) + '<span class="sr-only">, ' + esc(t('space.details')) + '</span><span aria-hidden="true" class="chev">▾</span></button>' +
+        (a.rent ? '<div class="sc-fact-rent"><dt>' + esc(t('spaces.col.rent')) + '</dt><dd>' + esc(rentText(a)) + '</dd></div>' : '') + '</dl>' +
+      '<button type="button" class="sc-more" data-more aria-expanded="' + open + '"><span>' + esc(factsText(c)) + (a.rent ? '<span class="sc-rent">' + esc(rentText(a)) + '</span>' : '') + '</span><span class="sr-only">, ' + esc(t('space.details')) + '</span><span aria-hidden="true" class="chev">▾</span></button>' +
       '<div class="sc-rooms">' + s.floors.map(function (id) {
         return '<section' + (id === state.floor ? ' class="is-open"' : '') + '><h4>' + esc(floorName(id)) + '</h4><ul>' + s.rooms[id].map(function (r) {
           return '<li><span>' + esc(t('rooms.' + r[0])) + '</span>' + (r[1] == null ? '' : '<span class="n">' + esc(sizeText(r[1])) + '</span>') + '</li>';
@@ -916,15 +915,25 @@
   $('#panLeft').addEventListener('click', function () { panPlan(1); });
   $('#panRight').addEventListener('click', function () { panPlan(-1); });
 
-  /* ---------------- availability (CRM) ---------------- */
+  /* ---------------- availability and rents (the live list, through availability.js) ---------------- */
   function statusOf(code) { var a = state.availability[code]; return a && a.status ? a.status : null; }
+  // "Available", or "Available from 1 February 2027" as long as that day hasn't come
+  function statusText(code) {
+    var a = state.availability[code];
+    return a.status === 'available' && a.availableFrom ? t('availableFrom', { date: fmtDate(a.availableFrom) }) : t('status.' + a.status);
+  }
+  // whole amounts without decimals, others with two; never rounded to whole euros
+  function money(v) { return num(v, Math.round(v * 100) % 100 ? 2 : 0); }
+  // "€ 725 / month + € 65 costs"
+  function rentText(a) { return t('rent.month', { rent: money(a.rent) }) + (a.costs ? ' ' + t('rent.costs', { costs: money(a.costs) }) : ''); }
   function statusChip(code, compact) {
     var s = statusOf(code); if (!s) return '';
-    return ' <span class="status-chip status-' + esc(s) + '"' + (compact ? ' title="' + esc(t('status.' + s)) + '"' : '') + '>' + (compact ? '' : esc(t('status.' + s))) + '</span>';
+    return ' <span class="status-chip status-' + esc(s) + '"' + (compact ? ' title="' + esc(statusText(code)) + '"' : '') + '>' + (compact ? '' : esc(statusText(code))) + '</span>';
   }
   function fmtDate(iso) {
-    var d = new Date(iso); if (isNaN(d)) return iso;
-    return new Intl.DateTimeFormat(state.lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+    var d = new Date(String(iso).slice(0, 10) + 'T12:00:00'); if (isNaN(d)) return iso;
+    var s = new Intl.DateTimeFormat(state.lang === 'en' ? 'en-GB' : state.lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+    return state.lang === 'fr' ? s.replace(/^1 /, '1er ') : s;
   }
 
   /* ---------------- interior viewer ---------------- */
@@ -935,17 +944,21 @@
   var PANO_RATIO = 16 / 9;
 
   // `room`: the picture to start with (the first one of the space when left out)
+  function renderInteriorFacts() {
+    var s = panoState.unit, c = s.code, a = state.availability[c] || {};
+    $('#interiorFacts').innerHTML = '<span>' + esc(aboutSize(s)) + '</span>' +
+      (s.bedrooms ? '<span>' + esc(t('space.bedrooms')) + ': ' + s.bedrooms + '</span>' : '') +
+      (statusOf(c) ? statusChip(c) : '') + (a.rent ? '<span>' + esc(rentText(a)) + '</span>' : '');
+  }
   function openInterior(s, room, origin, from) {
     panoState.unit = s;
     panoState.from = from || document.activeElement;
     room = room || s.interiors[0];
-    var c = s.code, a = state.availability[c] || {};
+    var c = s.code;
     dlg.setAttribute('data-c', c);
     $('#interiorEyebrow').textContent = spaceText(c, 'address');
     $('#interiorTitle').innerHTML = dot(c) + esc(spaceName(c));
-    $('#interiorFacts').innerHTML = '<span>' + esc(aboutSize(s)) + '</span>' +
-      (s.bedrooms ? '<span>' + esc(t('space.bedrooms')) + ': ' + s.bedrooms + '</span>' : '') +
-      (statusOf(c) ? statusChip(c) : '') + (a.rent ? '<span>' + esc(t('rent.month', { rent: num(a.rent, 0) })) + '</span>' : '');
+    renderInteriorFacts();
     $('#interiorShop').hidden = !s.note;
     if (s.note) $('#interiorShop').textContent = t(s.note);
     $('#interiorBook').setAttribute('data-space-book', c);
@@ -1168,34 +1181,32 @@
   }
   function renderTable() {
     var anyStatus = D.spaces.some(function (s) { return statusOf(s.code); });
-    var anyRent = D.spaces.some(function (s) { return state.availability[s.code] && state.availability[s.code].rent; });
     var anyEpc = D.spaces.some(function (s) { return s.epc; });
-    var cols = 6 + (anyStatus ? 1 : 0) + (anyRent ? 1 : 0) + (anyEpc ? 1 : 0);
+    var cols = 6 + (anyStatus ? 1 : 0) + (anyEpc ? 1 : 0);
     // phones show the short column names; the full ones stay for screen readers
     var th2 = function (key) { return '<span class="th-long">' + esc(t(key)) + '</span><span class="th-short" aria-hidden="true">' + esc(t(key + '.short')) + '</span>'; };
-    var html = '<table class="units-table space-table"><thead><tr>' +
+    var html = '<table class="units-table space-table' + (anyStatus ? ' has-status' : '') + '"><thead><tr>' +
       '<th scope="col">' + esc(t('spaces.col.space')) + '</th>' +
       '<th scope="col" class="c-address">' + esc(t('spaces.col.address')) + '</th>' +
       '<th scope="col" class="c-floors">' + esc(t('spaces.col.floors')) + '</th>' +
       '<th scope="col" class="num c-beds">' + th2('spaces.col.bedrooms') + '</th>' +
       '<th scope="col" class="num">' + th2('spaces.col.size') + '</th>' +
-      (anyStatus ? '<th scope="col">' + esc(t('spaces.col.status')) + '</th>' : '') +
-      (anyRent ? '<th scope="col" class="num">' + esc(t('spaces.col.rent')) + '</th>' : '') +
+      (anyStatus ? '<th scope="col" class="c-status">' + esc(t('spaces.col.status')) + '</th>' : '') +
       (anyEpc ? '<th scope="col" class="c-epc">' + esc(t('epc.col')) + '</th>' : '') +
       '<th scope="col" class="actions"><span class="sr-only">' + esc(t('spaces.col.actions')) + '</span></th>' +
       '</tr></thead><tbody>' + D.spaces.map(function (s) {
-        var c = s.code, a = state.availability[c] || {};
-        return '<tr data-row="' + c + '" data-c="' + c + '"' + (s.epc ? ' class="has-epc"' : '') + '>' +
+        var c = s.code, a = state.availability[c] || {}, live = statusChip(c) + (a.rent ? '<span class="row-rent">' + esc(rentText(a)) + '</span>' : '');
+        return '<tr data-row="' + c + '" data-c="' + c + '" class="' + (s.epc ? 'has-epc ' : '') + (live ? 'has-live' : '') + '">' +
           '<th scope="row" class="code">' + dot(c) + '<span>' + esc(spaceName(c)) + '<small>' + esc(spaceText(c, 'address')) + '<br>' + esc(spaceText(c, 'floors')) + '</small></span></th>' +
           '<td class="c-address">' + esc(spaceText(c, 'address')) + '</td>' +
           '<td class="c-floors">' + esc(spaceText(c, 'floors')) + '</td>' +
           '<td class="num c-beds">' + (s.bedrooms ? s.bedrooms : '<span aria-hidden="true">–</span><span class="sr-only">' + esc(t('spaces.noBedrooms')) + '</span>') + '</td>' +
           '<td class="num">' + esc(aboutSize(s)) + '</td>' +
-          (anyStatus ? '<td>' + statusChip(c) + '</td>' : '') +
-          (anyRent ? '<td class="num">' + (a.rent ? esc(t('rent.month', { rent: num(a.rent, 0) })) : '') + '</td>' : '') +
+          (anyStatus ? '<td class="c-status">' + live + '</td>' : '') +
           (anyEpc ? '<td class="c-epc">' + (s.epc ? epcHtml(s.epc, spaceName(c)) : '<span aria-hidden="true">–</span><span class="sr-only">' + esc(t('epc.none')) + '</span>') + '</td>' : '') +
           '<td class="actions"><button type="button" class="btn btn-ghost explore-btn" data-show="' + c + '">' + esc(t('space.show')) + '</button>' +
           '<button type="button" class="btn btn-outline" data-book data-space-book="' + c + '">' + esc(t('book.short')) + '</button></td></tr>' +
+          (live ? '<tr class="live-row" data-row="' + c + '" data-c="' + c + '"><td colspan="' + cols + '">' + live + '</td></tr>' : '') +
           (s.epc ? '<tr class="epc-row" data-row="' + c + '" data-c="' + c + '"><td colspan="' + cols + '"><span class="epc-name">' + esc(t('epc.col')) + '</span>' + epcHtml(s.epc, spaceName(c)) + '</td></tr>' : '');
       }).join('') + '</tbody></table>';
     $('#spaceTable').innerHTML = html;
@@ -1543,9 +1554,11 @@
     var pageLoaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); });
     Promise.all([pageLoaded, gateClosed]).then(function () { return wait(saveData() ? 0 : 1200); }).then(function () { if (!saveData()) startLoads(); });
     Promise.resolve(window.loadAvailability ? window.loadAvailability() : {}).then(function (data) {
-      state.availability = data || {};
+      if (!data || !Object.keys(data).length) return;
+      state.availability = data;
       renderAll();
-    }).catch(function () { /* CRM unavailable: show no availability */ });
+      if (panoState.unit) renderInteriorFacts();
+    }).catch(function () { /* the list can't be read: show no prices and no statuses */ });
   }
   init();
 })();

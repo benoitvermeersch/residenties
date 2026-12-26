@@ -25,7 +25,7 @@
   {"row": "S2", "number": 4, "status": "rented"},
   {"row": "S2", "number": 5, "status": "rented"},
   {"row": "S2", "number": 6, "status": "rented"},
-  {"row": "S2", "number": 7, "status": "free"},
+  {"row": "S2", "number": 7, "status": "rented"},
   {"row": "S2", "number": 8, "status": "rented"},
   {"row": "S2", "number": 9, "status": "rented"},
   {"row": "S2", "number": 10, "status": "rented"},
@@ -69,9 +69,9 @@
   {"row": "S4", "number": 10, "status": "rented"},
   {"row": "S4", "number": 11, "status": "rented"},
   {"row": "S4", "number": 12, "status": "rented"},
-  {"row": "S4", "number": 13, "status": "free"},
+  {"row": "S4", "number": 13, "status": "rented"},
   {"row": "S4", "number": 14, "status": "rented"},
-  {"row": "S4", "number": 15, "status": "free"},
+  {"row": "S4", "number": 15, "status": "rented"},
   {"row": "S4", "number": 16, "status": "rented"},
   {"row": "S4", "number": 17, "status": "rented"}
 ]

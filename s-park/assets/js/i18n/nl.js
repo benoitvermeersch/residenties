@@ -4,7 +4,7 @@
 window.SP_I18N = window.SP_I18N || {};
 window.SP_I18N.nl = {
   'meta.title': 'S-Park – 75 garages in het centrum van Komen',
-  'meta.description': 'S-Park, Stationstraat 13, 7780 Komen-Waasten: 75 garages in het centrum van Komen voor €65 per maand, btw inbegrepen, met toegang 24/7 en zonder minimale huurperiode. Bekijk welke garages vrij zijn en plan een bezoek.',
+  'meta.description': 'S-Park, Stationstraat 13, 7780 Komen-Waasten: 75 garages in het centrum van Komen, met toegang 24/7 en zonder minimale huurperiode. Bekijk welke garages vrij zijn en plan een bezoek.',
 
   'skip.content': 'Naar de inhoud',
   'brand.home': 'S-Park – terug naar de kaart',
@@ -49,6 +49,7 @@ window.SP_I18N.nl = {
   'map.label.free': '{n} vrij',
   'tip.free': 'Vrij',
   'tip.rented': 'Verhuurd',
+  'tip.from': 'Vrij vanaf {date}',
   'tip.click': 'Klik om een bezoek te plannen',
   'tip.tap': 'Tik om een bezoek te plannen',
 
@@ -67,7 +68,7 @@ window.SP_I18N.nl = {
   'cap.3.text': 'De rijen S1 tot S4, met witte poorten, rond een geasfalteerde binnenplaats.',
   'cap.4.eyebrow': 'Uw garage',
   'cap.4.title': 'Een poort gaat open',
-  'cap.4.text': '€65 per maand, btw inbegrepen, zonder minimale huurperiode.',
+  'cap.4.text': '€{p} per maand, btw inbegrepen, zonder minimale huurperiode.',
   'alt.car': 'Een garage van S-Park met open poort en één grote wagen erin',
   'alt.storage': 'Dezelfde garage met een kleine wagen en rekken om spullen op te bergen',
 
@@ -77,14 +78,14 @@ window.SP_I18N.nl = {
   'garage.car': 'Eén grote wagen',
   'garage.storage': 'Kleine wagen + opslag',
   'garage.back': 'Terug naar de kaart',
-  'garage.note': '€65 per maand incl. btw · 24/7 toegang met een sleutel · geen minimale huurperiode',
+  'garage.note': '€{p} per maand incl. btw · 24/7 toegang met een sleutel · geen minimale huurperiode',
 
   'practical.eyebrow': 'Praktische informatie',
   'practical.title': 'Goed om te weten',
   'practical.access': 'Toegang',
   'practical.access.value': '24/7, met een sleutel',
   'practical.price': 'Prijs',
-  'practical.price.value': '€65 per maand, btw inbegrepen',
+  'practical.price.value': '€{p} per maand, btw inbegrepen',
   'practical.period': 'Huurperiode',
   'practical.period.value': 'Geen minimale huurperiode',
 

@@ -33,12 +33,23 @@
   var LANG_NAMES = { nl: 'Nederlands', fr: 'Français', en: 'English' };
   var state = { lang: C.defaultLanguage || 'en' };
   var dict = I18N[state.lang] || I18N.en;
+  // The price of a garage a month: from the live list, and as long as that isn't there the one in config.js.
+  // Every {p} in the texts becomes this amount.
+  var price = C.price;
+  // whole amounts without decimals, others with two
+  function money(v) {
+    var d = Math.round(v * 100) % 100 ? 2 : 0;
+    return new Intl.NumberFormat(state.lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+  }
+  function fmtDate(iso) {
+    var s = new Intl.DateTimeFormat(state.lang === 'en' ? 'en-GB' : state.lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso + 'T12:00:00'));
+    return state.lang === 'fr' ? s.replace(/^1 /, '1er ') : s;
+  }
   function t(key, vars) {
     var s = dict[key] != null ? dict[key] : (I18N.en[key] != null ? I18N.en[key] : key);
-    if (vars) s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; });
-    return s;
+    return s.replace(/\{(\w+)\}/g, function (m, k) { return vars && vars[k] != null ? vars[k] : k === 'p' ? money(price) : m; });
   }
-  function priceMonth() { return t('price.month', { p: C.price }); }
+  function priceMonth() { return t('price.month'); }
   function applyI18n() {
     root.lang = state.lang;
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
@@ -47,7 +58,7 @@
     $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
     $$('[data-i18n-alt]').forEach(function (el) { el.alt = t(el.getAttribute('data-i18n-alt')); });
     $$('[data-i18n-title]').forEach(function (el) { el.title = t(el.getAttribute('data-i18n-title')); });
-    $$('[data-price="big"]').forEach(function (el) { el.textContent = t('price.big', { p: C.price }); });
+    $$('[data-price="big"]').forEach(function (el) { el.textContent = t('price.big'); });
     document.title = t('meta.title');
     var md = $('meta[name="description"]'); if (md) md.content = t('meta.description');
     $('#requestForm [name="_subject"]').value = t('form.subject');
@@ -130,11 +141,13 @@
     if (e.key === 'Escape' && root.classList.contains('gate-open') && gateReopened) closeGate();
   });
 
-  /* ---------------- garages: shapes from garage-shapes.js, status from garages.json ---------------- */
+  /* ---------------- garages: shapes from garage-shapes.js, status from the live list (garages.json when it can't be read) ---------------- */
   var ids = Object.keys(M.garages);            // "S1/0" … "S4/17", in plan order
   var status = {};                              // id -> 'free' | 'rented' | 'unknown'
+  var freeFrom = {};                            // id -> the day a garage that is still rented comes free
+  var waiting = true;                           // until the live list has arrived, or can't be read
   var shapeEl = {}, numberEl = {};
-  var statusList = null;                        // the last garages.json, or null when it couldn't be read
+  var statusList = null;                        // [{ row, number, status, from }], or null when no list could be read
 
   (function buildMap() {
     var gShapes = $('#garageShapes'), gNums = $('#garageNumbers'), gRows = $('#rowLabels');
@@ -162,12 +175,16 @@
 
   function freeIds() { return ids.filter(function (id) { return status[id] === 'free'; }); }
 
-  function applyStatuses(list) {
+  function applyStatuses(list, wait) {
     statusList = list;
-    ids.forEach(function (id) { status[id] = list ? 'rented' : 'unknown'; });
+    waiting = !!wait;
+    freeFrom = {};
+    ids.forEach(function (id) { status[id] = 'unknown'; });        // a garage that isn't in the list has no status
     if (list) list.forEach(function (e) {
       var id = e && e.row + '/' + e.number;
-      if (id && status[id]) status[id] = e.status === 'free' ? 'free' : 'rented';
+      if (!id || !status[id]) return;
+      status[id] = e.status === 'free' ? 'free' : 'rented';
+      if (e.from) freeFrom[id] = e.from;
     });
     ids.forEach(function (id) {
       var s = status[id];
@@ -179,17 +196,19 @@
   function renderStatuses() {
     var list = statusList, free = freeIds();
     $('#countFree').textContent = list ? free.length : '–';
-    $('#countRented').textContent = list ? ids.length - free.length : '–';
+    $('#countRented').textContent = list ? ids.filter(function (id) { return status[id] === 'rented'; }).length : '–';
     // read out by screen readers only (an SVG <title> would show as a tooltip that follows the mouse)
     $('#garageMap').setAttribute('aria-label', t('map.label', { n: ids.length }) + (list ? ': ' + t('map.label.free', { n: free.length }) + (free.length ? ' (' + free.join(', ') + ')' : '') : ''));
     var fl = $('#freeList');
-    if (!list) {
+    if (waiting) {
+      fl.innerHTML = '<p class="free-none">\u00a0</p>';
+    } else if (!list) {
       fl.innerHTML = '<p class="free-none">' + esc(t('free.unknown')) + '</p>';
     } else if (!free.length) {
       fl.innerHTML = '<p class="free-none">' + esc(t('free.none')) + '</p>';
     } else {
       fl.innerHTML = '<span class="label">' + esc(t('free.label')) + '</span>' + free.map(function (id) {
-        return '<button type="button" class="free-chip" data-garage="' + esc(id) + '" aria-label="' + esc(t('free.aria', { id: id, p: C.price })) + '"><span>' + esc(id) + '</span><span class="go">' + esc(t('free.go')) + '</span></button>';
+        return '<button type="button" class="free-chip" data-garage="' + esc(id) + '" aria-label="' + esc(t('free.aria', { id: id })) + '"><span>' + esc(id) + '</span><span class="go">' + esc(t('free.go')) + '</span></button>';
       }).join('');
     }
     $('#freeNow').innerHTML = !list ? '' : free.length
@@ -198,7 +217,21 @@
     fillGarageSelect();
   }
 
-  function loadStatuses() {
+  // The live list names the garages "S3/B12"; here they are "S3/12". Available without a date (or with one that has passed) is free;
+  // available from a later day is still rented until then.
+  function loadLiveList() {
+    var L = window.LiveList; if (!L) return loadGaragesFile();
+    L.rates('s-park').then(function (r) { if (r.month && r.month !== price) { price = r.month; applyI18n(); } });
+    return L.units('s-park').then(function (units) {
+      var list = ids.map(function (id) {
+        var at = id.split('/'), u = units[at[0] + '/B' + at[1]];
+        return u && { row: at[0], number: at[1], status: u.status === 'available' && !u.availableFrom ? 'free' : 'rented', from: u.availableFrom };
+      }).filter(Boolean);
+      return list.length ? applyStatuses(list) : loadGaragesFile();
+    });
+  }
+  // the fallback: every garage rented
+  function loadGaragesFile() {
     return fetch(C.garagesUrl, { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) { applyStatuses(Array.isArray(j) ? j : (j && j.garages) || []); })
@@ -331,8 +364,10 @@
   var tip = $('#mapTip'), tipTimer = 0, hot = null;
   function tipHTML(id) {
     var s = status[id];
-    var st = s === 'free' ? '<span class="st free">' + esc(t('tip.free')) + '</span>' : s === 'rented' ? '<span class="st">' + esc(t('tip.rented')) + '</span>' : '';
-    var cta = s !== 'rented' ? '<span class="cta">' + esc(t(hoverQuery.matches ? 'tip.click' : 'tip.tap')) + '</span>' : '';
+    if (s === 'rented') return '<b>' + esc(id) + '</b> · <span class="st">' + esc(t('tip.rented')) + '</span>' +
+      (freeFrom[id] ? '<span class="from">' + esc(t('tip.from', { date: fmtDate(freeFrom[id]) })) + '</span>' : '');      // no price for a rented garage
+    var st = s === 'free' ? '<span class="st free">' + esc(t('tip.free')) + '</span>' : '';
+    var cta = '<span class="cta">' + esc(t(hoverQuery.matches ? 'tip.click' : 'tip.tap')) + '</span>';
     return '<b>' + esc(id) + '</b> · ' + esc(priceMonth()) + (st ? ' · ' + st : '') + cta;
   }
   function setHot(id) {
@@ -734,9 +769,9 @@
     if (C.languages.indexOf(lang) < 0) lang = C.languages[0];
     state.lang = lang; dict = I18N[lang] || I18N.en;
     $('#mapsLink').href = C.mapsUrl;
-    applyStatuses(null);
+    applyStatuses(null, true);
     applyI18n();
-    loadStatuses();
+    loadLiveList();
     layoutMap(true);
     if (urlLang) { store.set('lang', urlLang); session.set('langChosen', urlLang); }
     if (gateNeeded(urlLang)) openGate(false);

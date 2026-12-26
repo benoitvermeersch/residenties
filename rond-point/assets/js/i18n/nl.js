@@ -95,7 +95,8 @@ window.LM_I18N.nl = {
   'status.available': 'Beschikbaar',
   'status.option': 'In optie',
   'status.let': 'Verhuurd',
-  'rent.month': '€ {rent} / maand',
+  'rent.month': '€ {rent} / maand',
+  'rent.costs': '+ € {costs} kosten',
   'availableFrom': 'Beschikbaar vanaf {date}',
 
   'rooms.kitchenDining': 'Keuken en eetkamer',

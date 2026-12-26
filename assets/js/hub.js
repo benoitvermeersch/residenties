@@ -25,7 +25,7 @@
     set: function (k, v) { try { window.sessionStorage.setItem('lm.' + k, v); } catch (e) { /* private mode */ } }
   };
 
-  var state = { lang: 'en', statuses: null, free: {}, open: null, narrow: false, phone: false, s: 1 };
+  var state = { lang: 'en', statuses: null, live: {}, waiting: true, free: {}, open: null, narrow: false, phone: false, s: 1 };
 
   /* ---------------- text ---------------- */
   function t(key) {
@@ -106,34 +106,50 @@
   $('#gateClose').addEventListener('click', closeGate);
   $('#langBtn').addEventListener('click', function () { closeCard(); openGate(true); });
 
-  /* ---------------- statuses (status.json, kept up to date by the CRM) ---------------- */
-  // A property with a garages file (S-Park) shows how many garages are free; the others use status.json.
+  /* ---------------- statuses (from the live list; status.json for what isn't in it, or when it can't be read) ---------------- */
+  // In the live list: 0 available = "Fully booked", 1 to 3 = "Few left", 4 or more = "Available"; S-Park shows how many garages are free now.
+  // Not in the live list: the line in status.json, and for S-Park its garages.json.
   function statusOf(id) {
     var n = state.free[id];
     if (n != null) return n > 0
       ? { cls: 'available', text: t(n === 1 ? 'status.garagesFree.one' : 'status.garagesFree').replace('{n}', n) }
       : { cls: 'full', text: t('status.Fully booked') };
-    var s = state.statuses && state.statuses[id];
-    return s ? { cls: D.statusStyles[s] || 'full', text: t('status.' + s) } : null;
+    var a = state.live[id];
+    var s = a != null ? (a === 0 ? 'Fully booked' : a < 4 ? 'Few left' : 'Available') : state.statuses && state.statuses[id];
+    // a long text can have a shorter one for the labels on phones (status.short.… in hub-i18n.js)
+    return s ? { cls: D.statusStyles[s] || 'full', text: t('status.' + s), short: (I18N[state.lang] || {})['status.short.' + s] } : null;
   }
   function statusHTML(id, compact) {
+    // while the list is on its way the labels on the map already keep the room for it
+    if (state.waiting) return compact ? '<span class="status compact is-waiting"><span class="dot"></span>' + esc(t('status.Fully booked')) + '</span>' : '';
     var s = statusOf(id); if (!s) return '';
-    return '<span class="status ' + s.cls + (compact ? ' compact' : '') + '"><span class="dot ' + s.cls + '" aria-hidden="true"></span>' + esc(s.text) + '</span>';
+    return '<span class="status ' + s.cls + (compact ? ' compact' : '') + '"><span class="dot ' + s.cls + '" aria-hidden="true"></span>' + esc(compact && state.phone && s.short || s.text) + '</span>';
   }
   function getJSON(url) {
     return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
+  // Nothing is shown until the live list is there (or can't be read), so that no old status flashes by first.
   function loadStatuses() {
-    var jobs = [getJSON('status.json')
-      .then(function (j) { state.statuses = j; })
-      .catch(function () { state.statuses = null; /* unknown: show no status rather than a wrong one */ })];
-    Object.keys(D.properties).forEach(function (id) {
-      var f = D.properties[id].garagesFile; if (!f) return;
-      jobs.push(getJSON(f)
-        .then(function (list) { state.free[id] = (Array.isArray(list) ? list : []).filter(function (g) { return g && g.status === 'free'; }).length; })
-        .catch(function () { delete state.free[id]; /* falls back to status.json */ }));
+    var ids = Object.keys(D.properties);
+    var file = getJSON('status.json').catch(function () { return null; /* unknown: show no status rather than a wrong one */ });
+    var live = window.LiveList
+      ? Promise.all(ids.map(function (id) { return window.LiveList.units(id); })).catch(function () { return []; })
+      : Promise.resolve([]);
+    return Promise.all([live, file]).then(function (r) {
+      state.statuses = r[1];
+      return Promise.all(ids.map(function (id, i) {
+        var units = r[0][i] || {}, codes = Object.keys(units), garages = D.properties[id].garagesFile;
+        var open = codes.filter(function (c) { return units[c].status === 'available'; });
+        if (codes.length) {
+          if (garages) state.free[id] = open.filter(function (c) { return !units[c].availableFrom; }).length;   // free today
+          else state.live[id] = open.length;
+          return null;
+        }
+        return !garages ? null : getJSON(garages)
+          .then(function (list) { state.free[id] = (Array.isArray(list) ? list : []).filter(function (g) { return g && g.status === 'free'; }).length; })
+          .catch(function () { delete state.free[id]; /* falls back to status.json */ });
+      }));
     });
-    return Promise.all(jobs);
   }
 
   /* ---------------- links ---------------- */
@@ -172,6 +188,16 @@
     }).join('');
   }
 
+  function markerLabel(m) {
+    return (m.title ? t(m.title) + ': ' : '') + m.props.map(function (id) {
+      var s = statusOf(id); return propName(D.properties[id]) + (s ? ', ' + s.text : '');
+    }).join('; ');
+  }
+  function markerText(m) {
+    return (m.title ? '<span class="m-title">' + esc(t(m.title)) + '</span>' : '') + m.props.map(function (id) {
+      return '<span class="m-row"><span class="m-name">' + esc(D.properties[id].short) + '</span>' + statusHTML(id, true) + '</span>';
+    }).join('');
+  }
   function renderMarkers() {
     var openId = state.open;
     markersBox.innerHTML = '';
@@ -185,20 +211,13 @@
       b.style.left = pct(m.point[0], D.map.width);
       b.style.top = pct(m.point[1], D.map.height);
       b.style.setProperty('--delay', (i * 140) + 'ms');
-      b.style.setProperty('--shift', place.shift || 0);
-      var label = props.map(function (p, k) {
-        return propName(p) + (statusOf(m.props[k]) ? ', ' + statusOf(m.props[k]).text : '');
-      }).join('; ');
-      b.setAttribute('aria-label', (m.title ? t(m.title) + ': ' : '') + label);
+      b.setAttribute('aria-label', markerLabel(m));
       b.setAttribute('aria-expanded', openId === m.id ? 'true' : 'false');
       b.setAttribute('aria-controls', 'propCard');
       var icons = props.map(function (p, k) {
         return '<img class="m-icon m-icon-' + m.props[k] + '" src="' + esc(p.icon) + '" alt="" draggable="false">';
       }).join('');
-      var rows = props.map(function (p, k) {
-        return '<span class="m-row"><span class="m-name">' + esc(p.short) + '</span>' + statusHTML(m.props[k], true) + '</span>';
-      }).join('');
-      var text = '<span class="m-text" aria-hidden="true">' + (m.title ? '<span class="m-title">' + esc(t(m.title)) + '</span>' : '') + rows + '</span>';
+      var text = '<span class="m-text" aria-hidden="true">' + markerText(m) + '</span>';
       // the name always comes under the building: under the dot ('below') or between building and dot ('stack')
       b.innerHTML =
         '<span class="m-above" aria-hidden="true"><span class="m-icons"><span class="m-glow"></span>' + icons + '</span>' + (place.name === 'stack' ? text : '') + '</span>' +
@@ -206,11 +225,33 @@
         (place.name === 'stack' ? '' : text);
       if (openId === m.id) b.classList.add('is-active');
       markersBox.appendChild(b);
-      // nameLeft / nameRight: the edge of the name decides, and the building stands centred above it
-      var half = $('.m-text', b).offsetWidth / 2;
-      if (place.nameLeft != null) b.style.setProperty('--dx', (place.nameLeft + half) + 'px');
-      else if (place.nameRight != null) b.style.setProperty('--dx', (place.nameRight - half) + 'px');
     });
+    placeNames();
+  }
+  // How far the building and its name stand to the side of their dot (hub-data.js). The name is always centred under the building,
+  // so where a text gets longer (another status or language) the two move together. The dots never move.
+  function placeNames() {
+    D.markers.forEach(function (m) {
+      var b = $('.marker[data-id="' + m.id + '"]'); if (!b) return;
+      var place = state.phone && m.phone ? m.phone : m;
+      var half = $('.m-text', b).offsetWidth / 2, x = m.point[0] * state.s + state.ox;
+      var dx = place.nameLeft != null ? place.nameLeft + half : place.nameRight != null ? place.nameRight - half : (place.shift || 0) * 128 * state.k;
+      if (place.nameMax != null) dx = Math.min(dx, place.nameMax - half);
+      dx = Math.max(6 + half - x, Math.min(stage.clientWidth - 6 - half - x, dx));     // never off the screen
+      b.style.setProperty('--dx', dx.toFixed(1) + 'px');
+    });
+  }
+  // the statuses have arrived: fill them in where they belong, without playing the entrance of the markers or the card again
+  function refreshStatuses() {
+    D.markers.forEach(function (m) {
+      var b = $('.marker[data-id="' + m.id + '"]'); if (!b) return;
+      b.setAttribute('aria-label', markerLabel(m));
+      $('.m-text', b).innerHTML = markerText(m);
+      b.classList.add('has-news');
+    });
+    placeNames();
+    $$('[data-status-of]').forEach(function (el) { el.innerHTML = statusHTML(el.getAttribute('data-status-of')); });
+    if (state.open) positionCard();
   }
 
   // Fit the map: cover the screen on wide screens; on narrow (phone) screens zoom out until every marker fits.
@@ -271,13 +312,13 @@
       oy = mh >= H ? clamp(oy, H - mh, 0) : oy;
     }
     // narrow screens keep every marker in view; the map edges then fade into the background
-    state.s = s;
+    state.s = s; state.k = k; state.ox = ox;
     mapEl.style.width = mw + 'px';
     mapEl.style.height = mh + 'px';
     mapEl.style.transform = 'translate(' + Math.round(ox) + 'px,' + Math.round(oy) + 'px)';
     mapEl.classList.toggle('is-floating', narrow || mh < H - 1);
     mapImg.sizes = Math.ceil(mw) + 'px';
-    if (changed) { renderLabels(); renderMarkers(); }
+    if (changed) { renderLabels(); renderMarkers(); } else placeNames();
     if (state.open) positionCard();
   }
 
@@ -293,7 +334,7 @@
         '<p class="eyebrow">' + esc(townName(p)) + '</p>' +
         '<h3' + (headingId ? ' id="' + headingId + '" tabindex="-1"' : '') + '>' + esc(propName(p)).replace(/S-Park|Rond-Point/, '<span class="nowrap">$&</span>') + '</h3>' +
         '<p class="pc-address"><span class="sr-only">' + esc(t('card.address')) + ': </span>' + esc(propAddress(p)).replace(/(\d{4}) /, '$1&nbsp;') + '</p>' +
-        statusHTML(id) +
+        '<span class="status-slot" data-status-of="' + esc(id) + '">' + statusHTML(id) + '</span>' +
         '<div class="pc-actions">' + exploreHTML(p) + '</div>' +
       '</div>' +
     '</article>';
@@ -418,7 +459,7 @@
     onScroll();
     if (!urlLang && !session.get('langChosen')) openGate(false);
     else { root.classList.remove('gate-open'); reveal(); }
-    loadStatuses().then(function () { renderAll(); layout(); });
+    loadStatuses().then(function () { state.waiting = false; refreshStatuses(); layout(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { renderMarkers(); });
   }
   init();

@@ -1,6 +1,6 @@
 /*
  * The five properties on the map. Change names, addresses and links here.
- * Statuses are NOT here: they live in /status.json so a CRM can update them.
+ * Statuses are NOT here: they come from the live list (live-list.js), and from /status.json for what isn't in it.
  *
  * Positions are in pixels of the original map (assets/map/hub-map, 5440 x 3060),
  * taken from the coloured dots in "hub-map copy.png".
@@ -62,7 +62,7 @@ window.HUB = {
       icon: 'assets/map/icon-s-park.webp',
       photo: 'assets/photos/s-park-960.webp',
       link: { internal: 's-park/' },
-      // the status reads "3 garages free" from this file (the page's own availability list)
+      // the status reads "3 garages free", counted in the live list; when that can't be read, in this file
       garagesFile: 's-park/garages.json'
     }
   },
@@ -71,14 +71,15 @@ window.HUB = {
   // The name always stands under its building, centred. To keep neighbours apart, building and name can move sideways together:
   //   shift      by a number of building widths (-0.5 = half a building to the left of the dot), or
   //   nameLeft   so that the name starts this many pixels right of the dot (nameRight: so that it ends there).
+  // nameMax: the name never comes further than this many pixels right of the dot; with a long status it moves to the left.
   // name: 'below' = under the dot (building, dot, name), 'stack' = above the dot (building, name, dot).
   // `phone` holds what is different on phones.
   markers: [
     { id: 'wervik', point: [4010, 1355], props: ['lago-maggiore', 'lago-di-como'], title: 'marker.wervik', name: 'below',
       phone: { name: 'stack', nameRight: 60 } },
     { id: 'maison-blanche', point: [1816, 1309], props: ['maison-blanche'], name: 'below', nameLeft: -4,
-      phone: { name: 'stack', shift: 0.8 } },
-    { id: 'rond-point', point: [1742, 1531], props: ['rond-point'], name: 'below', shift: -0.47,
+      phone: { name: 'stack', shift: 0.72 } },
+    { id: 'rond-point', point: [1742, 1531], props: ['rond-point'], name: 'below', shift: -0.47, nameMax: 12,
       phone: { name: 'below', shift: -0.52 } },
     { id: 's-park', point: [1879, 2069], props: ['s-park'], name: 'below', shift: 0.34,
       phone: { name: 'below', shift: 0.86 } }

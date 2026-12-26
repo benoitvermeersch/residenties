@@ -5,7 +5,7 @@
 window.SP_I18N = window.SP_I18N || {};
 window.SP_I18N.fr = {
   'meta.title': 'S-Park – 75 garages au centre de Comines',
-  'meta.description': 'S-Park, rue de la Gare 13, 7780 Comines-Warneton : 75 garages au centre de Comines à 65 € par mois TVA comprise, accès 24h/24 et 7j/7, sans durée minimale de location. Voyez quels garages sont libres et réservez une visite.',
+  'meta.description': 'S-Park, rue de la Gare 13, 7780 Comines-Warneton : 75 garages au centre de Comines, accès 24h/24 et 7j/7, sans durée minimale de location. Voyez quels garages sont libres et réservez une visite.',
 
   'skip.content': 'Aller au contenu',
   'brand.home': 'S-Park – retour au plan',
@@ -36,7 +36,7 @@ window.SP_I18N.fr = {
   'legend.rented': 'Loué',
   'free.label': 'Libres',
   'free.go': 'Visite',
-  'free.aria': 'Réserver une visite du garage {id}, libre, {p} € par mois',
+  'free.aria': 'Réserver une visite du garage {id}, libre, {p}\u00a0€ par mois',
   'free.unknown': 'Demandez-nous quels garages sont libres.',
   'free.none': 'Tous les garages sont loués pour le moment.',
   'free.now.one': '<b>1 garage libre</b> en ce moment\u00a0: {list}',
@@ -50,6 +50,7 @@ window.SP_I18N.fr = {
   'map.label.free': '{n} libres',
   'tip.free': 'Libre',
   'tip.rented': 'Loué',
+  'tip.from': 'Libre à partir du {date}',
   'tip.click': 'Cliquez pour réserver une visite',
   'tip.tap': 'Touchez pour réserver une visite',
 
@@ -68,7 +69,7 @@ window.SP_I18N.fr = {
   'cap.3.text': 'Les rangées S1 à S4, aux portes blanches, autour d’une cour asphaltée.',
   'cap.4.eyebrow': 'Votre garage',
   'cap.4.title': 'Une porte s’ouvre',
-  'cap.4.text': '65 € par mois TVA comprise, sans durée minimale de location.',
+  'cap.4.text': '{p}\u00a0€ par mois TVA comprise, sans durée minimale de location.',
   'alt.car': 'Un garage de S-Park, porte ouverte, avec une grande voiture à l’intérieur',
   'alt.storage': 'Le même garage avec une petite voiture et des étagères de rangement',
 
@@ -78,14 +79,14 @@ window.SP_I18N.fr = {
   'garage.car': 'Une grande voiture',
   'garage.storage': 'Petite voiture + stockage',
   'garage.back': 'Retour au plan',
-  'garage.note': '65 €/mois TVA comprise · accès 24h/24 et 7j/7 avec une clé · sans durée minimale',
+  'garage.note': '{p}\u00a0€/mois TVA comprise · accès 24h/24 et 7j/7 avec une clé · sans durée minimale',
 
   'practical.eyebrow': 'Informations pratiques',
   'practical.title': 'Bon à savoir',
   'practical.access': 'Accès',
   'practical.access.value': '24h/24 et 7j/7, avec une clé',
   'practical.price': 'Prix',
-  'practical.price.value': '65 € par mois, TVA comprise',
+  'practical.price.value': '{p}\u00a0€ par mois, TVA comprise',
   'practical.period': 'Durée de location',
   'practical.period.value': 'Pas de durée minimale',
 

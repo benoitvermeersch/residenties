@@ -96,7 +96,8 @@ window.LM_I18N.en = {
   'status.available': 'Available',
   'status.option': 'Under option',
   'status.let': 'Let',
-  'rent.month': '€ {rent} / month',
+  'rent.month': '€ {rent} / month',
+  'rent.costs': '+ € {costs} costs',
   'availableFrom': 'Available from {date}',
 
   'rooms.kitchenDining': 'Kitchen and dining room',

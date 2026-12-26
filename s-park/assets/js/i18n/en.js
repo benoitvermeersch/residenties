@@ -4,7 +4,7 @@
 window.SP_I18N = window.SP_I18N || {};
 window.SP_I18N.en = {
   'meta.title': 'S-Park – 75 garages in the centre of Komen',
-  'meta.description': 'S-Park, Stationstraat 13, 7780 Komen-Waasten: 75 garages in the centre of Komen at €65 a month including VAT, with 24/7 access and no minimum rental period. See which garages are free and book a viewing.',
+  'meta.description': 'S-Park, Stationstraat 13, 7780 Komen-Waasten: 75 garages in the centre of Komen, with 24/7 access and no minimum rental period. See which garages are free and book a viewing.',
 
   'skip.content': 'Skip to content',
   'brand.home': 'S-Park – back to the map',
@@ -49,6 +49,7 @@ window.SP_I18N.en = {
   'map.label.free': '{n} free',
   'tip.free': 'Free',
   'tip.rented': 'Rented',
+  'tip.from': 'Free from {date}',
   'tip.click': 'Click to book a viewing',
   'tip.tap': 'Tap to book a viewing',
 
@@ -67,7 +68,7 @@ window.SP_I18N.en = {
   'cap.3.text': 'Rows S1 to S4, with white doors, around an asphalt courtyard.',
   'cap.4.eyebrow': 'Your garage',
   'cap.4.title': 'A door opens',
-  'cap.4.text': '€65 a month including VAT, with no minimum rental period.',
+  'cap.4.text': '€{p} a month including VAT, with no minimum rental period.',
   'alt.car': 'A garage at S-Park with its door open and one large car inside',
   'alt.storage': 'The same garage with a small car and shelves for storage',
 
@@ -77,14 +78,14 @@ window.SP_I18N.en = {
   'garage.car': 'One big car',
   'garage.storage': 'Small car + storage',
   'garage.back': 'Back to the map',
-  'garage.note': '€65 a month incl. VAT · 24/7 access with a key · no minimum rental period',
+  'garage.note': '€{p} a month incl. VAT · 24/7 access with a key · no minimum rental period',
 
   'practical.eyebrow': 'Practical information',
   'practical.title': 'Good to know',
   'practical.access': 'Access',
   'practical.access.value': '24/7, with a key',
   'practical.price': 'Price',
-  'practical.price.value': '€65 a month, VAT included',
+  'practical.price.value': '€{p} a month, VAT included',
   'practical.period': 'Rental period',
   'practical.period.value': 'No minimum rental period',
 

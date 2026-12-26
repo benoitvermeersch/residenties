@@ -1,11 +1,8 @@
 /*
  * S-Park settings. Change these, not app.js.
  *
- * Availability: garages.json (next to index.html) holds one entry per garage:
- *   { "row": "S2", "number": 7, "status": "free" }
- * "status" is "free" or "rented". Anything else counts as rented. A CRM can rewrite that
- * file at any time; visitors see the change on their next page load. The hub (../index.html)
- * reads the same file to show how many garages are free.
+ * Availability and price come from the live list (../assets/js/live-list.js, filled in in the Google Sheet).
+ * Only when that list can't be read, the page uses garages.json (every garage rented) and the price below.
  *
  * Where the garages sit on the map: assets/js/garage-shapes.js.
  *
@@ -28,7 +25,7 @@ window.SP_CONFIG = {
   languageGate: 'session',
 
   property: 'S-Park',
-  price: 65,                       // € a month, VAT included
+  price: 65,                       // € a month, VAT included: only the fallback, the real price comes from the live list
   garagesUrl: 'garages.json',
   formEndpoint: 'https://formspree.io/f/xzegjjod',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Rue+de+la+Gare+13%2C+7780+Komen-Waasten%2C+Belgium',

@@ -44,9 +44,28 @@ All five pages have an **All residences** arrow button at the top left that goes
 
 A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that language.
 
-## Statuses (for the CRM)
+## Prices and availability: the live list
 
-`status.json` holds one status per property. Rond-Point is set to `"Fully booked"` for now, until the real lists are linked. A property without a line here shows no status:
+**Prices and statuses are only changed in the Google Sheet, never on the website.** The sheet makes a list of them every 10 minutes, and the hub and the five property pages read that list each time someone visits.
+
+**The link to the list stands in one place: `LINK` at the top of `assets/js/live-list.js`.** If the list ever gets another link, change it there and nowhere else. Never put a link to the spreadsheet itself or a tenant's name in this folder: everything here is public.
+
+How it works:
+
+- Pages open straight away and don't wait. Prices and statuses appear when the list arrives (about 2 seconds). After 8 seconds a page stops waiting. A visitor keeps the same list for 5 minutes, so a change in the sheet can take up to 15 minutes to show.
+- In the list, a property has the name of its folder and a unit the code of `data.js` (`1.04`, `17/GV01`, `A/01`, `2B`); garages are written `S3/B12`.
+- `status` is `available`, `option` or `let`. A unit that isn't in the list has no status, and a unit that is let shows no price.
+- `rent` and `costs` are euro per month and shown as "€ 725 / month + € 65 costs", never rounded (739.5 is € 739.50).
+- `availableFrom` (`2027-02-01`) gives "Available from 1 February 2027". Once that day has come, it is simply "Available".
+- `parking` gives the line about parking in the renting section of Lago Maggiore, Lago di Como and Maison Blanche. Kinds: `underground`, `covered` and `outside`. Rond-Point never says anything about parking.
+- `rates` → `s-park` → `month` is the price of a garage, everywhere on the S-Park page.
+- **When the list can't be read**, the property pages show no prices and no statuses at all, S-Park shows every garage as rented with the price in its `config.js`, and the hub uses `status.json`.
+
+**On the hub** the list decides the status of each property: 0 units available = "Fully booked", 1 to 3 = "Few left", 4 or more = "Available". Rented units and units in option don't count; a unit that is available from a later date does. For S-Park the hub shows how many garages are free today ("3 garages free").
+
+### The fallback: `status.json`
+
+One status per property, used for a property that isn't in the list (Rond-Point, for now) and for all of them when the list can't be read. A property without a line here then shows no status:
 
 ```json
 {
@@ -60,18 +79,20 @@ A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that
 
 Allowed values: `"Available"` (green), `"Few left"` (amber), `"Fully booked"` (grey) and `"Garages available"` (green). The hub reads the file each time it opens and translates the value into the visitor's language. Keep the keys exactly as they are.
 
-**S-Park is the exception**: the hub counts the free garages in `s-park/garages.json` and shows "3 garages free" (or "Fully booked" when none are free). Its line in `status.json` is only used if that file can't be read.
+For S-Park the hub then looks at `s-park/garages.json`, where every garage is rented; its line in `status.json` is only used if that file can't be read either.
 
 ## The hub: what's where
 
 | Path | What it is |
 | --- | --- |
 | `index.html` | The hub page |
-| `status.json` | Statuses, see above |
+| `assets/js/live-list.js` | **The link to the live list**, and how all six pages read it, see above |
+| `status.json` | The fallback statuses, see above |
 | `assets/js/hub-data.js` | The properties: names, addresses, links, where the markers sit on the map, and how far each building stands to the side of its dot |
 | `assets/js/hub-i18n.js` | All hub text in Dutch, French and English |
 | `assets/js/hub.js` | Map, markers, cards, language screen |
 | `assets/css/hub.css` | Styling (same look as the Lago Maggiore site) |
+| `assets/css/live-list.css` | Styling of statuses and rents on the four residences (shared) |
 | `assets/map/` | The map (`hub-map-*.webp`, 3 sizes), the five building icons cut out of their background (`icon-*.webp`), and the share image (`og.jpg`) |
 | `assets/img/` | The LysLiving logo and the tab icon |
 | `assets/photos/` | Photos on the cards |
@@ -89,7 +110,7 @@ Everything is inside `lago-maggiore/`.
 | `assets/css/site.css` | All styling |
 | `assets/js/config.js` | Settings: languages and the language screen, sunset/daytime images, form address, contact details |
 | `assets/js/data.js` | Floors, the 25 apartments (code, block, floor, size), floor zones on the aerial view, apartment outlines on the plans, PDFs |
-| `assets/js/availability.js` | **CRM hook**: the one place where availability and rents per apartment come in |
+| `assets/js/availability.js` | Takes this property's part of the live list: availability, rents and parking |
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, one file per language, same keys in each |
 | `assets/js/app.js` | The explorer: language screen, floors, flights, outlines, interiors, scroll journey, booking form |
 | `assets/img/sunset/` | Renders as WebP (E = exterior, C = cut-away, I = interior), 2 sizes each. `E2-hero-frame` is the first frame of the fly-ins, so the flights start exactly on it |
@@ -98,7 +119,7 @@ Everything is inside `lago-maggiore/`.
 
 Common changes:
 
-- **Availability and rents per apartment**: edit `loadAvailability()` in `lago-maggiore/assets/js/availability.js`. Nothing about availability or rent appears until it returns data. Apartments marked as let then get a dashed outline on the plans.
+- **Availability and rents per apartment**: only in the Google Sheet, see "Prices and availability: the live list". The words around them are the keys `status.…`, `availableFrom`, `rent.month`, `rent.costs` and `parking.…` in `assets/js/i18n/`. Apartments that are let get a dashed outline on the plans.
 - **Texts**: change the same key in `nl.js`, `fr.js` and `en.js`.
 - **Language screen**: `languageGate` in `config.js`: `'session'` (every visit, default), `'first'` (first visit only) or `false` (never).
 - **Daytime images**: put files with the same names in `lago-maggiore/assets/img/day/` and `lago-maggiore/assets/video/day/`, then add `'day'` to `times` in `config.js`. A sunset/daytime switch appears in the header.
@@ -114,8 +135,8 @@ Everything is inside `s-park/`.
 | Path | What it is |
 | --- | --- |
 | `index.html` | The page: garage map, Explore journey, inside a garage, practical information, address and directions, viewing form (English text in the HTML, replaced by the chosen language) |
-| `garages.json` | **CRM hook**: one entry per garage, see below |
-| `assets/js/config.js` | Settings: languages and the language screen, price, form address, Google Maps link, which videos and stills the journey uses |
+| `garages.json` | The fallback when the live list can't be read: every garage rented |
+| `assets/js/config.js` | Settings: languages and the language screen, the fallback price, form address, Google Maps link, which videos and stills the journey uses |
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All S-Park text, one file per language, same keys in each. The French version uses the French place names (Comines, Comines-Warneton) |
 | `assets/js/garage-shapes.js` | Where each of the 75 garages sits on the map (drawn over the hero video, along the edges of each roof) |
 | `assets/js/app.js` | Languages, map, hover labels, pan and zoom on phones, scroll journey, viewing form |
@@ -123,13 +144,9 @@ Everything is inside `s-park/`.
 | `assets/img/` | Stills as WebP, the logo (`logo.svg`, from L2), the tab icon, share image (`og.jpg`). `map-poster-*` is A2 lined up exactly with the hero video |
 | `assets/video/` | V1 (hero loop) and V2–V6 (journey), each at 1080p and 720p, all under 25 MB |
 
-**Availability (`s-park/garages.json`)**: one entry per garage, for example
+**Availability and price** come from the live list. A garage that is `available` without a date is free (green on the map, listed under "Free now", opens the viewing form). One that is `available` from a later day still shows as rented, with "Free from 1 April 2027" when someone points at it. Everything else is rented (grey). In the texts, `{p}` stands for the price in the list; don't type an amount there. Rows and numbers follow the plan: S1/0–19, S2/1–19, S3/1–19, S4/1–17 (`S1/B0` to `S4/B17` in the list). The page never shows tenant names or payment information.
 
-```json
-{"row": "S2", "number": 7, "status": "free"}
-```
-
-`status` is `"free"` (green on the map, listed under "Free now", opens the viewing form) or `"rented"` (grey). Rows and numbers follow the plan: S1/0–19, S2/1–19, S3/1–19, S4/1–17. The page and the hub read the file every time they open. The page never shows tenant names or payment information, only a garage's number and whether it is free.
+`s-park/garages.json` and `price` in `config.js` are only the fallback when the list can't be read. Leave every garage there on `"rented"`.
 
 **Viewing requests** go to Formspree (`formEndpoint` in `config.js`) with the fields name, email, phone, garage, message, a hidden `property: S-Park`, a subject in the visitor's language ("Viewing request – S-Park") and the visitor's `language`. The form is the same as on the residences, with the preferred garage in place of the preferred apartment.
 
@@ -148,7 +165,7 @@ Everything is inside `maison-blanche/`. It is built on the Lago Maggiore site: t
 | `index.html` | The page (English text in the HTML, replaced by the chosen language) |
 | `assets/js/config.js` | Settings: languages and the language screen, form address, contact details |
 | `assets/js/data.js` | The three floors (outlines on the hero picture), the nine apartments (floor, side, bedrooms, size, terrace, outline on the plan, which interiors), the door numbers per floor, and the order of the scroll journey |
-| `assets/js/availability.js` | **CRM hook**: returns `{}` for now, so nothing about availability or rent is shown. Same format as Lago Maggiore, keyed by apartment (`'GV'`, `'1.01'` to `'1.04'`, `'2.01'` to `'2.04'`) |
+| `assets/js/availability.js` | Takes this property's part of the live list, keyed by apartment (`'GV'`, `'1.01'` to `'1.04'`, `'2.01'` to `'2.04'`) |
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Comines for Komen |
 | `assets/js/app.js` | Hero loop and floors, fly-ins, plans, apartment cards, interiors, scroll journey, front-door switch, table, booking form |
 | `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |
@@ -169,7 +186,7 @@ Everything is inside `lago-di-como/`. It is built on the Maison Blanche page: th
 | `index.html` | The page (English text in the HTML, replaced by the chosen language) |
 | `assets/js/config.js` | Settings: languages and the language screen, form address, contact details |
 | `assets/js/data.js` | The six levels (outlines on the hero picture), the 24 apartments (floor, side, bedrooms, size, terrace, outline on the plan, which interiors, PDF), the names on the garage plan, the order of the scroll journey and the floor counter |
-| `assets/js/availability.js` | **CRM hook**: returns `{}` for now, so nothing about availability or rent is shown. Same format as the other residences, keyed by apartment (`'A/01'` to `'A/41'`) |
+| `assets/js/availability.js` | Takes this property's part of the live list, keyed by apartment (`'A/01'` to `'A/41'`) |
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Wervicq for Wervik and la Lys for the Leie |
 | `assets/js/app.js` | Hero loop and floors, fly-ins, plans, apartment cards, interiors, scroll journey with the floor counter, table, booking form |
 | `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096; `A1-location` is a crop of A1). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |
@@ -193,7 +210,7 @@ Everything is inside `rond-point/`. It is built on the Lago di Como page: the sa
 | `index.html` | The page (English text in the HTML, replaced by the chosen language) |
 | `assets/js/config.js` | Settings: languages and the language screen, form address, contact details |
 | `assets/js/data.js` | The three spaces (shape and label on the hero picture, size, bedrooms, rooms per floor, interiors), the three plans (shapes, labels, picture buttons, entrances), the marks on the doors, and the order of the scroll journey |
-| `assets/js/availability.js` | **CRM hook**: returns `{}` for now, so nothing about availability or rent is shown. Same format as the other residences, keyed by space (`'2B'`, `'2A'` and `'1'`) |
+| `assets/js/availability.js` | Takes this property's part of the live list, keyed by space (`'2B'`, `'2A'` and `'1'`). Rond-Point isn't in the list yet, so nothing about availability or rent is shown |
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Comines, Chaussée de Ten-Brielen and Avenue des Châteaux |
 | `assets/js/app.js` | Hero with the three spaces, fly-ins, plans with floor switch and 3D drawing, space card, interiors, scroll journey with the space label, door marks, table, booking form |
 | `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096; `A1-location` is a crop of A1, `C0-`, `C1-` and `C2-stack` are the crops for the 3D drawing). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |

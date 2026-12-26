@@ -31,7 +31,8 @@
     floor: null,
     hoverFloor: null,
     activeUnit: null,
-    availability: {}
+    availability: {},
+    parking: {}
   };
 
   /* ---------------- data helpers ---------------- */
@@ -669,7 +670,7 @@
       g.setAttribute('data-code', u.code);
       g.setAttribute('tabindex', '0');
       g.setAttribute('role', 'button');
-      g.setAttribute('aria-label', unitName(u) + ', ' + fmtSize(u.size) + ', ' + sideLabel(u) + (s ? ', ' + t('status.' + s) : ''));
+      g.setAttribute('aria-label', unitName(u) + ', ' + fmtSize(u.size) + ', ' + sideLabel(u) + (s ? ', ' + statusText(u.code) : ''));
       g.style.animationDelay = (i * 80) + 'ms';
       var p = document.createElementNS(NS, 'polygon');
       p.setAttribute('points', u.shape);
@@ -747,8 +748,7 @@
       row(t('unit.bedrooms'), esc(String(u.bedrooms))) +
       (u.terrace ? row(t('unit.terrace'), fmtSize(u.terrace)) : '') +
       row(t('unit.entrance'), esc(entrance(u)));
-    if (a.rent) rows += row(t('apts.col.rent'), esc(t('rent.month', { rent: num(a.rent, 0) })));
-    if (a.availableFrom) rows += row(t('apts.col.status'), esc(t('availableFrom', { date: fmtDate(a.availableFrom) })));
+    if (a.rent) rows += row(t('apts.col.rent'), esc(rentText(a)));
     return rows;
   }
   // the apartment card on the plan
@@ -848,15 +848,25 @@
   $('#panLeft').addEventListener('click', function () { hideUnitCard(); panFloor(1); });
   $('#panRight').addEventListener('click', function () { hideUnitCard(); panFloor(-1); });
 
-  /* ---------------- availability (CRM) ---------------- */
+  /* ---------------- availability and rents (the live list, through availability.js) ---------------- */
   function statusOf(code) { var a = state.availability[code]; return a && a.status ? a.status : null; }
+  // "Available", or "Available from 1 February 2027" as long as that day hasn't come
+  function statusText(code) {
+    var a = state.availability[code];
+    return a.status === 'available' && a.availableFrom ? t('availableFrom', { date: fmtDate(a.availableFrom) }) : t('status.' + a.status);
+  }
+  // whole amounts without decimals, others with two; never rounded to whole euros
+  function money(v) { return num(v, Math.round(v * 100) % 100 ? 2 : 0); }
+  // "€ 725 / month + € 65 costs"
+  function rentText(a) { return t('rent.month', { rent: money(a.rent) }) + (a.costs ? ' ' + t('rent.costs', { costs: money(a.costs) }) : ''); }
   function statusChip(code, compact) {
     var s = statusOf(code); if (!s) return '';
-    return ' <span class="status-chip status-' + esc(s) + '"' + (compact ? ' title="' + esc(t('status.' + s)) + '"' : '') + '>' + (compact ? '' : esc(t('status.' + s))) + '</span>';
+    return ' <span class="status-chip status-' + esc(s) + '"' + (compact ? ' title="' + esc(statusText(code)) + '"' : '') + '>' + (compact ? '' : esc(statusText(code))) + '</span>';
   }
   function fmtDate(iso) {
-    var d = new Date(iso); if (isNaN(d)) return iso;
-    return new Intl.DateTimeFormat(state.lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+    var d = new Date(String(iso).slice(0, 10) + 'T12:00:00'); if (isNaN(d)) return iso;
+    var s = new Intl.DateTimeFormat(state.lang === 'en' ? 'en-GB' : state.lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+    return state.lang === 'fr' ? s.replace(/^1 /, '1er ') : s;
   }
 
   /* ---------------- interior viewer ---------------- */
@@ -866,17 +876,20 @@
   var panoState = { x: 0, min: 0, w: 0, h: 0, top: 0, v: 0, raf: 0, unit: null, room: null };
   var PANO_RATIO = 16 / 9;
 
+  function renderInteriorFacts() {
+    var u = panoState.unit, a = state.availability[u.code] || {};
+    $('#interiorFacts').innerHTML = '<span>' + fmtSize(u.size) + '</span>' +
+      '<span>' + esc(t('unit.bedrooms')) + ': ' + esc(String(u.bedrooms)) + '</span>' +
+      (u.terrace ? '<span>' + esc(t('unit.terrace')) + ': ' + fmtSize(u.terrace) + '</span>' : '') +
+      (statusOf(u.code) ? statusChip(u.code) : '') + (a.rent ? '<span>' + esc(rentText(a)) + '</span>' : '');
+  }
   function openInterior(u, origin) {
     hideUnitCard();
     panoState.unit = u;
     var room = u.interiors[0];
     $('#interiorEyebrow').textContent = whereLabel(u);
     $('#interiorTitle').textContent = unitName(u);
-    var a = state.availability[u.code] || {};
-    $('#interiorFacts').innerHTML = '<span>' + fmtSize(u.size) + '</span>' +
-      '<span>' + esc(t('unit.bedrooms')) + ': ' + esc(String(u.bedrooms)) + '</span>' +
-      (u.terrace ? '<span>' + esc(t('unit.terrace')) + ': ' + fmtSize(u.terrace) + '</span>' : '') +
-      (statusOf(u.code) ? statusChip(u.code) : '') + (a.rent ? '<span>' + esc(t('rent.month', { rent: num(a.rent, 0) })) + '</span>' : '');
+    renderInteriorFacts();
     // the plan link only shows once a PDF is listed for this apartment in data.js
     $('#interiorPlan').hidden = !u.pdf;
     if (u.pdf) $('#interiorPlan').href = 'pdf/' + u.pdf;
@@ -1068,19 +1081,17 @@
   /* ---------------- apartments table ---------------- */
   function renderTable() {
     var anyStatus = D.units.some(function (u) { return statusOf(u.code); });
-    var anyRent = D.units.some(function (u) { return state.availability[u.code] && state.availability[u.code].rent; });
     var anyPdf = D.units.some(function (u) { return u.pdf; });
-    var cols = 6 + (anyStatus ? 1 : 0) + (anyRent ? 1 : 0) + (anyPdf ? 1 : 0);
+    var cols = 6 + (anyStatus ? 1 : 0) + (anyPdf ? 1 : 0);
     // phones show the short column names; the full ones stay for screen readers
     var th2 = function (key) { return '<span class="th-long">' + esc(t(key)) + '</span><span class="th-short" aria-hidden="true">' + esc(t(key + '.short')) + '</span>'; };
-    var html = '<table class="units-table lc-table"><thead><tr>' +
+    var html = '<table class="units-table lc-table' + (anyStatus ? ' has-status' : '') + '"><thead><tr>' +
       '<th scope="col">' + th2('apts.col.unit') + '</th>' +
       '<th scope="col" class="c-side">' + esc(t('apts.col.side')) + '</th>' +
       '<th scope="col" class="num c-beds">' + th2('apts.col.bedrooms') + '</th>' +
       '<th scope="col" class="num">' + th2('apts.col.size') + '</th>' +
       '<th scope="col" class="num">' + esc(t('apts.col.terrace')) + '</th>' +
-      (anyStatus ? '<th scope="col">' + esc(t('apts.col.status')) + '</th>' : '') +
-      (anyRent ? '<th scope="col" class="num">' + esc(t('apts.col.rent')) + '</th>' : '') +
+      (anyStatus ? '<th scope="col" class="c-status">' + esc(t('apts.col.status')) + '</th>' : '') +
       (anyPdf ? '<th scope="col">' + esc(t('apts.col.plan')) + '</th>' : '') +
       '<th scope="col" class="actions"><span class="sr-only">' + esc(t('apts.col.actions')) + '</span></th>' +
       '</tr></thead><tbody>';
@@ -1088,19 +1099,19 @@
       var units = unitsByFloor[f.id]; if (!units.length) return;
       html += '<tr class="group"><td colspan="' + cols + '">' + esc(floorName(f.id)) + '</td></tr>';
       units.forEach(function (u) {
-        var a = state.availability[u.code] || {};
-        html += '<tr data-row="' + esc(u.code) + '">' +
+        var a = state.availability[u.code] || {}, live = statusChip(u.code) + (a.rent ? '<span class="row-rent">' + esc(rentText(a)) + '</span>' : '');
+        html += '<tr data-row="' + esc(u.code) + '" class="' + (live ? 'has-live' : '') + '">' +
           '<th scope="row" class="code"><span class="sr-only">' + esc(t('unit.apartment')) + ' </span>' + esc(u.code) + '</th>' +
           '<td class="c-side">' + esc(sideLabel(u)) + '</td>' +
           '<td class="num c-beds">' + esc(String(u.bedrooms)) + '</td>' +
           '<td class="num">' + fmtSize(u.size) + '</td>' +
           '<td class="num">' + (u.terrace ? fmtSize(u.terrace) : '<span aria-hidden="true">–</span><span class="sr-only">' + esc(t('apts.noTerrace')) + '</span>') + '</td>' +
-          (anyStatus ? '<td>' + statusChip(u.code) + '</td>' : '') +
-          (anyRent ? '<td class="num">' + (a.rent ? esc(t('rent.month', { rent: num(a.rent, 0) })) : '') + '</td>' : '') +
+          (anyStatus ? '<td class="c-status">' + live + '</td>' : '') +
           (anyPdf ? '<td>' + (u.pdf ? '<a href="pdf/' + esc(u.pdf) + '" target="_blank" rel="noopener">PDF</a>' : '') + '</td>' : '') +
           '<td class="actions"><button type="button" class="btn btn-ghost explore-btn" data-show="' + esc(u.code) + '">' + esc(t('unit.explore')) + '</button>' +
           '<button type="button" class="btn btn-outline" data-book data-unit="' + esc(u.code) + '">' + esc(t('book.short')) + '</button></td>' +
-          '</tr>';
+          '</tr>' +
+          (live ? '<tr class="live-row" data-row="' + esc(u.code) + '"><td colspan="' + cols + '">' + live + '</td></tr>' : '');
       });
     });
     html += '</tbody></table>';
@@ -1452,8 +1463,18 @@
   });
 
   /* ---------------- start ---------------- */
+  // one line in the renting section: what a parking space costs, and how many are free now
+  function renderParking() {
+    var kinds = ['underground', 'covered', 'outside'].filter(function (k) { return state.parking[k]; });
+    $('#parkingLine').hidden = !kinds.length;
+    $('#parkingLine').innerHTML = !kinds.length ? '' : '<strong>' + esc(t('parking.title')) + '</strong> ' + kinds.map(function (k) {
+      var p = state.parking[k];
+      return '<span>' + esc(t('parking.' + k)) + ' ' + esc(t('rent.month', { rent: money(p.rent) })) +
+        (p.free ? ' (' + esc(t(p.free === 1 ? 'parking.free.one' : 'parking.free.other', { n: p.free })) + ')' : '') + '</span>';
+    }).join(', ') + '.';
+  }
   function renderAll() {
-    renderTabs(); renderStats(); renderTable(); renderSwitches(); fillApartmentSelect(); renderLift();
+    renderTabs(); renderStats(); renderParking(); renderTable(); renderSwitches(); fillApartmentSelect(); renderLift();
     if (state.mode === 'floor' && state.floor) {
       var active = state.activeUnit;
       renderFloorUi(state.floor); renderShapes(state.floor);
@@ -1486,9 +1507,15 @@
     var pageLoaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); });
     Promise.all([pageLoaded, gateClosed]).then(function () { return wait(saveData() ? 0 : 1200); }).then(function () { if (!saveData()) startLoads(); });
     Promise.resolve(window.loadAvailability ? window.loadAvailability() : {}).then(function (data) {
-      state.availability = data || {};
+      if (!data || !Object.keys(data).length) return;
+      state.availability = data;
       renderAll();
-    }).catch(function () { /* CRM unavailable: show no availability */ });
+      if (panoState.unit) renderInteriorFacts();
+    }).catch(function () { /* the list can't be read: show no prices and no statuses */ });
+    Promise.resolve(window.loadParking ? window.loadParking() : {}).then(function (data) {
+      state.parking = data || {};
+      renderParking();
+    }).catch(function () { /* no line about the price of parking */ });
   }
   init();
 })();

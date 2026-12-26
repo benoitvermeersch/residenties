@@ -95,7 +95,8 @@ window.LM_I18N.fr = {
   'status.available': 'Disponible',
   'status.option': 'En option',
   'status.let': 'Loué',
-  'rent.month': '{rent} € / mois',
+  'rent.month': '{rent} € / mois',
+  'rent.costs': '+ {costs} € de charges',
   'availableFrom': 'Disponible à partir du {date}',
 
   'rooms.kitchenDining': 'Cuisine et salle à manger',

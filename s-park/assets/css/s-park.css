@@ -141,6 +141,7 @@ html.gate-open, html.gate-open body { overflow: hidden; }
 .map-tip .st.free { color: var(--free); }
 .map-tip .st.free::before { background: var(--free); box-shadow: 0 0 8px rgba(127, 217, 154, 0.8); }
 .map-tip .cta { display: block; margin-top: 2px; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-hi); }
+.map-tip .from { display: block; margin-top: 2px; color: var(--ivory-2); }
 
 .hero-panel .tagline { margin-bottom: 12px; }
 .facts { display: grid; grid-template-columns: repeat(3, auto); gap: 6px clamp(18px, 2.4vw, 34px); margin: 0; }
