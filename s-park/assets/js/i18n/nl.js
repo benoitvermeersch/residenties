@@ -4,7 +4,7 @@
 window.SP_I18N = window.SP_I18N || {};
 window.SP_I18N.nl = {
   'meta.title': 'S-Park – 75 garages in het centrum van Komen',
-  'meta.description': 'S-Park, Rue de la Gare 13 (Stationstraat), 7780 Komen-Waasten: 75 garages in het centrum van Komen voor €65 per maand, btw inbegrepen, met toegang 24/7 en zonder minimale huurperiode. Bekijk welke garages vrij zijn en plan een bezoek.',
+  'meta.description': 'S-Park, Stationstraat 13, 7780 Komen-Waasten: 75 garages in het centrum van Komen voor €65 per maand, btw inbegrepen, met toegang 24/7 en zonder minimale huurperiode. Bekijk welke garages vrij zijn en plan een bezoek.',
 
   'skip.content': 'Naar de inhoud',
   'brand.home': 'S-Park – terug naar de kaart',
@@ -57,7 +57,7 @@ window.SP_I18N.nl = {
   'cap.0.title': 'In het centrum van Komen',
   'cap.0.text': '75 garages in vier rijen rond een verharde binnenplaats.',
   'cap.1.eyebrow': 'De straat',
-  'cap.1.title': 'Rue de la Gare 13',
+  'cap.1.title': 'Stationstraat 13',
   'cap.1.text': 'Komen-Waasten. De toegang is de overdekte doorgang onder het huis.',
   'cap.2.eyebrow': 'De toegang',
   'cap.2.title': 'Door de doorgang en de poort',
@@ -90,17 +90,17 @@ window.SP_I18N.nl = {
 
   'location.eyebrow': 'Adres en wegbeschrijving',
   'location.title': 'De ingang vinden',
-  'location.address': 'Rue de la Gare 13 (Stationstraat 13)<br>7780 Komen-Waasten',
-  'location.step1': 'Ga naar nummer 13 in de Rue de la Gare (Stationstraat), in het centrum van Komen.',
+  'location.address': 'Stationstraat 13<br>7780 Komen-Waasten',
+  'location.step1': 'Ga naar nummer 13 in de Stationstraat, in het centrum van Komen.',
   'location.step2': 'De ingang is de overdekte doorgang onder het huis.',
   'location.step3': 'Volg de smalle steeg erachter tot aan de poort; de garages liggen er net achter.',
   'location.maps': 'Openen in Google Maps',
   'location.photo1': 'De overdekte doorgang onder het huis',
-  'location.photo1.alt': 'Het huis op Rue de la Gare 13 met de overdekte doorgang in het midden',
+  'location.photo1.alt': 'Het huis in de Stationstraat 13 met de overdekte doorgang in het midden',
   'location.photo2': 'De steeg naar de poort',
   'location.photo2.alt': 'Vanuit de doorgang leidt de steeg naar de poort',
 
-  'footer.address': 'Rue de la Gare 13 (Stationstraat), 7780 Komen-Waasten',
+  'footer.address': 'Stationstraat 13, 7780 Komen-Waasten',
   'footer.hub': '← Alle residenties',
 
   'form.title': 'Plan een bezoek',

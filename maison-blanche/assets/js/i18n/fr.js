@@ -5,7 +5,7 @@
 window.LM_I18N = window.LM_I18N || {};
 window.LM_I18N.fr = {
   'meta.title': 'Résidence Maison Blanche – neuf appartements avec jardin à Comines',
-  'meta.description': 'Résidence Maison Blanche, Ten Brielensteenweg 58, 7780 Comines : neuf appartements en location à long terme, avec un grand jardin et un parking couvert. Découvrez chaque étage et réservez une visite.',
+  'meta.description': 'Résidence Maison Blanche, Chaussée de Ten-Brielen 58, 7780 Comines : neuf appartements en location à long terme, avec un grand jardin et un parking couvert. Découvrez chaque étage et réservez une visite.',
 
   'skip.content': 'Aller au contenu',
   'brand.sub': 'Résidence · Comines',
@@ -25,7 +25,7 @@ window.LM_I18N.fr = {
   'time.day': 'Journée',
   'explore.label': 'Découvrez la maison',
 
-  'hero.eyebrow': 'Ten Brielensteenweg 58 · 7780 Comines',
+  'hero.eyebrow': 'Chaussée de Ten-Brielen 58 · 7780 Comines',
   'hero.title': 'Résidence Maison Blanche',
   'hero.tagline': 'Des murs blancs, le soleil du soir et un grand jardin',
   'hero.stat.apartments': 'Appartements',
@@ -34,7 +34,7 @@ window.LM_I18N.fr = {
   'hero.scroll': 'Faites défiler pour découvrir la résidence',
 
   'journey.1.title': 'Une maison blanche côté rue',
-  'journey.1.text': 'Crépi blanc, garde-corps en verre et tuiles sombres, au Ten Brielensteenweg 58 à Comines.',
+  'journey.1.text': 'Crépi blanc, garde-corps en verre et tuiles sombres, au 58 de la Chaussée de Ten-Brielen, à Comines.',
   'journey.2.title': 'Par le porche',
   'journey.2.text': 'Le passage couvert mène au parking, à l’ascenseur et à l’escalier en acier entre les deux parties de la maison.',
   'journey.3.title': 'Votre propre porte d’entrée',
@@ -159,7 +159,7 @@ window.LM_I18N.fr = {
   'contact.email': 'E-mail',
   'contact.phone': 'Mobile',
   'contact.address': 'Adresse',
-  'contact.addressValue': 'Ten Brielensteenweg 58, 7780 Comines',
+  'contact.addressValue': 'Chaussée de Ten-Brielen 58, 7780 Comines',
 
   'form.title': 'Réserver une visite',
   'form.intro': 'Dites-nous quand cela vous convient et quel appartement vous souhaitez visiter. Nous vous recontacterons pour fixer la visite.',
@@ -188,7 +188,7 @@ window.LM_I18N.fr = {
   'footer.architect': 'Architecte : Frédéric Domicent sprl',
 
   'alt.hero': 'La Résidence Maison Blanche vue du ciel, côté jardin, dans la lumière du soir',
-  'alt.e1': 'La façade blanche côté rue au Ten Brielensteenweg 58, avec le porche du passage couvert',
+  'alt.e1': 'La façade blanche côté rue au 58 de la Chaussée de Ten-Brielen, avec le porche du passage couvert',
   'alt.e7': 'Une terrasse avec garde-corps en verre, avec vue sur le jardin',
   'alt.e4': 'Vue vers le haut de l’escalier en acier entre les deux parties de la maison',
   'alt.door.gf': 'Le rez-de-chaussée au pied de l’escalier, avec la porte d’entrée de l’appartement RDC',

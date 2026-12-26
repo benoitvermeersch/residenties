@@ -5,12 +5,12 @@
  */
 window.LM_I18N = window.LM_I18N || {};
 window.LM_I18N.en = {
-  'meta.title': 'Résidence Rond-Point – a triplex, a duplex and a commercial space in Komen',
-  'meta.description': 'Résidence Rond-Point, Ten Brielensteenweg 1 and Kastelenlaan 2A–2B, 7780 Komen: a white corner house on the roundabout with three spaces for rent: a triplex, a duplex and a commercial space. Explore each space and book a viewing.',
+  'meta.title': 'Residence Rond-Point – a triplex, a duplex and a commercial space in Komen',
+  'meta.description': 'Residence Rond-Point, Ten Brielensteenweg 1 and Kastelenlaan 2A–2B, 7780 Komen: a white corner house on the roundabout with three spaces for rent: a triplex, a duplex and a commercial space. Explore each space and book a viewing.',
 
   'skip.content': 'Skip to content',
-  'brand.sub': 'Résidence · Komen',
-  'brand.home': 'Résidence Rond-Point, back to the top',
+  'brand.sub': 'Residence · Komen',
+  'brand.home': 'Residence Rond-Point, back to the top',
   'book': 'Book a viewing',
   'book.short': 'Book',
   'nav.house': 'The house',
@@ -27,7 +27,7 @@ window.LM_I18N.en = {
   'explore.label': 'Explore the house',
 
   'hero.eyebrow': 'On the roundabout · 7780 Komen',
-  'hero.title': 'Résidence Rond⁠-⁠Point',
+  'hero.title': 'Residence Rond⁠-⁠Point',
   'hero.tagline': 'One corner house, three spaces for rent',
   'hero.hint': 'Hover a space to explore it',
   'hero.hint.touch': 'Tap a space to explore it',
@@ -128,7 +128,7 @@ window.LM_I18N.en = {
 
   'house.eyebrow': 'The house',
   'house.title': 'One house, three spaces',
-  'house.p1': 'Résidence Rond-Point is a white corner house on the roundabout in Komen. It has three spaces for rent: a commercial space on the corner, a duplex and a triplex.',
+  'house.p1': 'Residence Rond-Point is a white corner house on the roundabout in Komen. It has three spaces for rent: a commercial space on the corner, a duplex and a triplex.',
   'house.p2': 'White-painted brick, a charcoal plinth and roof edge, brown roof tiles and black window frames.',
 
   'entr.eyebrow': 'Entrances',
@@ -162,7 +162,7 @@ window.LM_I18N.en = {
   'loc.eyebrow': 'Location',
   'loc.title': 'Komen, on the roundabout',
   'loc.p1': 'You find the house on the corner of Ten Brielensteenweg and Kastelenlaan. Look for the white corner house at the roundabout with the statue.',
-  'loc.p2': 'Komen lies on the Leie, right on the French border.',
+  'loc.p2': 'Komen lies on the Lys, right on the French border.',
   'loc.map': 'Open in Google Maps',
 
   'rent.eyebrow': 'Renting',
@@ -203,11 +203,11 @@ window.LM_I18N.en = {
   'form.leaveEmpty': 'Leave this empty',
 
   'footer.disclaimer': 'Legal disclaimer',
-  'footer.disclaimer.text': '<p>By accessing and using this website, you expressly agree to the following conditions.</p><p>We treat personal data with the utmost care. Personal data is treated confidentially and used only for the purposes for which the person concerned provided it. Data may be stored in one or more databases. Personal data is not passed on to third parties without the consent of the person concerned, who has the right to inspect their personal data.</p><p>This website is managed and owned by Home Discovery BV, Ten-Brielensteenweg 1, 7780 Komen-Waasten, RPR Hainaut, Tournai division, company number 0553.496.153. The information on this website is general in nature. It is not adapted to personal or specific circumstances and cannot be regarded as personal, professional or legal advice. We cannot be held liable towards anyone, in any case, for direct or indirect damage arising from the use of (the information on) this site.</p><p>If you notice inconsistencies in the information on this site, please contact the site administrator.</p>',
+  'footer.disclaimer.text': '<p>By accessing and using this website, you expressly agree to the following conditions.</p><p>We treat personal data with the utmost care. Personal data is treated confidentially and used only for the purposes for which the person concerned provided it. Data may be stored in one or more databases. Personal data is not passed on to third parties without the consent of the person concerned, who has the right to inspect their personal data.</p><p>This website is managed and owned by Home Discovery BV, Ten-Brielensteenweg 1, 7780 Komen-Waasten, Register of Legal Entities of Hainaut, Tournai division, company number 0553.496.153. The information on this website is general in nature. It is not adapted to personal or specific circumstances and cannot be regarded as personal, professional or legal advice. We cannot be held liable towards anyone, in any case, for direct or indirect damage arising from the use of (the information on) this site.</p><p>If you notice inconsistencies in the information on this site, please contact the site administrator.</p>',
   'footer.renders': 'Images are artist’s impressions; all dimensions, fittings and furniture are illustrative.',
   'footer.hub': '← All our properties',
 
-  'alt.hero': 'Résidence Rond-Point from the air: the white corner house with its brown roof, in the evening light',
+  'alt.hero': 'Residence Rond-Point from the air: the white corner house with its brown roof, in the evening light',
   'alt.e1': 'The corner of the house, with the glass door of the commercial space',
   'alt.e2': 'The courtyard, with the glass doors of the duplex and the dark front door of the triplex',
   'alt.e3': 'The house in the evening, with light behind the windows',

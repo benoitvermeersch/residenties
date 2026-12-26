@@ -79,6 +79,8 @@ window.LM_I18N.fr = {
   'transition.loading': 'Chargement',
 
   'unit.apartment': 'Appartement',
+
+  'unit.code.GV': 'RDC',
   'unit.block': 'Bloc {block}',
   'unit.size': 'Surface',
   'unit.floor': 'Étage',
@@ -112,7 +114,7 @@ window.LM_I18N.fr = {
   'concept.eyebrow': 'Concept',
   'concept.title': 'Pensée pour la lumière et la vue',
   'concept.p1': 'Les appartements sont exposés plein sud et disposent de grandes terrasses avec balustrades en verre protégeant du vent. Ces balustrades en verre transparent assurent aux résidents une superbe vue sur la Place du Quai, la Lys et la ceinture verte. Les terrasses de 2 mètres de large permettent d’installer des tables spacieuses et des chaises longues ; elles forment une extension de l’espace de vie.',
-  'concept.p2': 'Tous les appartements ont une suite principale où la salle de bains est entièrement intégrée (master bedroom). La plupart des appartements ont 2 chambres à coucher et 2 salles de bains. Le séjour est spacieux, avec cuisine et salle à manger intégrées. Il y a des emplacements de parking souterrains.',
+  'concept.p2': 'Tous les appartements ont une suite principale où la salle de bains est entièrement intégrée. La plupart des appartements ont 2 chambres à coucher et 2 salles de bains. Le séjour est spacieux, avec cuisine et salle à manger intégrées. Il y a des emplacements de parking souterrains.',
   'concept.p3': 'La résidence est conçue dans une architecture élégante au design contemporain, utilisant des matériaux durables et des finitions raffinées qui contribuent à un parfait confort de vie.',
   'facade.eyebrow': 'Façade',
   'facade.title': 'Une vague de bois le long du quai',

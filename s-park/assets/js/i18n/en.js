@@ -4,7 +4,7 @@
 window.SP_I18N = window.SP_I18N || {};
 window.SP_I18N.en = {
   'meta.title': 'S-Park – 75 garages in the centre of Komen',
-  'meta.description': 'S-Park, Rue de la Gare 13, 7780 Komen-Waasten: 75 garages in the centre of Komen at €65 a month including VAT, with 24/7 access and no minimum rental period. See which garages are free and book a viewing.',
+  'meta.description': 'S-Park, Stationstraat 13, 7780 Komen-Waasten: 75 garages in the centre of Komen at €65 a month including VAT, with 24/7 access and no minimum rental period. See which garages are free and book a viewing.',
 
   'skip.content': 'Skip to content',
   'brand.home': 'S-Park – back to the map',
@@ -57,7 +57,7 @@ window.SP_I18N.en = {
   'cap.0.title': 'In the centre of Komen',
   'cap.0.text': '75 garages in four rows around a paved courtyard.',
   'cap.1.eyebrow': 'The street',
-  'cap.1.title': 'Rue de la Gare 13',
+  'cap.1.title': 'Stationstraat 13',
   'cap.1.text': 'Komen-Waasten. The way in is the covered passage under the house.',
   'cap.2.eyebrow': 'The way in',
   'cap.2.title': 'Through the passage and the gate',
@@ -90,17 +90,17 @@ window.SP_I18N.en = {
 
   'location.eyebrow': 'Address and directions',
   'location.title': 'Finding the entrance',
-  'location.address': 'Rue de la Gare 13 (Stationstraat 13)<br>7780 Komen-Waasten',
-  'location.step1': 'Go to number 13 on Rue de la Gare, in the centre of Komen.',
+  'location.address': 'Stationstraat 13<br>7780 Komen-Waasten',
+  'location.step1': 'Go to number 13 on Stationstraat, in the centre of Komen.',
   'location.step2': 'The entrance is the covered passage under the house.',
   'location.step3': 'Follow the narrow lane behind it to the gate; the garages are just past it.',
   'location.maps': 'Open in Google Maps',
   'location.photo1': 'The covered passage under the house',
-  'location.photo1.alt': 'The house at Rue de la Gare 13 with the covered passage in the middle',
+  'location.photo1.alt': 'The house at Stationstraat 13 with the covered passage in the middle',
   'location.photo2': 'The lane to the gate',
   'location.photo2.alt': 'From the passage, the lane leads to the gate',
 
-  'footer.address': 'Rue de la Gare 13, 7780 Komen-Waasten',
+  'footer.address': 'Stationstraat 13, 7780 Komen-Waasten',
   'footer.hub': '← All residences',
 
   'form.title': 'Book a viewing',

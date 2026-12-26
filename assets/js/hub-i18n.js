@@ -77,7 +77,7 @@ window.HUB_I18N = {
   },
   en: {
     'meta.title': 'LysLiving',
-    'meta.description': 'Five properties in Wervik and Komen on one map: Residentie Lago Maggiore, Residentie Lago di Como, Résidence Maison Blanche, Résidence Rond-Point and the S-Park garage complex.',
+    'meta.description': 'Five properties in Wervik and Komen on one map: Residence Lago Maggiore, Residence Lago di Como, Residence Maison Blanche, Residence Rond-Point and the S-Park garage complex.',
     'brand.home': 'LysLiving – back to the map',
     'lang.label': 'Language',
     'hero.eyebrow': 'Wervik · Komen',
@@ -89,7 +89,7 @@ window.HUB_I18N = {
     'map.label': 'Map of Wervik and Komen with the five properties',
     'map.wervik': 'Wervik',
     'map.komen': 'Komen',
-    'map.leie': 'Leie',
+    'map.leie': 'Lys',
     'marker.wervik': 'Wervik – Leiekaai',
     'status.available': 'Available',
     'status.few': 'Few left',

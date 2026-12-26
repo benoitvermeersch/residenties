@@ -18,38 +18,38 @@ window.HUB = {
 
   properties: {
     'lago-maggiore': {
-      name: { nl: 'Residentie Lago Maggiore', fr: 'Résidence Lago Maggiore', en: 'Residentie Lago Maggiore' },
+      name: { nl: 'Residentie Lago Maggiore', fr: 'Résidence Lago Maggiore', en: 'Residence Lago Maggiore' },
       short: 'Lago Maggiore',
       town: 'wervik',
-      address: 'Leiekaai 5–17, 8940 Wervik',
+      address: { nl: 'Leiekaai 5–17, 8940 Wervik', fr: 'Leiekaai 5–17, 8940 Wervicq', en: 'Leiekaai 5–17, 8940 Wervik' },
       icon: 'assets/map/icon-lago-maggiore.webp',
       photo: 'assets/photos/lago-maggiore-960.webp',
       // our new site, in the same language
       link: { internal: 'lago-maggiore/' }
     },
     'lago-di-como': {
-      name: { nl: 'Residentie Lago di Como', fr: 'Résidence Lago di Como', en: 'Residentie Lago di Como' },
+      name: { nl: 'Residentie Lago di Como', fr: 'Résidence Lago di Como', en: 'Residence Lago di Como' },
       short: 'Lago di Como',
       town: 'wervik',
-      address: 'Speiestraat 122, 8940 Wervik',
+      address: { nl: 'Speiestraat 122, 8940 Wervik', fr: 'Speiestraat 122, 8940 Wervicq', en: 'Speiestraat 122, 8940 Wervik' },
       icon: 'assets/map/icon-lago-di-como.webp',
       photo: 'assets/photos/lago-di-como-960.webp',
       link: { internal: 'lago-di-como/' }
     },
     'maison-blanche': {
-      name: { nl: 'Residentie Maison Blanche', fr: 'Résidence Maison Blanche', en: 'Résidence Maison Blanche' },
+      name: { nl: 'Residentie Maison Blanche', fr: 'Résidence Maison Blanche', en: 'Residence Maison Blanche' },
       short: 'Maison Blanche',
       town: 'komen',
-      address: 'Ten Brielensteenweg 58, 7780 Komen',
+      address: { nl: 'Ten Brielensteenweg 58, 7780 Komen', fr: 'Chaussée de Ten-Brielen 58, 7780 Comines', en: 'Ten Brielensteenweg 58, 7780 Komen' },
       icon: 'assets/map/icon-maison-blanche.webp',
       photo: 'assets/photos/maison-blanche-960.webp',
       link: { internal: 'maison-blanche/' }
     },
     'rond-point': {
-      name: { nl: 'Residentie Rond-Point', fr: 'Résidence Rond-Point', en: 'Résidence Rond-Point' },
+      name: { nl: 'Residentie Rond-Point', fr: 'Résidence Rond-Point', en: 'Residence Rond-Point' },
       short: 'Rond-Point',
       town: 'komen',
-      address: 'Ten Brielensteenweg 1, 7780 Komen',
+      address: { nl: 'Ten Brielensteenweg 1, 7780 Komen', fr: 'Chaussée de Ten-Brielen 1, 7780 Comines', en: 'Ten Brielensteenweg 1, 7780 Komen' },
       icon: 'assets/map/icon-rond-point.webp',
       photo: 'assets/photos/rond-point-960.webp',
       link: { internal: 'rond-point/' }
@@ -58,7 +58,7 @@ window.HUB = {
       name: { nl: 'S-Park garagecomplex', fr: 'Complexe de garages S-Park', en: 'S-Park garage complex' },
       short: 'S-Park',      // on the map
       town: 'komen',
-      address: 'Rue de la Gare 13, 7780 Komen',
+      address: { nl: 'Stationstraat 13, 7780 Komen', fr: 'Rue de la Gare 13, 7780 Comines', en: 'Stationstraat 13, 7780 Komen' },
       icon: 'assets/map/icon-s-park.webp',
       photo: 'assets/photos/s-park-960.webp',
       link: { internal: 's-park/' },
@@ -80,8 +80,8 @@ window.HUB = {
       phone: { name: 'stack', shift: 0.8 } },
     { id: 'rond-point', point: [1742, 1531], props: ['rond-point'], name: 'below', shift: -0.47,
       phone: { name: 'below', shift: -0.52 } },
-    { id: 's-park', point: [1879, 2069], props: ['s-park'], name: 'below',
-      phone: { name: 'below', shift: 0.79 } }
+    { id: 's-park', point: [1879, 2069], props: ['s-park'], name: 'below', shift: 0.34,
+      phone: { name: 'below', shift: 0.86 } }
   ],
 
   // Text on the map (in map pixels). Rotation in degrees. atPhone: the place on phones.

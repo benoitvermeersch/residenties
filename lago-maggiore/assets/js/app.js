@@ -71,6 +71,8 @@
   function sideLabel(u) { return t(u.side === 'rear' ? 'unit.rear' : 'unit.front'); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 
+  // the ground-floor apartments read 17/GV03, 17/RDC03 or 17/GF03, by language; the form always sends the code from data.js
+  function unitCode(u) { return u.code.replace('GV', t('unit.code.GV')); }
   function applyI18n() {
     root.lang = state.lang;
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
@@ -259,10 +261,10 @@
       '<p class="card-note">' + esc(t('floor.desc.' + id)) + '</p>';
     if (units.length > 1) {
       html += '<ul class="card-list">' + units.map(function (u) {
-        return '<li><span class="c">' + esc(u.code) + statusChip(u.code, true) + '</span><span class="w">' + esc(sideLabel(u)) + '</span><span class="s">' + fmtSize(u.size) + '</span></li>';
+        return '<li><span class="c">' + esc(unitCode(u)) + statusChip(u.code, true) + '</span><span class="w">' + esc(sideLabel(u)) + '</span><span class="s">' + fmtSize(u.size) + '</span></li>';
       }).join('') + '</ul>';
     } else if (units.length === 1) {
-      html += '<ul class="card-list"><li><span class="c">' + esc(units[0].code) + statusChip(units[0].code, true) + '</span><span class="w"></span><span class="s">' + fmtSize(units[0].size) + '</span></li></ul>';
+      html += '<ul class="card-list"><li><span class="c">' + esc(unitCode(units[0])) + statusChip(units[0].code, true) + '</span><span class="w"></span><span class="s">' + fmtSize(units[0].size) + '</span></li></ul>';
     }
     html += touch
       ? '<button type="button" class="btn btn-gold card-cta-btn" data-go="' + id + '">' + esc(t('floor.explore.touch')) + '</button>'
@@ -585,7 +587,7 @@
       g.setAttribute('data-code', u.code);
       g.setAttribute('tabindex', '0');
       g.setAttribute('role', 'button');
-      g.setAttribute('aria-label', t('unit.apartment') + ' ' + u.code + ', ' + fmtSize(u.size) + ', ' + sideLabel(u) + (s ? ', ' + t('status.' + s) : ''));
+      g.setAttribute('aria-label', t('unit.apartment') + ' ' + unitCode(u) + ', ' + fmtSize(u.size) + ', ' + sideLabel(u) + (s ? ', ' + t('status.' + s) : ''));
       g.style.animationDelay = (i * 80) + 'ms';
       var p = document.createElementNS(NS, 'polygon');
       p.setAttribute('points', u.shape);
@@ -660,7 +662,7 @@
     $$('.unit', shapesSvg).forEach(function (g) { g.classList.toggle('is-active', g.getAttribute('data-code') === u.code); });
     unitCard.innerHTML =
       '<div class="card-head"><span class="card-count">' + esc(t('unit.block', { block: u.block })) + ' · ' + esc(sideLabel(u)) + '</span>' + statusChip(u.code) + '</div>' +
-      '<p class="card-title">' + esc(u.code) + '</p>' +
+      '<p class="card-title">' + esc(unitCode(u)) + '</p>' +
       '<dl class="unit-rows">' + unitFacts(u) + '</dl>' +
       '<div class="unit-actions">' +
         '<button type="button" class="btn btn-gold" data-inside="' + esc(u.code) + '">' + esc(t('unit.stepInside')) + ' →</button>' +
@@ -769,7 +771,7 @@
     panoState.unit = u;
     var room = u.interiors[0];
     $('#interiorEyebrow').textContent = floorName(u.floor) + ' · ' + t('unit.block', { block: u.block });
-    $('#interiorTitle').textContent = u.code;
+    $('#interiorTitle').textContent = unitCode(u);
     var a = state.availability[u.code] || {};
     $('#interiorFacts').innerHTML = '<span>' + fmtSize(u.size) + '</span><span>' + esc(sideLabel(u)) + '</span>' +
       (statusOf(u.code) ? statusChip(u.code) : '') + (a.rent ? '<span>' + esc(t('rent.month', { rent: num(a.rent, 0) })) + '</span>' : '');
@@ -783,7 +785,7 @@
     dlg.classList.remove('is-open', 'is-closing');
     dlg.style.transition = 'none'; panoImg.style.transition = 'none';
     var src = imgSrc(D.media.interiors[room]);
-    panoImg.alt = t('room.' + room) + ' – ' + u.code;
+    panoImg.alt = t('room.' + room) + ' – ' + unitCode(u);
     var loaded = setPanoSrc(src);
     dlg.showModal();
     layoutPano(true);
@@ -815,7 +817,7 @@
     panoImg.classList.add('is-swapping');
     setTimeout(function () {
       setPanoSrc(imgSrc(D.media.interiors[room])).then(function () {
-        panoImg.alt = t('room.' + room) + ' – ' + panoState.unit.code;
+        panoImg.alt = t('room.' + room) + ' – ' + unitCode(panoState.unit);
         layoutPano(true);
         panoImg.classList.remove('is-swapping');
       });
@@ -911,7 +913,7 @@
     select.innerHTML = '<option value="">' + esc(t('form.apartment.any')) + '</option>' + floorsAscending.map(function (f) {
       var units = unitsByFloor[f.id]; if (!units.length) return '';
       return '<optgroup label="' + esc(floorName(f.id)) + '">' + units.map(function (u) {
-        return '<option value="' + esc(u.code) + '">' + esc(u.code) + ' · ' + fmtSize(u.size) + '</option>';
+        return '<option value="' + esc(u.code) + '">' + esc(unitCode(u)) + ' · ' + fmtSize(u.size) + '</option>';
       }).join('') + '</optgroup>';
     }).join('');
     select.value = keep;
@@ -979,7 +981,7 @@
       units.forEach(function (u) {
         var a = state.availability[u.code] || {};
         html += '<tr>' +
-          '<th scope="row" class="code">' + esc(u.code) + '</th>' +
+          '<th scope="row" class="code">' + esc(unitCode(u)) + '</th>' +
           '<td class="c-side">' + esc(sideLabel(u)) + '</td>' +
           '<td class="num">' + fmtSize(u.size) + '</td>' +
           (anyStatus ? '<td>' + statusChip(u.code) + '</td>' : '') +

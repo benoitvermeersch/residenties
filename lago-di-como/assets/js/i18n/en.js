@@ -5,12 +5,12 @@
  */
 window.LM_I18N = window.LM_I18N || {};
 window.LM_I18N.en = {
-  'meta.title': 'Residentie Lago di Como – apartments by a garden pond in Wervik',
-  'meta.description': 'Residentie Lago di Como, Speiestraat 122, 8940 Wervik: 24 apartments with their own terrace for long-term rent, around a garden with a pond, with an underground garage. Explore every floor and book a viewing.',
+  'meta.title': 'Residence Lago di Como – apartments by a garden pond in Wervik',
+  'meta.description': 'Residence Lago di Como, Speiestraat 122, 8940 Wervik: 24 apartments with their own terrace for long-term rent, around a garden with a pond, with an underground garage. Explore every floor and book a viewing.',
 
   'skip.content': 'Skip to content',
-  'brand.sub': 'Residentie · Wervik',
-  'brand.home': 'Residentie Lago di Como, back to the top',
+  'brand.sub': 'Residence · Wervik',
+  'brand.home': 'Residence Lago di Como, back to the top',
   'book': 'Book a viewing',
   'book.short': 'Book',
   'nav.residence': 'The residence',
@@ -27,7 +27,7 @@ window.LM_I18N.en = {
   'explore.label': 'Explore the building',
 
   'hero.eyebrow': 'Speiestraat 122 · 8940 Wervik',
-  'hero.title': 'Residentie Lago di Como',
+  'hero.title': 'Residence Lago di Como',
   'hero.tagline': 'Terraces, greenery and a pond at your door',
   'hero.stat.apartments': 'Apartments',
   'hero.stat.size': 'Living space',
@@ -158,10 +158,10 @@ window.LM_I18N.en = {
   'apts.noTerrace': 'No terrace',
 
   'loc.eyebrow': 'Location',
-  'loc.title': 'Wervik, on the Leie',
+  'loc.title': 'Wervik, on the Lys',
   'loc.p1': 'The small, cosy centre of Wervik is within walking distance, for shopping and good food. The nearest bus stop is close by, and so is the railway station. If you work in Kortrijk, Roeselare, Ypres or Lille, you are there in fifteen minutes to half an hour.',
   'loc.p2': 'Do you love quiet surroundings, sport in a healthy green setting, shopping, a terrace in the town centre, or simply lying in the sun? The choice is yours.',
-  'loc.p3': 'Wervik is the oldest town in West Flanders, already known to the Romans as Viroviacum. Tourism along the Leie (the island De Balokken), the tobacco museum and the beautiful countryside are just some of its attractions. The town marks the transition between the Westhoek and the Leie region: in the Ypres–Kortrijk–Roeselare triangle, partly urban, partly rural, with extensive sports and cultural facilities.',
+  'loc.p3': 'Wervik is the oldest town in West Flanders, already known to the Romans as Viroviacum. Tourism along the Lys (the island De Balokken), the tobacco museum and the beautiful countryside are just some of its attractions. The town marks the transition between the Westhoek and the Lys region: in the Ypres–Kortrijk–Roeselare triangle, partly urban, partly rural, with extensive sports and cultural facilities.',
   'loc.map': 'Open in Google Maps',
 
   'rent.eyebrow': 'Renting',
@@ -203,12 +203,12 @@ window.LM_I18N.en = {
   'form.leaveEmpty': 'Leave this empty',
 
   'footer.disclaimer': 'Legal disclaimer',
-  'footer.disclaimer.text': '<p>By accessing and using this website, you expressly agree to the following conditions.</p><p>We treat personal data with the utmost care. Personal data is treated confidentially and used only for the purposes for which the person concerned provided it. Data may be stored in one or more databases. Personal data is not passed on to third parties without the consent of the person concerned, who has the right to inspect their personal data.</p><p>This website is managed and owned by Home Discovery BV, Ten-Brielensteenweg 1, 7780 Komen-Waasten, RPR Hainaut, Tournai division, company number 0553.496.153. The information on this website is general in nature. It is not adapted to personal or specific circumstances and cannot be regarded as personal, professional or legal advice. We cannot be held liable towards anyone, in any case, for direct or indirect damage arising from the use of (the information on) this site.</p><p>If you notice inconsistencies in the information on this site, please contact the site administrator.</p>',
+  'footer.disclaimer.text': '<p>By accessing and using this website, you expressly agree to the following conditions.</p><p>We treat personal data with the utmost care. Personal data is treated confidentially and used only for the purposes for which the person concerned provided it. Data may be stored in one or more databases. Personal data is not passed on to third parties without the consent of the person concerned, who has the right to inspect their personal data.</p><p>This website is managed and owned by Home Discovery BV, Ten-Brielensteenweg 1, 7780 Komen-Waasten, Register of Legal Entities of Hainaut, Tournai division, company number 0553.496.153. The information on this website is general in nature. It is not adapted to personal or specific circumstances and cannot be regarded as personal, professional or legal advice. We cannot be held liable towards anyone, in any case, for direct or indirect damage arising from the use of (the information on) this site.</p><p>If you notice inconsistencies in the information on this site, please contact the site administrator.</p>',
   'footer.renders': 'Images are artist’s impressions; all dimensions, fittings and furniture are illustrative.',
   'footer.hub': '← All our properties',
   'footer.architect': 'Architect: B.A.U. Architectenbureau B.&C. Coussee',
 
-  'alt.hero': 'Residentie Lago di Como from the air, on the pond side, in the evening light',
+  'alt.hero': 'Residence Lago di Como from the air, on the pond side, in the evening light',
   'alt.e8': 'The street side of Lago di Como, in white and red-brown brick with white balconies',
   'alt.e6': 'The pond, the garden and the neighbourhood, seen from the penthouse terrace',
   'alt.e1': 'The pond with water lilies, reeds and koi, with the residence behind it',

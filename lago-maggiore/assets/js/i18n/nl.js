@@ -79,6 +79,8 @@ window.LM_I18N.nl = {
   'transition.loading': 'Laden',
 
   'unit.apartment': 'Appartement',
+
+  'unit.code.GV': 'GV',
   'unit.block': 'Blok {block}',
   'unit.size': 'Oppervlakte',
   'unit.floor': 'Verdieping',
@@ -95,7 +97,7 @@ window.LM_I18N.nl = {
   'availableFrom': 'Beschikbaar vanaf {date}',
 
   'room.I1': 'Leefruimte',
-  'room.I2': 'Master bedroom',
+  'room.I2': 'Hoofdslaapkamer',
   'room.I3': 'Leefruimte',
   'room.I4': 'Leefruimte en terras',
   'room.I5': 'Leefruimte',
@@ -112,7 +114,7 @@ window.LM_I18N.nl = {
   'concept.eyebrow': 'Concept',
   'concept.title': 'Ontworpen rond het licht en het zicht',
   'concept.p1': 'De verblijven zijn pal naar het zuiden gericht en hebben extra ruime terrassen met glasafscherming tegen de wind. Deze balustrades in klaar glas garanderen de bewoners een maximale transparantie naar het voorliggende plein, de Leie en de groene gordel. Op de 2 meter brede terrassen kunnen ruime tafels, zitbanken en ligzetels worden gezet. Ze vormen als het ware een verlengde van de leefruimte.',
-  'concept.p2': 'De verblijven hebben een master bedroom waarin de badkamer volledig in de slaapkamer is geïntegreerd, en de meeste verblijven hebben 2 slaap- én 2 badkamers. De living is telkens ruim ingepland, met geïntegreerde keukenhoek en eetruimte. Er is ruim voldoende ondergrondse parkeergelegenheid.',
+  'concept.p2': 'De verblijven hebben een hoofdslaapkamer waarin de badkamer volledig in de slaapkamer is geïntegreerd, en de meeste verblijven hebben 2 slaap- én 2 badkamers. De living is telkens ruim ingepland, met geïntegreerde keukenhoek en eetruimte. Er is ruim voldoende ondergrondse parkeergelegenheid.',
   'concept.p3': 'De residentie is ontworpen in een stijlvolle hedendaagse architectuur, met duurzame materialen en een verfijnde afwerking die bijdragen tot een volmaakt leef- en wooncomfort.',
   'facade.eyebrow': 'Gevel',
   'facade.title': 'Een golf van hout langs de kade',

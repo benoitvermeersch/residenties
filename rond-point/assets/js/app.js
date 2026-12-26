@@ -566,6 +566,7 @@
     state.space = state.floor = null;
     renderTabs();
     setMode('moving');
+    body.classList.add('is-leaving');         // the house stays out of sight until the video has landed on it
     floorUi.hidden = true;
     pan = 0; planFull = true; layoutPlan();   // the plan first fills the screen again, as in the video
     return wait(reduced() ? 0 : 480).then(function () { return runSequence([src], landStreet); });
@@ -597,6 +598,7 @@
   }
   function landStreet(my) {
     if (my !== seqId) return;
+    body.classList.remove('is-leaving');
     cutaway.classList.add('is-hidden');
     panel.hidden = true;
     clearPlan();

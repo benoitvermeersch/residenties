@@ -20,7 +20,7 @@
   linear-gradient(-90deg, var(--ink), rgba(18, 16, 13, 0)) 100% 0 / var(--er, 0px) 100% no-repeat,
   linear-gradient(180deg, var(--ink), rgba(18, 16, 13, 0)) 0 0 / 100% var(--et, 0px) no-repeat,
   linear-gradient(0deg, var(--ink), rgba(18, 16, 13, 0)) 0 100% / 100% var(--eb, 0px) no-repeat; }
-body.mode-floor .hero-frame { visibility: hidden; }
+body.mode-floor .hero-frame, body.is-leaving .hero-frame { visibility: hidden; }
 
 .hero-ui { transition: opacity .3s ease, visibility .3s; }
 body:not(.mode-street) .hero-ui, body.is-away .hero-ui { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -108,6 +108,8 @@ body:not(.mode-street) .space-now { opacity: 0; }
   linear-gradient(0deg, #12100D, rgba(18, 16, 13, 0.55) 45%, rgba(18, 16, 13, 0)) 0 100% / 100% 9% no-repeat; }
 .plan-marks.is-inset::before { opacity: 1; }
 body.mode-street .plan-shapes, body.mode-street .plan-marks { display: none; }
+/* back to the house: outlines, dimming and labels are gone at once, before the plan moves and the video plays */
+body:not(.mode-floor):not(.is-changing) .plan-shapes, body:not(.mode-floor):not(.is-changing) .plan-marks > * { opacity: 0 !important; visibility: hidden; animation: none !important; transition: none; }
 body.mode-floor .stage-shade, body.mode-moving .stage-shade { background: linear-gradient(180deg, rgba(14, 11, 8, 0.5) 0%, rgba(14, 11, 8, 0) 14%, rgba(14, 11, 8, 0) 88%, rgba(14, 11, 8, 0.5) 100%); }
 .plan-around { fill: rgba(14, 11, 8, 0.55); animation: planIn .5s ease both; }
 .plan-space { outline: none; }

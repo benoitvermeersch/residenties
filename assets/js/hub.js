@@ -34,11 +34,13 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function propName(p) { return p.name[state.lang] || p.name.en; }
+  function propAddress(p) { return p.address[state.lang] || p.address.en; }
   function applyI18n() {
     root.lang = state.lang;
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
     document.title = t('meta.title');
+    $('.footer-names').textContent = Object.keys(window.HUB.properties).map(function (id) { return propName(window.HUB.properties[id]); }).join(' · ');
     var md = $('meta[name="description"]'); if (md) md.content = t('meta.description');
     var lb = $('#langBtn');
     lb.querySelector('use').setAttribute('href', '#flag-' + state.lang);
@@ -290,7 +292,7 @@
       '<div class="pc-body">' +
         '<p class="eyebrow">' + esc(townName(p)) + '</p>' +
         '<h3' + (headingId ? ' id="' + headingId + '" tabindex="-1"' : '') + '>' + esc(propName(p)).replace(/S-Park|Rond-Point/, '<span class="nowrap">$&</span>') + '</h3>' +
-        '<p class="pc-address"><span class="sr-only">' + esc(t('card.address')) + ': </span>' + esc(p.address).replace(/(\d{4}) /, '$1&nbsp;') + '</p>' +
+        '<p class="pc-address"><span class="sr-only">' + esc(t('card.address')) + ': </span>' + esc(propAddress(p)).replace(/(\d{4}) /, '$1&nbsp;') + '</p>' +
         statusHTML(id) +
         '<div class="pc-actions">' + exploreHTML(p) + '</div>' +
       '</div>' +

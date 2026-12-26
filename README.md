@@ -5,17 +5,30 @@ The website **LysLiving**, live at **https://lysliving.be/**: five properties in
 | Address | What it is |
 | --- | --- |
 | `/` (`index.html`) | **The hub**: the map with all five properties. Visitors choose their language here first |
-| `/lago-maggiore/` | The Residentie Lago Maggiore site (explore the building, floor by floor) |
-| `/lago-di-como/` | The Residentie Lago di Como site (explore the building, floor by floor) |
+| `/lago-maggiore/` | The Lago Maggiore site (explore the building, floor by floor) |
+| `/lago-di-como/` | The Lago di Como site (explore the building, floor by floor) |
 | `/s-park/` | The S-Park page (garage map, scroll journey, viewing form) |
-| `/maison-blanche/` | The Résidence Maison Blanche site (explore the house, floor by floor) |
-| `/rond-point/` | The Résidence Rond-Point page (one house, three spaces: visitors choose a space, not a floor) |
+| `/maison-blanche/` | The Maison Blanche site (explore the house, floor by floor) |
+| `/rond-point/` | The Rond-Point page (one house, three spaces: visitors choose a space, not a floor) |
 
 A property without a page can still be on the hub: leave out `link` in `assets/js/hub-data.js` and add `mail: { to: '…', subject: '…' }`. Its button then reads "Vraag info" / "Demander des infos" / "Ask for information" and opens an email.
 
 ## Language
 
 The hub opens with a language screen (Nederlands, Français, English). The choice is remembered in the browser and carried into the property pages, which then open straight in that language. Their "Explore" buttons also pass it on (`lago-maggiore/?lang=nl`, `lago-di-como/?lang=nl`, `maison-blanche/?lang=nl`, `rond-point/?lang=nl`, `s-park/?lang=nl`). The flag button in any header changes the language again, and someone who lands on one of these pages first gets the same language screen there.
+
+**Every language is entirely in that language**, also names and addresses:
+
+| | Dutch | French | English |
+| --- | --- | --- | --- |
+| Name | Residentie … | Résidence … | Residence … |
+| River | Leie | Lys | Lys |
+| Towns | Wervik, Komen | Wervicq, Comines | Wervik, Komen |
+| Komen: Maison Blanche, Rond-Point | Ten Brielensteenweg, Kastelenlaan | Chaussée de Ten-Brielen, Avenue des Châteaux | as in Dutch |
+| Komen: S-Park | Stationstraat | Rue de la Gare | as in Dutch |
+| Ground floor in apartment names | GV | RDC | GF |
+
+English has no names of its own for these towns and streets, so it uses the Dutch ones. Leiekaai and Speiestraat in Wervik have no French name, so they stay the same in every language. In `assets/js/hub-data.js` each property has its name and `address` in the three languages.
 
 All five pages have an **All residences** arrow button at the top left that goes back to the hub, and a link back in the footer.
 
@@ -33,13 +46,14 @@ A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that
 
 ## Statuses (for the CRM)
 
-`status.json` holds one status per property. Rond-Point has none for now, so the hub shows no status for it; add a line `"rond-point": "Available"` to show one:
+`status.json` holds one status per property. Rond-Point is set to `"Fully booked"` for now, until the real lists are linked. A property without a line here shows no status:
 
 ```json
 {
   "lago-maggiore": "Fully booked",
   "lago-di-como": "Fully booked",
   "maison-blanche": "Few left",
+  "rond-point": "Fully booked",
   "s-park": "Fully booked"
 }
 ```

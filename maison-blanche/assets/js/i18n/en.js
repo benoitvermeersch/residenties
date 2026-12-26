@@ -5,12 +5,12 @@
  */
 window.LM_I18N = window.LM_I18N || {};
 window.LM_I18N.en = {
-  'meta.title': 'Résidence Maison Blanche – nine apartments with a garden in Komen',
-  'meta.description': 'Résidence Maison Blanche, Ten Brielensteenweg 58, 7780 Komen: nine apartments for long-term rent, with a large garden and covered parking. Explore every floor and book a viewing.',
+  'meta.title': 'Residence Maison Blanche – nine apartments with a garden in Komen',
+  'meta.description': 'Residence Maison Blanche, Ten Brielensteenweg 58, 7780 Komen: nine apartments for long-term rent, with a large garden and covered parking. Explore every floor and book a viewing.',
 
   'skip.content': 'Skip to content',
-  'brand.sub': 'Résidence · Komen',
-  'brand.home': 'Résidence Maison Blanche, back to the top',
+  'brand.sub': 'Residence · Komen',
+  'brand.home': 'Residence Maison Blanche, back to the top',
   'book': 'Book a viewing',
   'book.short': 'Book',
   'nav.residence': 'The residence',
@@ -27,7 +27,7 @@ window.LM_I18N.en = {
   'explore.label': 'Explore the house',
 
   'hero.eyebrow': 'Ten Brielensteenweg 58 · 7780 Komen',
-  'hero.title': 'Résidence Maison Blanche',
+  'hero.title': 'Residence Maison Blanche',
   'hero.tagline': 'White walls, evening sun and a large garden',
   'hero.stat.apartments': 'Apartments',
   'hero.stat.size': 'Living space',
@@ -183,12 +183,12 @@ window.LM_I18N.en = {
   'form.leaveEmpty': 'Leave this empty',
 
   'footer.disclaimer': 'Legal disclaimer',
-  'footer.disclaimer.text': '<p>By accessing and using this website, you expressly agree to the following conditions.</p><p>We treat personal data with the utmost care. Personal data is treated confidentially and used only for the purposes for which the person concerned provided it. Data may be stored in one or more databases. Personal data is not passed on to third parties without the consent of the person concerned, who has the right to inspect their personal data.</p><p>This website is managed and owned by Home Discovery BV, Ten-Brielensteenweg 1, 7780 Komen-Waasten, RPR Hainaut, Tournai division, company number 0553.496.153. The information on this website is general in nature. It is not adapted to personal or specific circumstances and cannot be regarded as personal, professional or legal advice. We cannot be held liable towards anyone, in any case, for direct or indirect damage arising from the use of (the information on) this site.</p><p>If you notice inconsistencies in the information on this site, please contact the site administrator.</p>',
+  'footer.disclaimer.text': '<p>By accessing and using this website, you expressly agree to the following conditions.</p><p>We treat personal data with the utmost care. Personal data is treated confidentially and used only for the purposes for which the person concerned provided it. Data may be stored in one or more databases. Personal data is not passed on to third parties without the consent of the person concerned, who has the right to inspect their personal data.</p><p>This website is managed and owned by Home Discovery BV, Ten-Brielensteenweg 1, 7780 Komen-Waasten, Register of Legal Entities of Hainaut, Tournai division, company number 0553.496.153. The information on this website is general in nature. It is not adapted to personal or specific circumstances and cannot be regarded as personal, professional or legal advice. We cannot be held liable towards anyone, in any case, for direct or indirect damage arising from the use of (the information on) this site.</p><p>If you notice inconsistencies in the information on this site, please contact the site administrator.</p>',
   'footer.renders': 'Images are artist’s impressions; all dimensions, fittings and furniture are illustrative.',
   'footer.hub': '← All our properties',
   'footer.architect': 'Architect: Frédéric Domicent sprl',
 
-  'alt.hero': 'Résidence Maison Blanche from the air, on the garden side, in the evening light',
+  'alt.hero': 'Residence Maison Blanche from the air, on the garden side, in the evening light',
   'alt.e1': 'The white street facade at Ten Brielensteenweg 58, with the gate to the covered drive-in',
   'alt.e7': 'A terrace with a glass balustrade, looking out over the garden',
   'alt.e4': 'Looking up the steel staircase between the two halves of the house',
