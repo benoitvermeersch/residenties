@@ -1,8 +1,9 @@
 /*
- * The live list of prices and availability, shared by the hub and the five property pages.
+ * The live list of prices and availability, and the forms: shared by the hub and the five property pages.
  *
  * THE LINK STANDS HERE AND NOWHERE ELSE. The list comes from the Google Sheet and is refreshed every
  * 10 minutes. Prices and statuses are only changed in the sheet, never on the website.
+ * The same link takes the email addresses of the first screen and the viewing requests, see post().
  *
  *   {
  *     "units":   { "maison-blanche": { "1.04": { "status": "available", "rent": 725, "costs": 65, "availableFrom": "2027-02-01" } } },
@@ -19,7 +20,8 @@
 window.LiveList = (function () {
   'use strict';
   var LINK = 'https://script.google.com/macros/s/AKfycbyEloUv9bjCdNHIs0XW_7hKN9TWmOIzutZ86L37YAAaIIY1tVAPE11eEn9eqi79BVb_mQ/exec';
-  var GIVE_UP = 8000;                 // milliseconds
+  var GIVE_UP = 8000;                 // milliseconds, for the list
+  var WAIT_FORM = 20000;              // milliseconds, for a form
   var KEEP = 5 * 60 * 1000;           // the same visitor gets the same list for 5 minutes
   var KEY = 'lysliving.list';
   var loading = null;
@@ -59,6 +61,22 @@ window.LiveList = (function () {
       loading = k ? Promise.resolve(k) : fetchList().catch(function () { return null; });
     }
     return loading;
+  }
+
+  // Sends a form to the script: post({ action: 'subscribe', email: … }). Always ends in an answer:
+  // { ok: true } or { ok: false, error: 'fields' | 'busy' | 'server' | 'unknown' }, and error 'silent' when the script
+  // doesn't answer (no internet, longer than 20 seconds, or something that isn't an answer).
+  function post(fields) {
+    var silent = { ok: false, error: 'silent' };
+    var stop = window.AbortController ? new AbortController() : null, timer;
+    var late = new Promise(function (done) {
+      timer = setTimeout(function () { if (stop) stop.abort(); done(silent); }, WAIT_FORM);
+    });
+    var answer = fetch(LINK, { method: 'POST', body: new URLSearchParams(fields), credentials: 'omit', redirect: 'follow', signal: stop ? stop.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (a) { return isObject(a) && a.ok === true ? { ok: true } : isObject(a) && a.error ? { ok: false, error: String(a.error) } : silent; })
+      .catch(function () { return silent; });
+    return Promise.race([answer, late]).then(function (a) { clearTimeout(timer); return a; });
   }
 
   function today() {
@@ -107,5 +125,5 @@ window.LiveList = (function () {
     });
   }
 
-  return { load: load, units: units, parking: parking, rates: rates };
+  return { load: load, units: units, parking: parking, rates: rates, post: post };
 })();

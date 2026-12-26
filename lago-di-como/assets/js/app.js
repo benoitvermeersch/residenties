@@ -1066,15 +1066,29 @@
     if (bad.length) { status.textContent = t('form.invalid'); bad[0].focus(); return; }
     var btn = $('#formSubmit');
     btn.disabled = true; btn.textContent = t('form.sending'); status.textContent = '';
-    fetch(C.formEndpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
-      .then(function (res) {
-        if (res.ok) return true;
-        return res.json().then(function (j) { throw new Error((j && j.errors && j.errors.map(function (x) { return x.message; }).join(' ')) || 'error'); });
-      })
+    // first to our own script; when that doesn't answer or can't take it, the same request goes to Formspree
+    var backup = function () {
+      return fetch(C.formEndpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        .then(function (res) {
+          if (res.ok) return true;
+          return res.json().then(function (j) { throw new Error((j && j.errors && j.errors.map(function (x) { return x.message; }).join(' ')) || 'error'); });
+        });
+    };
+    var fields = {
+      action: 'visit', property: 'lago-di-como', unit: select.value,
+      name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), phone: $('#f-phone').value.trim(), message: $('#f-message').value.trim(),
+      lang: state.lang, _gotcha: $('#f-gotcha').value
+    };
+    if ($('#f-news').checked) fields.news = '1';
+    (window.LiveList ? window.LiveList.post(fields) : Promise.resolve({ ok: false })).then(function (answer) {
+      if (answer.ok) return true;
+      if (answer.error === 'fields') throw new Error('fields');
+      return backup();
+    })
       .then(function () {
         form.reset(); form.hidden = true; $('#bookingDone').hidden = false; $('#bookingDoneClose').focus();
       })
-      .catch(function () { status.textContent = t('form.error'); })
+      .catch(function (e) { status.textContent = t(e.message === 'fields' ? 'form.invalid' : 'form.error'); })
       .then(function () { btn.disabled = false; btn.textContent = t('form.send'); });
   });
 

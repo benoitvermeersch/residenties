@@ -22,7 +22,7 @@
   } catch (e) { /* storage blocked: app.js decides */ }
 </script>
 <link rel="preload" href="assets/fonts/arimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/s-park.css">
+<link rel="stylesheet" href="assets/css/s-park.css?v=2">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -265,6 +265,10 @@
       <p><a class="hub-link" href="../" data-i18n="footer.hub">← All residences</a></p>
     </div>
   </div>
+  <details class="disclaimer">
+    <summary data-i18n="footer.privacy">Privacy</summary>
+    <div data-i18n-html="footer.privacy.text"></div>
+  </details>
 </footer>
 
 <div class="jump-veil" id="jumpVeil" aria-hidden="true"></div>
@@ -302,9 +306,10 @@
     <input type="hidden" name="_subject" value="Viewing request – S-Park">
     <input type="hidden" name="language" value="en">
     <div class="hp" aria-hidden="true"><label for="f-gotcha" data-i18n="form.leaveEmpty">Leave this empty</label><input id="f-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+    <label class="check" for="f-news"><input id="f-news" type="checkbox" name="news" value="1" autocomplete="off"><span data-i18n="form.news">Email me when something opens up</span></label>
     <p class="form-status" id="formStatus" role="status"></p>
     <div class="booking-foot">
-      <p class="privacy" data-i18n="form.privacy">We use your details only to arrange your viewing. They reach us through Formspree.</p>
+      <p class="privacy" data-i18n="form.privacy">We use your details only to answer your request, and delete them after one year. If you tick the box, your email address stays on the mailing list until you unsubscribe.</p>
       <button type="submit" class="btn btn-gold" id="formSubmit" data-i18n="form.send">Send request</button>
     </div>
   </form>
@@ -315,12 +320,13 @@
   </div>
 </dialog>
 
-<script src="../assets/js/live-list.js"></script>
-<script src="assets/js/config.js"></script>
-<script src="assets/js/i18n/nl.js"></script>
-<script src="assets/js/i18n/fr.js"></script>
-<script src="assets/js/i18n/en.js"></script>
+<script src="../assets/js/live-list.js?v=2"></script>
+<script src="assets/js/config.js?v=2"></script>
+<script src="assets/js/i18n/nl.js?v=2"></script>
+<script src="assets/js/i18n/fr.js?v=2"></script>
+<script src="assets/js/i18n/en.js?v=2"></script>
+<script src="../assets/js/privacy.js"></script>
 <script src="assets/js/garage-shapes.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=2"></script>
 </body>
 </html>

@@ -26,7 +26,7 @@
 <link rel="preload" href="assets/img/sunset/A1-hero-1280.webp" as="image" media="(max-width: 999px)">
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/lago-di-como.css">
-<link rel="stylesheet" href="../assets/css/live-list.css">
+<link rel="stylesheet" href="../assets/css/live-list.css?v=2">
 </head>
 <body class="mode-street">
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -343,6 +343,10 @@
     <summary data-i18n="footer.disclaimer">Legal disclaimer</summary>
     <div data-i18n-html="footer.disclaimer.text"><p>By accessing and using this website, you expressly agree to the following conditions.</p><p>We treat personal data with the utmost care. Personal data is treated confidentially and used only for the purposes for which the person concerned provided it. Data may be stored in one or more databases. Personal data is not passed on to third parties without the consent of the person concerned, who has the right to inspect their personal data.</p><p>This website is managed and owned by Home Discovery BV, Ten-Brielensteenweg 1, 7780 Komen-Waasten, Register of Legal Entities of Hainaut, Tournai division, company number 0553.496.153. The information on this website is general in nature. It is not adapted to personal or specific circumstances and cannot be regarded as personal, professional or legal advice. We cannot be held liable towards anyone, in any case, for direct or indirect damage arising from the use of (the information on) this site.</p><p>If you notice inconsistencies in the information on this site, please contact the site administrator.</p></div>
   </details>
+  <details class="disclaimer">
+    <summary data-i18n="footer.privacy">Privacy</summary>
+    <div data-i18n-html="footer.privacy.text"></div>
+  </details>
 </footer>
 
 <dialog class="interior" id="interior" aria-labelledby="interiorTitle">
@@ -401,9 +405,10 @@
     <input type="hidden" name="_subject" value="Viewing request – Lago di Como">
     <input type="hidden" name="language" value="en">
     <div class="hp" aria-hidden="true"><label for="f-gotcha" data-i18n="form.leaveEmpty">Leave this empty</label><input id="f-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+    <label class="check" for="f-news"><input id="f-news" type="checkbox" name="news" value="1" autocomplete="off"><span data-i18n="form.news">Email me when something opens up</span></label>
     <p class="form-status" id="formStatus" role="status"></p>
     <div class="booking-foot">
-      <p class="privacy" data-i18n="form.privacy">We use your details only to arrange your viewing. They reach us through Formspree.</p>
+      <p class="privacy" data-i18n="form.privacy">We use your details only to answer your request, and delete them after one year. If you tick the box, your email address stays on the mailing list until you unsubscribe.</p>
       <button type="submit" class="btn btn-gold" id="formSubmit" data-i18n="form.send">Send request</button>
     </div>
   </form>
@@ -414,13 +419,14 @@
   </div>
 </dialog>
 
-<script src="assets/js/config.js"></script>
-<script src="assets/js/i18n/nl.js"></script>
-<script src="assets/js/i18n/fr.js"></script>
-<script src="assets/js/i18n/en.js"></script>
+<script src="assets/js/config.js?v=2"></script>
+<script src="assets/js/i18n/nl.js?v=2"></script>
+<script src="assets/js/i18n/fr.js?v=2"></script>
+<script src="assets/js/i18n/en.js?v=2"></script>
+<script src="../assets/js/privacy.js"></script>
 <script src="assets/js/data.js"></script>
-<script src="../assets/js/live-list.js"></script>
+<script src="../assets/js/live-list.js?v=2"></script>
 <script src="assets/js/availability.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=2"></script>
 </body>
 </html>

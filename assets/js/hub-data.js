@@ -8,9 +8,6 @@
 window.HUB = {
   map: { width: 5440, height: 3060, file: 'assets/map/hub-map' },
 
-  // Where the email addresses of the first screen go: the same Formspree form as the viewing requests.
-  mailEndpoint: 'https://formspree.io/f/xzegjjod',
-
   // Colours for each value allowed in status.json
   statusStyles: {
     'Available': 'available',

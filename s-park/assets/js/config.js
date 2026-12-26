@@ -27,6 +27,7 @@ window.SP_CONFIG = {
   property: 'S-Park',
   price: 65,                       // € a month, VAT included: only the fallback, the real price comes from the live list
   garagesUrl: 'garages.json',
+  // The backup for viewing requests (Formspree): only used when our own script (../assets/js/live-list.js) doesn't answer.
   formEndpoint: 'https://formspree.io/f/xzegjjod',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Rue+de+la+Gare+13%2C+7780+Komen-Waasten%2C+Belgium',
 

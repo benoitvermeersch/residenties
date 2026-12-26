@@ -181,6 +181,16 @@ html.welcome-open .site-header, html.welcome-open .hub-copy, html.welcome-open .
   .w-bar .btn { padding: 0 10px; font-size: 11px; letter-spacing: 0.1em; white-space: normal; line-height: 1.35; }
 }
 
+/* the window behind the links in the emails */
+.mail-link { position: fixed; width: min(500px, calc(100vw - 32px)); padding: clamp(28px, 5vw, 44px); border: 1px solid var(--line); background: var(--ink-2); color: var(--ivory); box-shadow: 0 30px 100px rgba(0, 0, 0, 0.6); }
+.mail-link::backdrop { background: rgba(10, 8, 6, 0.72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.mail-link[open] { animation: cardIn .35s var(--ease) both; }
+.mail-link h2 { padding-right: 30px; font-size: clamp(27px, 4.6vw, 36px); line-height: 1.12; margin-bottom: 12px; }
+.ml-text { font-size: 17px; color: var(--ivory-2); margin-bottom: 24px; }
+.mail-link .w-status { margin: 0 0 14px; }
+.mail-link .btn-gold { width: 100%; min-height: 50px; white-space: normal; }
+.ml-close { position: absolute; top: 14px; right: 14px; }
+
 /* ---------- Header ---------- */
 .avail-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); background: rgba(18, 16, 13, 0.35); color: var(--ivory); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer; transition: border-color .25s, background .25s; }
 .avail-btn.is-mail .dot { display: none; }
@@ -298,6 +308,12 @@ body.has-card .hub-hint { opacity: 0; }
 .site-footer { padding: 40px var(--pad); border-top: 1px solid var(--line-soft); font-size: 13.5px; color: var(--ivory-2); text-align: center; }
 .site-footer p { margin: 0 0 6px; }
 .footer-names { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-size: 18px; letter-spacing: 0.04em; color: var(--ivory); }
+.disclaimer { max-width: 820px; margin: 24px auto 0; border-top: 1px solid var(--line-soft); padding-top: 18px; }
+.disclaimer summary { cursor: pointer; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.disclaimer div { max-width: 820px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.disclaimer strong { font-weight: 500; color: var(--ivory-2); }
+.disclaimer p { margin: 0 0 1em; }
+.disclaimer div { text-align: left; }
 
 /* ---------- Tablets and phones ---------- */
 @media (min-width: 1360px) {

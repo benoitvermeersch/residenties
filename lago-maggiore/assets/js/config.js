@@ -24,7 +24,7 @@ window.LM_CONFIG = {
   times: ['sunset'],
   defaultTime: 'sunset',
 
-  // Viewing requests are posted here and arrive at cv@groupverman.com.
+  // The backup for viewing requests (Formspree): only used when our own script (../assets/js/live-list.js) doesn't answer.
   formEndpoint: 'https://formspree.io/f/xzegjjod',
 
   contact: {

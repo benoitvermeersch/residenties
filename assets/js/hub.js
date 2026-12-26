@@ -18,7 +18,8 @@
   // The same keys as the Lago Maggiore site, so the language chosen here carries over.
   var store = {
     get: function (k) { try { return window.localStorage.getItem('lm.' + k); } catch (e) { return null; } },
-    set: function (k, v) { try { window.localStorage.setItem('lm.' + k, v); } catch (e) { /* private mode */ } }
+    set: function (k, v) { try { window.localStorage.setItem('lm.' + k, v); } catch (e) { /* private mode */ } },
+    remove: function (k) { try { window.localStorage.removeItem('lm.' + k); } catch (e) { /* private mode */ } }
   };
   var session = {
     get: function (k) { try { return window.sessionStorage.getItem('lm.' + k); } catch (e) { return null; } },
@@ -39,6 +40,7 @@
   function applyI18n() {
     root.lang = state.lang;
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    $$('[data-i18n-html]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
     $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
     document.title = t('meta.title');
     $('.footer-names').textContent = Object.keys(window.HUB.properties).map(function (id) { return propName(window.HUB.properties[id]); }).join(' · ');
@@ -244,44 +246,55 @@
     }, Promise.resolve());
   }
 
-  // the email address
+  // The email address goes to our own script (LiveList.post). The browser only remembers THAT an address was left, never which one:
+  // 'sent' = the email with the link is on its way, 'on' = confirmed through that link in this browser.
   function nextLabel() { $('.w-next-text').textContent = t(mailInput.value.trim() && !mailForm.hidden && !letGo ? 'welcome.next.send' : 'welcome.next'); }
   function mailDone(on, quiet) {
+    var confirmed = store.get('mail') === 'on';
+    [['#mailDoneTitle', confirmed ? 'mail.on.title' : 'mail.done.title'], ['#mailDoneText', confirmed ? 'mail.on.text' : 'mail.done.text']].forEach(function (x) {
+      $(x[0]).setAttribute('data-i18n', x[1]); $(x[0]).textContent = t(x[1]);
+    });
     mailForm.hidden = on; $('#mailDone').hidden = !on;
     welcome.classList.toggle('has-mail', on);
-    if (!quiet) (on ? $('#mailDoneTitle') : mailInput).focus({ preventScroll: true });
+    if (!quiet) { (on ? $('#mailDoneTitle') : mailInput).focus({ preventScroll: true }); showMail(); }
     nextLabel();
+  }
+  // brings the form, or the text after it, into view: on phones it stands under the list
+  function showMail() {
+    var box = $('#welcomeScroll'), v = box.getBoundingClientRect(), m = (mailForm.hidden ? $('#mailDone') : $('.w-field')).getBoundingClientRect();
+    if (m.top >= v.top && m.bottom <= v.bottom) return;
+    box.scrollTo({ top: box.scrollTop + $('#welcomeMail').getBoundingClientRect().top - box.getBoundingClientRect().top - 12, behavior: reduced() ? 'auto' : 'smooth' });
   }
   function sendMail() {
     var say = function (k) { $('#mailStatus').textContent = k ? t(k) : ''; };
     var value = mailInput.value.trim(), ok = value && mailInput.checkValidity();
     mailInput.setAttribute('aria-invalid', ok ? 'false' : 'true');
     if (!ok) { say(value ? 'mail.invalid' : 'mail.empty'); mailInput.focus(); return Promise.resolve(false); }
-    var btn = $('#mailSend'), data = new FormData(mailForm);
-    data.set('email', value);
-    var want = data.getAll('looking_for'); data.delete('looking_for'); if (want.length) data.set('looking_for', want.join(', '));
-    data.set('_subject', t('mail.subject'));
-    data.set('language', state.lang);
+    var btn = $('#mailSend');
     btn.disabled = $('#welcomeNext').disabled = true; btn.textContent = t('mail.sending'); say('');
-    return fetch(D.mailEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); store.set('mail', '1'); mailForm.reset(); mailDone(true); return true; })
-      .catch(function () { say('mail.error'); return false; })
-      .then(function (sent) { btn.disabled = $('#welcomeNext').disabled = false; btn.textContent = t('mail.send'); return sent; });
+    return sendToScript({
+      action: 'subscribe', email: value, lang: state.lang,
+      want: $$('[name="want"]:checked', mailForm).map(function (el) { return el.value; }).join(', '),
+      _gotcha: $('#m-gotcha').value
+    }).then(function (answer) {
+      btn.disabled = $('#welcomeNext').disabled = false; btn.textContent = t('mail.send');
+      if (!answer.ok) { mailInput.setAttribute('aria-invalid', answer.error === 'fields' ? 'true' : 'false'); say(answer.error === 'fields' ? 'mail.invalid' : 'mail.error'); return false; }
+      store.set('mail', 'sent'); mailForm.reset(); mailDone(true);
+      return true;
+    });
   }
+  function sendToScript(fields) { return window.LiveList ? window.LiveList.post(fields) : Promise.resolve({ ok: false }); }
   mailForm.addEventListener('submit', function (e) { e.preventDefault(); sendMail(); });
   mailInput.addEventListener('input', function () { letGo = false; mailInput.setAttribute('aria-invalid', 'false'); $('#mailStatus').textContent = ''; nextLabel(); });
   $('#mailAgain').addEventListener('click', function () { mailDone(false); });
-  // Next: an address that was typed in is sent too, and the button says so. If that fails, the next click simply goes on.
+  // Next: an address that was typed in is sent too, and the button says so. The screen then stays, so that the visitor can read
+  // that a link is on its way; the next click goes to the map. That is also so when sending didn't work.
   $('#welcomeNext').addEventListener('click', function () {
     if (mailForm.hidden || !mailInput.value.trim() || letGo) { closeWelcome(); return; }
-    sendMail().then(function (sent) {
-      if (sent) setTimeout(closeWelcome, reduced() ? 600 : 1100);
-      else { letGo = true; nextLabel(); }
-    });
+    sendMail().then(function (sent) { if (!sent) { letGo = true; nextLabel(); } });
   });
   $('#toMail').addEventListener('click', function () {
-    var box = $('#welcomeScroll');
-    box.scrollTo({ top: box.scrollTop + $('#welcomeMail').getBoundingClientRect().top - box.getBoundingClientRect().top - 12, behavior: reduced() ? 'auto' : 'smooth' });
+    showMail();
     mailInput.focus({ preventScroll: true });
   });
   // on phones the bar at the bottom offers the form as long as it isn't on the screen
@@ -291,6 +304,53 @@
   }
   $('#welcomeScroll').addEventListener('scroll', seeMail, { passive: true });
   $('#availBtn').addEventListener('click', function () { closeCard(); openWelcome(this); });
+
+  /* ---------------- the links in the emails: ?lang=nl&mail=confirm&t=CODE and ?lang=nl&mail=stop&t=CODE ---------------- */
+  // Mail programs open links by themselves, so nothing is sent before the visitor clicks the button.
+  var linkBox = $('#mailLink'), linkGo = $('#mailLinkGo'), link = null, linkNext = null;
+  function readMailLink() {
+    var q = new URLSearchParams(location.search), what = q.get('mail');
+    return what === 'confirm' || what === 'stop' ? { what: what, code: q.get('t') || '' } : null;
+  }
+  // the code has done its work, or never will again: out of the address bar
+  function forgetMailLink() {
+    var u = new URL(location.href);
+    u.searchParams.delete('mail'); u.searchParams.delete('t');
+    try { history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { /* then it stays */ }
+  }
+  function showLink(title, text, button, next) {
+    [['#mailLinkTitle', title], ['#mailLinkText', text], ['#mailLinkGo', button]].forEach(function (x) { $(x[0]).setAttribute('data-i18n', x[1]); $(x[0]).textContent = t(x[1]); });
+    linkNext = next;
+  }
+  function linkIsOld() {
+    if (link.what === 'confirm') { store.remove('mail'); mailDone(false, true); }       // so that the form is there to sign up again
+    forgetMailLink();
+    if (link.what === 'confirm') showLink('link.old.title', 'link.old.text', 'mail.send', function () { linkBox.close(); openWelcome($('#availBtn')); showMail(); });
+    else showLink('link.old.title', 'link.old.text', 'welcome.next', function () { linkBox.close(); });
+  }
+  function openMailLink(l) {
+    link = l;
+    if (link.code) showLink('link.' + link.what + '.title', 'link.' + link.what + '.text', 'link.' + link.what + '.go', useMailLink); else linkIsOld();
+    linkBox.showModal();
+    $('#mailLinkTitle').focus({ preventScroll: true });
+  }
+  function useMailLink() {
+    linkGo.disabled = true; linkGo.textContent = t('link.busy'); $('#mailLinkStatus').textContent = '';
+    sendToScript({ action: link.what, t: link.code }).then(function (answer) {
+      linkGo.disabled = false;
+      if (answer.ok) {
+        if (link.what === 'confirm') { store.set('mail', 'on'); mailDone(true, true); }
+        else { store.remove('mail'); mailDone(false, true); }
+        forgetMailLink();
+        var done = link.what === 'confirm' ? 'mail.on' : 'link.stopped';
+        showLink(done + '.title', done + '.text', 'welcome.next', function () { linkBox.close(); });
+      } else if (answer.error === 'unknown') linkIsOld();
+      else { linkGo.textContent = t('link.' + link.what + '.go'); $('#mailLinkStatus').textContent = t('mail.error'); linkGo.focus(); return; }      // the button is there to try again
+      $('#mailLinkTitle').focus({ preventScroll: true });
+    });
+  }
+  linkGo.addEventListener('click', function () { linkNext(); });
+  $('#mailLinkClose').addEventListener('click', function () { linkBox.close(); });
 
   /* ---------------- statuses (from the live list; status.json for what isn't in it, or when it can't be read) ---------------- */
   // In the live list: 0 available = "Fully booked", 1 to 3 = "Few left", 4 or more = "Available"; S-Park shows how many garages are free now.
@@ -652,10 +712,12 @@
     renderList();
     renderWelcome();
     onScroll();
-    if (store.get('mail')) mailDone(true, true);
+    if (['sent', 'on'].indexOf(store.get('mail')) > -1) mailDone(true, true);
+    var fromMail = readMailLink();
     // Who comes back from one of the property pages goes straight to the map.
     var fromHere = document.referrer.indexOf(location.origin + '/') === 0;
-    if (!urlLang && !session.get('langChosen')) openGate(false);
+    if (fromMail) { root.classList.remove('gate-open'); reveal(); openMailLink(fromMail); }
+    else if (!urlLang && !session.get('langChosen')) openGate(false);
     else {
       root.classList.remove('gate-open');
       if (!session.get('welcome') && !fromHere) openWelcome($('#availBtn')); else reveal();

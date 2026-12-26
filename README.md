@@ -38,9 +38,13 @@ All five pages have an **All residences** arrow button at the top left that goes
 
 **One tab icon for every page:** the green LysLiving house with the lily, from `map/logo/favicon.svg` without its square background. Each folder has its own copy in `assets/img/`: `favicon.svg`, and for browsers and phones that don't take SVG `favicon.png` (96 px) and `apple-touch-icon.png` (180 px; this one keeps the dark green square, because an iPhone turns a transparent background black). To change it, replace all three in the hub and the five project folders, and raise the number in `?v=3` in the six `index.html` files so that browsers fetch the new one.
 
-**One email address everywhere:** cv@groupverman.com. It stands in `index.html`, `assets/js/config.js` (`contact.email`) and the `nl`, `fr` and `en` texts of the four residences. Where the viewing requests arrive is set in the Formspree account, not on the website.
+**One email address everywhere:** cv@groupverman.com. It stands in `index.html`, `assets/js/config.js` (`contact.email`) and the `nl`, `fr` and `en` texts of the four residences. It also stands in the privacy text (`assets/js/privacy.js`) and in the texts of the hub (`assets/js/hub-i18n.js`). Where the viewing requests arrive is set in the script behind the live list, and for the backup in the Formspree account, not on the website.
 
 **The legal disclaimer** in the footer of the four residences (key `footer.disclaimer.text`, and the English text in `index.html`) names Home Discovery as the company behind the website.
+
+**The privacy text** ("Privacy" in the footer of the hub and all five pages) stands once, in the three languages, in `assets/js/privacy.js`. When something changes in how addresses or requests are kept or sent, change it there. The short sentences under the forms are `mail.privacy` in `assets/js/hub-i18n.js` and `form.privacy` in `assets/js/i18n/` of each page.
+
+**The numbers behind `?v=`** in the six `index.html` files make browsers fetch a new version straight away. Raise the number of a file when you change it; without that, returning visitors can see the old version for about 10 minutes.
 
 A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that language.
 
@@ -49,10 +53,26 @@ A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that
 A visitor chooses a language, then sees **what is available** (left, on phones above) with a form for their **email address** beside it, and goes on to the map with the button at the bottom. The email address is never required. The screen shows once per visit; the button **Available** at the top of the map opens it again ("Notify me" when nothing is available). Who comes back from a property page goes straight to the map.
 
 - **The list** is filled in by the live list, see below: apartments and spaces that are `available` (now or from a later date), free garages, and free parking spaces (not at Rond-Point). Soonest first. Each line opens the property's page, at the table with its units. Floor, bedrooms and size come from the `data.js` of that page. What is let or in option isn't on it. When the list can't be read, the screen says so and shows no prices.
-- **The email addresses** go to the same Formspree form as the viewing requests (`mailEndpoint` in `assets/js/hub-data.js`), with the subject "Op de hoogte blijven – LysLiving" / "Rester au courant – LysLiving" / "Keep me informed – LysLiving", the visitor's `language`, and `looking_for` (Apartment, Garage, Commercial space) when they ticked something. They count towards the same monthly number of messages as the viewing requests.
-- The website only collects the addresses. **Writing to people when something becomes available is done by hand**, and the form promises to use the address for nothing else. Who asks to stop at cv@groupverman.com has to be taken off the list.
-- An address that is typed in but not sent yet goes along when the visitor clicks on to the map; the button then says "Send and continue to the map". Who has left an address sees "Thank you" instead of the form on the next visit.
+- **The email addresses** go to the script behind the live list, see "The forms and the emails". When it worked, the visitor reads "One more click": they have to confirm their address through the link in an email.
+- An address that is typed in but not sent yet goes along when the visitor clicks on to the map; the button then says "Send and continue to the map". The screen then stays, so that they can read what to do; the next click opens the map.
+- The browser only remembers that an address was left (`sent`) or confirmed (`on`), never the address itself. The next visit then shows "One more click" or "You're on the list" instead of the form.
 - All texts are the keys `welcome.…`, `mail.…`, `unit.…` and `garage.…` in `assets/js/hub-i18n.js`.
+
+## The forms and the emails
+
+**The emails go out automatically**: the script behind the Google Sheet sends them, not the website, and nobody has to write to people by hand. The website only passes on what visitors fill in. It uses the same link as the live list (`LINK` in `assets/js/live-list.js`, nowhere else), through `LiveList.post(fields)`. The script answers `{ "ok": true }`, or `{ "ok": false, "error": "fields" }` (something isn't filled in well), `"busy"`, `"server"` or `"unknown"` (a code that no longer works). After 20 seconds without an answer the website stops waiting.
+
+| What | Fields |
+| --- | --- |
+| Email form on the first screen | `action=subscribe`, `email`, `lang`, `want` ("Apartment, Garage", or empty), `_gotcha` |
+| Link in the emails, after a click | `action=confirm` or `action=stop`, `t` (the code) |
+| Viewing request on the five pages | `action=visit`, `property` (the folder name), `unit` (the code of `data.js`: `1.04`, `17/GV01`, `2B`; garages as on the page: `S3/12`; empty for no preference), `name`, `email`, `phone`, `message`, `lang`, `_gotcha`, and `news=1` when the box "Email me when something opens up" is ticked |
+
+`_gotcha` is a field that people don't see; only robots fill it in.
+
+- **The links in the emails** are `https://lysliving.be/?lang=nl&mail=confirm&t=CODE` and `https://lysliving.be/?lang=nl&mail=stop&t=CODE` (also `fr` and `en`). They open a small window on the hub. Nothing is sent before the visitor clicks the button, because mail programs open links by themselves. The texts are the keys `link.…` and `mail.on.…` in `assets/js/hub-i18n.js`.
+- **Formspree is only the backup for viewing requests.** When the script doesn't answer, or answers `busy` or `server`, the same request goes to `formEndpoint` in the `config.js` of the page. Only when that fails too does the visitor see an error. Email addresses of the first screen never go to Formspree.
+- **Testing**: every form on the live site really sends something.
 
 ## Prices and availability: the live list
 
@@ -63,7 +83,7 @@ A visitor chooses a language, then sees **what is available** (left, on phones a
 How it works:
 
 - Pages open straight away and don't wait. Prices and statuses appear when the list arrives (about 2 seconds). After 8 seconds a page stops waiting. A visitor keeps the same list for 5 minutes, so a change in the sheet can take up to 15 minutes to show.
-- In the list, a property has the name of its folder and a unit the code of `data.js` (`1.04`, `17/GV01`, `A/01`, `2B`); garages are written `S3/B12`.
+- In the list, a property has the name of its folder and a unit the code of `data.js` (`1.04`, `17/GV01`, `A/01`, `2B`); garages are written `S3/B12` (`S3/12`, as on the page, works too).
 - `status` is `available`, `option` or `let`. A unit that isn't in the list has no status, and a unit that is let shows no price.
 - `rent` and `costs` are euro per month and shown as "€ 725 / month + € 65 costs", never rounded (739.5 is € 739.50).
 - `availableFrom` (`2027-02-01`) gives "Available from 1 February 2027". Once that day has come, it is simply "Available".
@@ -96,13 +116,14 @@ For S-Park the hub then looks at `s-park/garages.json`, where every garage is re
 | Path | What it is |
 | --- | --- |
 | `index.html` | The hub page |
-| `assets/js/live-list.js` | **The link to the live list**, and how all six pages read it, see above |
+| `assets/js/live-list.js` | **The link to the live list and the forms**, and how all six pages use it, see above |
+| `assets/js/privacy.js` | The privacy text in the footer of all six pages |
 | `status.json` | The fallback statuses, see above |
 | `assets/js/hub-data.js` | The properties: names, addresses, links, where the markers sit on the map, and how far each building stands to the side of its dot |
 | `assets/js/hub-i18n.js` | All hub text in Dutch, French and English |
-| `assets/js/hub.js` | Language screen, first screen (available + email), map, markers, cards |
+| `assets/js/hub.js` | Language screen, first screen (available + email), the window behind the links in the emails, map, markers, cards |
 | `assets/css/hub.css` | Styling (same look as the Lago Maggiore site) |
-| `assets/css/live-list.css` | Styling of statuses and rents on the four residences (shared) |
+| `assets/css/live-list.css` | Styling of statuses, rents, the checkbox in the form and the privacy text on the four residences (shared) |
 | `assets/map/` | The map (`hub-map-*.webp`, 3 sizes), the five building icons cut out of their background (`icon-*.webp`), and the share image (`og.jpg`) |
 | `assets/img/` | The LysLiving logo and the tab icon |
 | `assets/photos/` | Photos on the cards |
@@ -134,7 +155,7 @@ Common changes:
 - **Language screen**: `languageGate` in `config.js`: `'session'` (every visit, default), `'first'` (first visit only) or `false` (never).
 - **Daytime images**: put files with the same names in `lago-maggiore/assets/img/day/` and `lago-maggiore/assets/video/day/`, then add `'day'` to `times` in `config.js`. A sunset/daytime switch appears in the header.
 - **Apartment outlines**: the `shape` of each apartment in `data.js`, in pixels of the 2560 × 1440 cut-away.
-- **Viewing requests** go to Formspree (`formEndpoint` in `config.js`) and should arrive at cv@groupverman.com (the address is set in the Formspree account).
+- **Viewing requests** go to the script behind the live list, see "The forms and the emails"; Formspree (`formEndpoint` in `config.js`) is only the backup.
 
 Every video is H.264 (MP4) and under 25 MB. The two scroll videos (`V2-approach-*-reverse-scrub.mp4` and `V10-orbit-*-scrub.mp4`) have every frame as a keyframe at 12 frames per second, so scroll-scrubbing is smooth in every browser.
 
@@ -158,7 +179,7 @@ Everything is inside `s-park/`.
 
 `s-park/garages.json` and `price` in `config.js` are only the fallback when the list can't be read. Leave every garage there on `"rented"`.
 
-**Viewing requests** go to Formspree (`formEndpoint` in `config.js`) with the fields name, email, phone, garage, message, a hidden `property: S-Park`, a subject in the visitor's language ("Viewing request – S-Park") and the visitor's `language`. The form is the same as on the residences, with the preferred garage in place of the preferred apartment.
+**Viewing requests** go to the script behind the live list, see "The forms and the emails". Only when that doesn't work do they go to Formspree (`formEndpoint` in `config.js`), with the fields name, email, phone, garage, message, a hidden `property: S-Park`, a subject in the visitor's language ("Viewing request – S-Park") and the visitor's `language`. The form is the same as on the residences, with the preferred garage in place of the preferred apartment.
 
 **On wide screens** the map lies on top of the first frame of V2: the first bit of scrolling fades the garages, the panel and the loop away and carries straight on into the aerial video. On phones the map stays a section of its own, and V2 is already rising as the journey slides in under it.
 
@@ -185,7 +206,7 @@ Everything is inside `maison-blanche/`. It is built on the Lago Maggiore site: t
 
 **Plans (PDF).** `maison-blanche/pdf/` holds the plans from residence-maison-blanche.be: `app_1.pdf` to `app_9.pdf` for the apartments, and `verdieping0.pdf`, `verdieping1.pdf` and `verdieping2.pdf` for the ground floor, floor 1 and floor 2. `data.js` says which file belongs to which apartment (`pdf`) and floor (`floorPlans`). The apartment plans are linked in the table and the "Step inside" viewer, the floor plans in the floor view and under the table. Setting `pdf: null`, or taking a floor out of `floorPlans`, hides the link.
 
-**Viewing requests** go to Formspree (`formEndpoint` in `config.js`) with a hidden `property: Maison Blanche`, a subject in the visitor's language ("Viewing request – Maison Blanche", "Aanvraag bezoek – Maison Blanche" or "Demande de visite – Maison Blanche"), the visitor's `language` and the chosen apartment.
+**Viewing requests** go to the script behind the live list, see "The forms and the emails". Only when that doesn't work do they go to Formspree (`formEndpoint` in `config.js`), with a hidden `property: Maison Blanche`, a subject in the visitor's language ("Viewing request – Maison Blanche", "Aanvraag bezoek – Maison Blanche" or "Demande de visite – Maison Blanche"), the visitor's `language` and the chosen apartment.
 
 ## The Lago di Como page: what's where
 
@@ -207,7 +228,7 @@ Everything is inside `lago-di-como/`. It is built on the Maison Blanche page: th
 
 **Entrances.** The letter of an apartment is its street entrance: A = 122A, B = 122B.
 
-**Viewing requests** go to Formspree (`formEndpoint` in `config.js`) with a hidden `property: Lago di Como`, a subject in the visitor's language ("Viewing request – Lago di Como", "Aanvraag bezoek – Lago di Como" or "Demande de visite – Lago di Como"), the visitor's `language` and the chosen apartment.
+**Viewing requests** go to the script behind the live list, see "The forms and the emails". Only when that doesn't work do they go to Formspree (`formEndpoint` in `config.js`), with a hidden `property: Lago di Como`, a subject in the visitor's language ("Viewing request – Lago di Como", "Aanvraag bezoek – Lago di Como" or "Demande de visite – Lago di Como"), the visitor's `language` and the chosen apartment.
 
 ## The Rond-Point page: what's where
 
@@ -234,7 +255,7 @@ Everything is inside `rond-point/`. It is built on the Lago di Como page: the sa
 
 **The commercial space** is shown as a coffee bar, only as an example. Keep the note (`interior.note.shop`) with the picture.
 
-**Viewing requests** go to Formspree (`formEndpoint` in `config.js`) with a hidden `property: Rond-Point`, a subject in the visitor's language ("Viewing request – Rond-Point", "Aanvraag bezoek – Rond-Point" or "Demande de visite – Rond-Point"), the visitor's `language` and the chosen `space`.
+**Viewing requests** go to the script behind the live list, see "The forms and the emails". Only when that doesn't work do they go to Formspree (`formEndpoint` in `config.js`), with a hidden `property: Rond-Point`, a subject in the visitor's language ("Viewing request – Rond-Point", "Aanvraag bezoek – Rond-Point" or "Demande de visite – Rond-Point"), the visitor's `language` and the chosen `space`.
 
 ## Energy certificates (EPC / PEB)
 

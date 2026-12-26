@@ -217,14 +217,14 @@
     fillGarageSelect();
   }
 
-  // The live list names the garages "S3/B12"; here they are "S3/12". Available without a date (or with one that has passed) is free;
+  // The live list names the garages "S3/B12"; here, and in the requests, they are "S3/12" (the list may write that too). Available without a date (or with one that has passed) is free;
   // available from a later day is still rented until then.
   function loadLiveList() {
     var L = window.LiveList; if (!L) return loadGaragesFile();
     L.rates('s-park').then(function (r) { if (r.month && r.month !== price) { price = r.month; applyI18n(); } });
     return L.units('s-park').then(function (units) {
       var list = ids.map(function (id) {
-        var at = id.split('/'), u = units[at[0] + '/B' + at[1]];
+        var at = id.split('/'), u = units[at[0] + '/B' + at[1]] || units[id];
         return u && { row: at[0], number: at[1], status: u.status === 'available' && !u.availableFrom ? 'free' : 'rented', from: u.availableFrom };
       }).filter(Boolean);
       return list.length ? applyStatuses(list) : loadGaragesFile();
@@ -750,12 +750,27 @@
     if (!ok) { st.textContent = t('form.invalid'); first.focus(); return; }
     var btn = $('#formSubmit');
     btn.disabled = true; btn.textContent = t('form.sending'); st.textContent = '';
-    fetch(C.formEndpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); })
+    // first to our own script; when that doesn't answer or can't take it, the same request goes to Formspree
+    var backup = function () {
+      return fetch(C.formEndpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); });
+    };
+    var garage = $('#f-garage');
+    var fields = {
+      action: 'visit', property: 's-park', unit: (garage.options[garage.selectedIndex] || garage).getAttribute('data-id') || '',
+      name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), phone: $('#f-phone').value.trim(), message: $('#f-message').value.trim(),
+      lang: state.lang, _gotcha: $('#f-gotcha').value
+    };
+    if ($('#f-news').checked) fields.news = '1';
+    (window.LiveList ? window.LiveList.post(fields) : Promise.resolve({ ok: false })).then(function (answer) {
+      if (answer.ok) return true;
+      if (answer.error === 'fields') throw new Error('fields');
+      return backup();
+    })
       .then(function () {
         form.reset(); applyI18n(); form.hidden = true; $('#requestDone').hidden = false; $('#requestDoneClose').focus();
       })
-      .catch(function () { st.textContent = t('form.error'); })
+      .catch(function (e) { st.textContent = t(e.message === 'fields' ? 'form.invalid' : 'form.error'); })
       .then(function () { btn.disabled = false; btn.textContent = t('form.send'); });
   });
 

@@ -23,7 +23,7 @@
   } catch (e) { /* storage blocked: hub.js decides */ }
 </script>
 <link rel="preload" href="assets/fonts/arimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/hub.css?v=2">
+<link rel="stylesheet" href="assets/css/hub.css?v=3">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -90,21 +90,19 @@
           </div>
           <fieldset class="w-want">
             <legend data-i18n="mail.want">I am looking for (optional)</legend>
-            <label><input type="checkbox" name="looking_for" value="Apartment"><span data-i18n="mail.want.apartment">Apartment</span></label>
-            <label><input type="checkbox" name="looking_for" value="Garage"><span data-i18n="mail.want.garage">Garage</span></label>
-            <label><input type="checkbox" name="looking_for" value="Commercial space"><span data-i18n="mail.want.shop">Commercial space</span></label>
+            <label><input type="checkbox" name="want" value="Apartment"><span data-i18n="mail.want.apartment">Apartment</span></label>
+            <label><input type="checkbox" name="want" value="Garage"><span data-i18n="mail.want.garage">Garage</span></label>
+            <label><input type="checkbox" name="want" value="Commercial space"><span data-i18n="mail.want.shop">Commercial space</span></label>
           </fieldset>
-          <input type="hidden" name="property" value="LysLiving">
-          <input type="hidden" name="request" value="Keep me informed">
           <div class="hp" aria-hidden="true"><label for="m-gotcha" data-i18n="mail.leaveEmpty">Leave this empty</label><input id="m-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
           <button type="submit" class="btn btn-gold" id="mailSend" data-i18n="mail.send">Keep me informed</button>
           <p class="w-status" id="mailStatus" role="status"></p>
-          <p class="w-privacy" data-i18n="mail.privacy">Your address reaches us through Formspree. Want to stop? Write to cv@groupverman.com.</p>
+          <p class="w-privacy" data-i18n="mail.privacy">We use your address only for these emails. You can unsubscribe in every email.</p>
         </form>
         <div class="w-done" id="mailDone" hidden>
           <p class="eyebrow" data-i18n="mail.eyebrow">Stay informed</p>
-          <h2 id="mailDoneTitle" tabindex="-1" data-i18n="mail.done.title">Thank you</h2>
-          <p class="w-mail-text" data-i18n="mail.done.text">We write to you as soon as something becomes available.</p>
+          <h2 id="mailDoneTitle" tabindex="-1" data-i18n="mail.done.title">One more click</h2>
+          <p class="w-mail-text" id="mailDoneText" data-i18n="mail.done.text">We’ve sent you an email. Click the link in it to confirm your address. Already on the list? Then you won’t get a new email.</p>
           <button type="button" class="text-link" id="mailAgain" data-i18n="mail.again">Use another address</button>
         </div>
       </section>
@@ -115,6 +113,16 @@
     <button type="button" class="btn btn-next" id="welcomeNext"><span class="w-next-text" data-i18n="welcome.next">Continue to the map</span><span aria-hidden="true">→</span></button>
   </div>
 </div>
+
+<!-- For the links in the emails (?mail=confirm or ?mail=stop, with a code). Nothing happens before the visitor clicks the button -->
+<dialog class="mail-link" id="mailLink" aria-labelledby="mailLinkTitle">
+  <button type="button" class="btn-icon ml-close" id="mailLinkClose" aria-label="Close" data-i18n-aria="card.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <p class="eyebrow">LysLiving</p>
+  <h2 id="mailLinkTitle" tabindex="-1"></h2>
+  <p class="ml-text" id="mailLinkText"></p>
+  <p class="w-status" id="mailLinkStatus" role="status"></p>
+  <button type="button" class="btn btn-gold" id="mailLinkGo"></button>
+</dialog>
 
 <header class="site-header" id="siteHeader">
   <a class="brand" href="#top" aria-label="LysLiving – back to the map" data-i18n-aria="brand.home">
@@ -168,11 +176,16 @@
 <footer class="site-footer">
   <p class="footer-names">Residence Lago Maggiore · Residence Lago di Como · Residence Maison Blanche · Residence Rond-Point · S-Park</p>
   <p class="muted" data-i18n="footer.note">Map and buildings are illustrations.</p>
+  <details class="disclaimer">
+    <summary data-i18n="footer.privacy">Privacy</summary>
+    <div data-i18n-html="footer.privacy.text"></div>
+  </details>
 </footer>
 
-<script src="assets/js/live-list.js"></script>
-<script src="assets/js/hub-data.js?v=2"></script>
-<script src="assets/js/hub-i18n.js?v=2"></script>
-<script src="assets/js/hub.js?v=2"></script>
+<script src="assets/js/live-list.js?v=2"></script>
+<script src="assets/js/hub-data.js?v=3"></script>
+<script src="assets/js/hub-i18n.js?v=3"></script>
+<script src="assets/js/privacy.js"></script>
+<script src="assets/js/hub.js?v=3"></script>
 </body>
 </html>
