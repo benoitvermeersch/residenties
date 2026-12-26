@@ -23,7 +23,7 @@
   } catch (e) { /* storage blocked: hub.js decides */ }
 </script>
 <link rel="preload" href="assets/fonts/arimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/hub.css">
+<link rel="stylesheet" href="assets/css/hub.css?v=2">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -66,11 +66,62 @@
   </div>
 </div>
 
+<!-- After the language: what is available, and an email address for who wants to be kept informed. Filled in by hub.js -->
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" hidden>
+  <div class="w-scroll" id="welcomeScroll">
+    <div class="w-top">
+      <img class="w-logo" src="assets/img/logo.svg" width="1383" height="456" alt="LysLiving">
+      <button type="button" class="lang-btn" id="welcomeLang" aria-haspopup="dialog" aria-controls="langGate"><svg class="flag" aria-hidden="true"><use href="#flag-en"/></svg><span class="lang-code">EN</span></button>
+    </div>
+    <div class="w-grid">
+      <section class="w-list" aria-labelledby="welcomeTitle">
+        <p class="eyebrow" data-i18n="hero.eyebrow">Wervik · Komen</p>
+        <h2 id="welcomeTitle" tabindex="-1" data-i18n="welcome.title">Available to rent</h2>
+        <div id="welcomeList" aria-live="polite"></div>
+      </section>
+      <section class="w-mail" id="welcomeMail" aria-labelledby="mailTitle">
+        <form id="mailForm" novalidate>
+          <p class="eyebrow" data-i18n="mail.eyebrow">Stay informed</p>
+          <h2 id="mailTitle" data-i18n="mail.title">Nothing that suits you?</h2>
+          <p class="w-mail-text" data-i18n="mail.text">Leave your email address. We write to you as soon as something becomes available, and only for that.</p>
+          <div class="w-field">
+            <label for="m-email" data-i18n="mail.email">Email address</label>
+            <input id="m-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="mailStatus">
+          </div>
+          <fieldset class="w-want">
+            <legend data-i18n="mail.want">I am looking for (optional)</legend>
+            <label><input type="checkbox" name="looking_for" value="Apartment"><span data-i18n="mail.want.apartment">Apartment</span></label>
+            <label><input type="checkbox" name="looking_for" value="Garage"><span data-i18n="mail.want.garage">Garage</span></label>
+            <label><input type="checkbox" name="looking_for" value="Commercial space"><span data-i18n="mail.want.shop">Commercial space</span></label>
+          </fieldset>
+          <input type="hidden" name="property" value="LysLiving">
+          <input type="hidden" name="request" value="Keep me informed">
+          <div class="hp" aria-hidden="true"><label for="m-gotcha" data-i18n="mail.leaveEmpty">Leave this empty</label><input id="m-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+          <button type="submit" class="btn btn-gold" id="mailSend" data-i18n="mail.send">Keep me informed</button>
+          <p class="w-status" id="mailStatus" role="status"></p>
+          <p class="w-privacy" data-i18n="mail.privacy">Your address reaches us through Formspree. Want to stop? Write to cv@groupverman.com.</p>
+        </form>
+        <div class="w-done" id="mailDone" hidden>
+          <p class="eyebrow" data-i18n="mail.eyebrow">Stay informed</p>
+          <h2 id="mailDoneTitle" tabindex="-1" data-i18n="mail.done.title">Thank you</h2>
+          <p class="w-mail-text" data-i18n="mail.done.text">We write to you as soon as something becomes available.</p>
+          <button type="button" class="text-link" id="mailAgain" data-i18n="mail.again">Use another address</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="w-bar">
+    <button type="button" class="btn btn-gold w-to-mail" id="toMail" data-i18n="mail.send">Keep me informed</button>
+    <button type="button" class="btn btn-next" id="welcomeNext"><span class="w-next-text" data-i18n="welcome.next">Continue to the map</span><span aria-hidden="true">→</span></button>
+  </div>
+</div>
+
 <header class="site-header" id="siteHeader">
   <a class="brand" href="#top" aria-label="LysLiving – back to the map" data-i18n-aria="brand.home">
     <img class="brand-logo" src="assets/img/logo.svg" width="1383" height="456" alt="LysLiving">
   </a>
   <div class="header-actions">
+    <button type="button" class="avail-btn" id="availBtn" aria-haspopup="dialog" aria-controls="welcome" hidden><span class="dot available" aria-hidden="true"></span><span class="avail-text">Available</span></button>
     <a class="header-link" href="#properties" data-i18n="hero.list">All properties</a>
     <button type="button" class="lang-btn" id="langBtn" aria-haspopup="dialog" aria-controls="langGate"><svg class="flag" aria-hidden="true"><use href="#flag-en"/></svg><span class="lang-code">EN</span></button>
   </div>
@@ -120,8 +171,8 @@
 </footer>
 
 <script src="assets/js/live-list.js"></script>
-<script src="assets/js/hub-data.js"></script>
-<script src="assets/js/hub-i18n.js"></script>
-<script src="assets/js/hub.js"></script>
+<script src="assets/js/hub-data.js?v=2"></script>
+<script src="assets/js/hub-i18n.js?v=2"></script>
+<script src="assets/js/hub.js?v=2"></script>
 </body>
 </html>

@@ -44,6 +44,16 @@ All five pages have an **All residences** arrow button at the top left that goes
 
 A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that language.
 
+## The first screen: what is available, and the email address
+
+A visitor chooses a language, then sees **what is available** (left, on phones above) with a form for their **email address** beside it, and goes on to the map with the button at the bottom. The email address is never required. The screen shows once per visit; the button **Available** at the top of the map opens it again ("Notify me" when nothing is available). Who comes back from a property page goes straight to the map.
+
+- **The list** is filled in by the live list, see below: apartments and spaces that are `available` (now or from a later date), free garages, and free parking spaces (not at Rond-Point). Soonest first. Each line opens the property's page, at the table with its units. Floor, bedrooms and size come from the `data.js` of that page. What is let or in option isn't on it. When the list can't be read, the screen says so and shows no prices.
+- **The email addresses** go to the same Formspree form as the viewing requests (`mailEndpoint` in `assets/js/hub-data.js`), with the subject "Op de hoogte blijven – LysLiving" / "Rester au courant – LysLiving" / "Keep me informed – LysLiving", the visitor's `language`, and `looking_for` (Apartment, Garage, Commercial space) when they ticked something. They count towards the same monthly number of messages as the viewing requests.
+- The website only collects the addresses. **Writing to people when something becomes available is done by hand**, and the form promises to use the address for nothing else. Who asks to stop at cv@groupverman.com has to be taken off the list.
+- An address that is typed in but not sent yet goes along when the visitor clicks on to the map; the button then says "Send and continue to the map". Who has left an address sees "Thank you" instead of the form on the next visit.
+- All texts are the keys `welcome.…`, `mail.…`, `unit.…` and `garage.…` in `assets/js/hub-i18n.js`.
+
 ## Prices and availability: the live list
 
 **Prices and statuses are only changed in the Google Sheet, never on the website.** The sheet makes a list of them every 10 minutes, and the hub and the five property pages read that list each time someone visits.
@@ -90,7 +100,7 @@ For S-Park the hub then looks at `s-park/garages.json`, where every garage is re
 | `status.json` | The fallback statuses, see above |
 | `assets/js/hub-data.js` | The properties: names, addresses, links, where the markers sit on the map, and how far each building stands to the side of its dot |
 | `assets/js/hub-i18n.js` | All hub text in Dutch, French and English |
-| `assets/js/hub.js` | Map, markers, cards, language screen |
+| `assets/js/hub.js` | Language screen, first screen (available + email), map, markers, cards |
 | `assets/css/hub.css` | Styling (same look as the Lago Maggiore site) |
 | `assets/css/live-list.css` | Styling of statuses and rents on the four residences (shared) |
 | `assets/map/` | The map (`hub-map-*.webp`, 3 sizes), the five building icons cut out of their background (`icon-*.webp`), and the share image (`og.jpg`) |

@@ -25,12 +25,13 @@
     set: function (k, v) { try { window.sessionStorage.setItem('lm.' + k, v); } catch (e) { /* private mode */ } }
   };
 
-  var state = { lang: 'en', statuses: null, live: {}, waiting: true, free: {}, open: null, narrow: false, phone: false, s: 1 };
+  var state = { lang: 'en', statuses: null, live: {}, units: {}, parking: {}, garagePrice: null, read: false, waiting: true, free: {}, facts: {}, open: null, narrow: false, phone: false, s: 1 };
 
   /* ---------------- text ---------------- */
-  function t(key) {
+  function t(key, vars) {
     var d = I18N[state.lang] || I18N.en;
-    return d[key] != null ? d[key] : (I18N.en[key] != null ? I18N.en[key] : key);
+    var s = d[key] != null ? d[key] : (I18N.en[key] != null ? I18N.en[key] : key);
+    return vars ? s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; }) : s;
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function propName(p) { return p.name[state.lang] || p.name.en; }
@@ -42,10 +43,12 @@
     document.title = t('meta.title');
     $('.footer-names').textContent = Object.keys(window.HUB.properties).map(function (id) { return propName(window.HUB.properties[id]); }).join(' · ');
     var md = $('meta[name="description"]'); if (md) md.content = t('meta.description');
-    var lb = $('#langBtn');
-    lb.querySelector('use').setAttribute('href', '#flag-' + state.lang);
-    lb.querySelector('.lang-code').textContent = state.lang.toUpperCase();
-    lb.setAttribute('aria-label', t('lang.label') + ': ' + LANG_NAMES[state.lang]);
+    ['#langBtn', '#welcomeLang'].forEach(function (s) {
+      var lb = $(s);
+      lb.querySelector('use').setAttribute('href', '#flag-' + state.lang);
+      lb.querySelector('.lang-code').textContent = state.lang.toUpperCase();
+      lb.setAttribute('aria-label', t('lang.label') + ': ' + LANG_NAMES[state.lang]);
+    });
     $('#hubHint').textContent = t(canHover() ? 'hero.hint' : 'hero.hint.touch');
   }
   function setLanguage(lang, remember) {
@@ -66,16 +69,17 @@
 
   /* ---------------- language screen ---------------- */
   var gate = $('#langGate');
-  var gateReopened = false;
-  function setInert(on) {
-    ['#siteHeader', 'main', '.site-footer'].forEach(function (s) {
-      var el = $(s); if (!el) return;
-      if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+  var gateReopened = false, gateFrom = null;
+  // what lies under the language screen or the first screen can't be reached
+  function setInert(gateOn) {
+    [['#siteHeader', gateOn || welcomeOpen()], ['main', gateOn || welcomeOpen()], ['.site-footer', gateOn || welcomeOpen()], ['#welcome', gateOn]].forEach(function (x) {
+      if (x[1]) $(x[0]).setAttribute('inert', ''); else $(x[0]).removeAttribute('inert');
     });
   }
   function gateOpen() { return root.classList.contains('gate-open'); }
   function openGate(reopen) {
     gateReopened = !!reopen;
+    gateFrom = reopen ? document.activeElement : null;
     $('#gateClose').hidden = !reopen;
     gate.classList.remove('is-leaving');
     root.classList.add('gate-open');
@@ -88,11 +92,13 @@
   function closeGate() {
     if (!gateOpen()) return;
     gate.classList.add('is-leaving');
+    if (!gateReopened) openWelcome();       // first the language, then what is available, then the map
     setInert(false);
     setTimeout(function () {
       root.classList.remove('gate-open');
       gate.classList.remove('is-leaving');
-      if (gateReopened) $('#langBtn').focus({ preventScroll: true });
+      if (gateReopened) (gateFrom || $('#langBtn')).focus({ preventScroll: true });
+      else if (welcomeOpen()) $('#welcomeTitle').focus({ preventScroll: true });
       reveal();
     }, reduced() ? 0 : 650);
   }
@@ -105,6 +111,186 @@
   });
   $('#gateClose').addEventListener('click', closeGate);
   $('#langBtn').addEventListener('click', function () { closeCard(); openGate(true); });
+  $('#welcomeLang').addEventListener('click', function () { openGate(true); });
+
+  /* ---------------- first screen: what is available, and an email address for who wants to be kept informed ---------------- */
+  // Shown once per visit, after the language. The button "Available" at the top of the map opens it again.
+  // Everything on it comes from the live list; floors, sizes and bedrooms from the data.js of the property's page.
+  var welcome = $('#welcome'), mailForm = $('#mailForm'), mailInput = $('#m-email');
+  var welcomeFrom = null, letGo = false;
+  function welcomeOpen() { return root.classList.contains('welcome-open'); }
+  function openWelcome(from) {
+    welcomeFrom = from || null;
+    session.set('welcome', '1');
+    welcome.hidden = false;
+    welcome.classList.remove('is-leaving');
+    root.classList.add('welcome-open');
+    $('#welcomeScroll').scrollTop = 0;
+    if (from) { setInert(false); setTimeout(function () { $('#welcomeTitle').focus({ preventScroll: true }); }, 60); }
+    seeMail();
+  }
+  function closeWelcome() {
+    if (!welcomeOpen()) return;
+    root.classList.remove('welcome-open');
+    welcome.classList.add('is-leaving');
+    setInert(false);
+    setTimeout(function () {
+      welcome.classList.remove('is-leaving');
+      welcome.hidden = true;
+      if (welcomeFrom) welcomeFrom.focus({ preventScroll: true });
+      reveal();
+    }, reduced() ? 0 : 500);
+  }
+
+  // whole amounts without decimals, others with two; never rounded
+  function money(v) {
+    var d = Math.round(v * 100) % 100 ? 2 : 0;
+    return new Intl.NumberFormat(state.lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+  }
+  function fmtDate(iso) {
+    var s = new Intl.DateTimeFormat(state.lang === 'en' ? 'en-GB' : state.lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso + 'T12:00:00'));
+    return (state.lang === 'fr' ? s.replace(/^1 /, '1er ') : s).replace(/ /g, '\u00a0');
+  }
+  function rentText(rent, costs, vat) {
+    if (!rent) return '';
+    return '<span>' + esc(t('rent.month', { rent: money(rent) })) + '</span>' + (costs || vat ? ' <span class="w-extra">' + esc(costs ? t('rent.costs', { costs: money(costs) }) : t(vat)) + '</span>' : '');
+  }
+  function unitName(code) {
+    var own = 'unit.' + code;       // Rond-Point: "Triplex 2B"
+    return I18N.en[own] ? t(own) : t('unit.apartment', { n: code.replace('GV', t('unit.ground')) });
+  }
+  function unitFacts(id, code) {
+    var u = (state.facts[id] || {})[code]; if (!u) return '';
+    var size = u.size == null ? '' : u.about ? t('unit.about', { n: u.size })
+      : new Intl.NumberFormat(state.lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(u.size) + ' m²';
+    return [u.floor && I18N.en['floor.' + u.floor] ? t('floor.' + u.floor) : '',
+      u.bedrooms ? t(u.bedrooms === 1 ? 'unit.bedrooms.one' : 'unit.bedrooms.other', { n: u.bedrooms }) : '',
+      size.replace(/ /g, '\u00a0')].filter(Boolean).join(' · ');
+  }
+  // [{ id, first, rows: [{ name, facts, from, when, price }] }], what is available soonest first
+  function offers() {
+    var number = function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); };
+    return Object.keys(D.properties).map(function (id, order) {
+      var p = D.properties[id], units = state.units[id] || {}, rows = [];
+      var open = Object.keys(units).filter(function (c) { return units[c].status === 'available'; });
+      if (p.garagesFile) {
+        // garages: one line for the ones that are free now, and one for each later day
+        var byDay = {};
+        open.sort(number).forEach(function (c) { var d = units[c].availableFrom || ''; (byDay[d] = byDay[d] || []).push(c.replace('/B', '/')); });
+        Object.keys(byDay).sort().forEach(function (d) {
+          var list = byDay[d], one = list.length === 1;
+          rows.push({ from: d, name: t(one ? 'garage.one' : 'garage.other', { n: list.length, list: list[0] }), facts: one ? '' : list.join(', '),
+            when: d ? t('from.garage', { date: fmtDate(d) }) : t('now'), price: rentText(state.garagePrice || units[open[0]].rent, 0, one ? 'rent.vat' : 'rent.vat.each') });
+        });
+      } else {
+        open.sort(function (a, b) { return number(units[a].availableFrom || '', units[b].availableFrom || '') || number(a, b); }).forEach(function (c) {
+          var u = units[c];
+          rows.push({ from: u.availableFrom || '', name: unitName(c), facts: unitFacts(id, c), when: u.availableFrom ? t('from', { date: fmtDate(u.availableFrom) }) : t('now'), price: rentText(u.rent, u.costs) });
+        });
+      }
+      var first = rows.length ? rows[0].from : '9';
+      if (p.parking) ['underground', 'covered', 'outside'].forEach(function (k) {
+        var x = (state.parking[id] || {})[k];
+        if (x && x.free) rows.push({ from: '', name: t('parking.' + k), facts: '', when: t(x.free === 1 ? 'parking.free.one' : 'parking.free.other', { n: x.free }), price: rentText(x.rent) });
+      });
+      return { id: id, order: order, first: first, rows: rows };
+    }).filter(function (o) { return o.rows.length; }).sort(function (a, b) { return a.first < b.first ? -1 : a.first > b.first ? 1 : a.order - b.order; });
+  }
+  function renderWelcome() {
+    var box = $('#welcomeList');
+    if (state.waiting) { box.innerHTML = '<p class="w-note">' + esc(t('welcome.loading')) + '</p>'; return; }
+    var list = offers(), shown = list.map(function (o) { return o.id; });
+    var full = Object.keys(D.properties).filter(function (id) { var s = statusOf(id); return shown.indexOf(id) < 0 && s && s.cls === 'full'; });
+    box.innerHTML = !state.read ? '<p class="w-note">' + esc(t('welcome.unreadable')) + '</p>'
+      : (list.length ? '' : '<p class="w-note">' + esc(t('welcome.none')) + '</p>') + list.map(function (o) {
+        var p = D.properties[o.id];
+        return '<article class="w-prop"><img class="w-photo" src="' + esc(p.photo) + '" alt="" width="960" height="640">' +
+          '<div class="w-units"><h3>' + esc(propName(p)) + ' <span class="w-town">' + esc(townName(p)) + '</span></h3><ul>' + o.rows.map(function (r) {
+            return '<li><a href="' + esc(p.link.internal + '?lang=' + state.lang + (p.units || '')) + '">' +
+              '<span class="w-name">' + esc(r.name) + '</span>' +
+              '<span class="w-when' + (r.from ? ' is-later' : '') + '"><span class="dot ' + (r.from ? 'few' : 'available') + '" aria-hidden="true"></span>' + esc(r.when) + '</span>' +
+              (r.facts ? '<span class="w-facts">' + esc(r.facts) + '</span>' : '') +
+              (r.price ? '<span class="w-price">' + r.price + '</span>' : '') +
+              '<span class="w-arrow" aria-hidden="true">→</span></a></li>';
+          }).join('') + '</ul></div></article>';
+      }).join('') + (list.length && full.length ? '<p class="w-full">' + esc(t('welcome.full', { list: full.map(function (id) { return propName(D.properties[id]); }).join(' · ') })) + '</p>' : '');
+    // the button on the map: "Available", or "Notify me" when there is nothing to show
+    $('#availBtn').hidden = false;
+    $('#availBtn').classList.toggle('is-mail', !list.length);
+    $('.avail-text').textContent = t(list.length ? 'welcome.open' : 'welcome.open.none');
+    $('#mailTitle').textContent = t(list.length ? 'mail.title' : 'mail.title.none');
+  }
+  // Floors, sizes and bedrooms of the properties with something available. Each data.js puts its data in window.LM_DATA, so they load one by one.
+  function loadFacts() {
+    var ids = Object.keys(D.properties).filter(function (id) {
+      var u = state.units[id] || {};
+      return D.properties[id].units && Object.keys(u).some(function (c) { return u[c].status === 'available'; });
+    });
+    return ids.reduce(function (before, id) {
+      return before.then(function () {
+        return new Promise(function (done) {
+          var s = document.createElement('script');
+          s.src = D.properties[id].link.internal + 'assets/js/data.js';
+          s.onload = function () {
+            var d = window.LM_DATA || {}, out = {};
+            (d.units || []).forEach(function (u) { out[u.code] = { floor: u.floor, size: u.size, bedrooms: u.bedrooms }; });
+            (d.spaces || []).forEach(function (u) { out[u.code] = { size: u.size, bedrooms: u.bedrooms, about: true }; });
+            window.LM_DATA = undefined; state.facts[id] = out; done();
+          };
+          s.onerror = done;           // then the list simply doesn't say it
+          document.head.appendChild(s);
+        });
+      });
+    }, Promise.resolve());
+  }
+
+  // the email address
+  function nextLabel() { $('.w-next-text').textContent = t(mailInput.value.trim() && !mailForm.hidden && !letGo ? 'welcome.next.send' : 'welcome.next'); }
+  function mailDone(on, quiet) {
+    mailForm.hidden = on; $('#mailDone').hidden = !on;
+    welcome.classList.toggle('has-mail', on);
+    if (!quiet) (on ? $('#mailDoneTitle') : mailInput).focus({ preventScroll: true });
+    nextLabel();
+  }
+  function sendMail() {
+    var say = function (k) { $('#mailStatus').textContent = k ? t(k) : ''; };
+    var value = mailInput.value.trim(), ok = value && mailInput.checkValidity();
+    mailInput.setAttribute('aria-invalid', ok ? 'false' : 'true');
+    if (!ok) { say(value ? 'mail.invalid' : 'mail.empty'); mailInput.focus(); return Promise.resolve(false); }
+    var btn = $('#mailSend'), data = new FormData(mailForm);
+    data.set('email', value);
+    var want = data.getAll('looking_for'); data.delete('looking_for'); if (want.length) data.set('looking_for', want.join(', '));
+    data.set('_subject', t('mail.subject'));
+    data.set('language', state.lang);
+    btn.disabled = $('#welcomeNext').disabled = true; btn.textContent = t('mail.sending'); say('');
+    return fetch(D.mailEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); store.set('mail', '1'); mailForm.reset(); mailDone(true); return true; })
+      .catch(function () { say('mail.error'); return false; })
+      .then(function (sent) { btn.disabled = $('#welcomeNext').disabled = false; btn.textContent = t('mail.send'); return sent; });
+  }
+  mailForm.addEventListener('submit', function (e) { e.preventDefault(); sendMail(); });
+  mailInput.addEventListener('input', function () { letGo = false; mailInput.setAttribute('aria-invalid', 'false'); $('#mailStatus').textContent = ''; nextLabel(); });
+  $('#mailAgain').addEventListener('click', function () { mailDone(false); });
+  // Next: an address that was typed in is sent too, and the button says so. If that fails, the next click simply goes on.
+  $('#welcomeNext').addEventListener('click', function () {
+    if (mailForm.hidden || !mailInput.value.trim() || letGo) { closeWelcome(); return; }
+    sendMail().then(function (sent) {
+      if (sent) setTimeout(closeWelcome, reduced() ? 600 : 1100);
+      else { letGo = true; nextLabel(); }
+    });
+  });
+  $('#toMail').addEventListener('click', function () {
+    var box = $('#welcomeScroll');
+    box.scrollTo({ top: box.scrollTop + $('#welcomeMail').getBoundingClientRect().top - box.getBoundingClientRect().top - 12, behavior: reduced() ? 'auto' : 'smooth' });
+    mailInput.focus({ preventScroll: true });
+  });
+  // on phones the bar at the bottom offers the form as long as it isn't on the screen
+  function seeMail() {
+    var box = $('#welcomeScroll').getBoundingClientRect(), f = (mailForm.hidden ? $('#mailDone') : $('.w-field')).getBoundingClientRect();
+    welcome.classList.toggle('sees-mail', f.top < box.bottom - 30);
+  }
+  $('#welcomeScroll').addEventListener('scroll', seeMail, { passive: true });
+  $('#availBtn').addEventListener('click', function () { closeCard(); openWelcome(this); });
 
   /* ---------------- statuses (from the live list; status.json for what isn't in it, or when it can't be read) ---------------- */
   // In the live list: 0 available = "Fully booked", 1 to 3 = "Few left", 4 or more = "Available"; S-Park shows how many garages are free now.
@@ -132,13 +318,20 @@
   function loadStatuses() {
     var ids = Object.keys(D.properties);
     var file = getJSON('status.json').catch(function () { return null; /* unknown: show no status rather than a wrong one */ });
-    var live = window.LiveList
-      ? Promise.all(ids.map(function (id) { return window.LiveList.units(id); })).catch(function () { return []; })
-      : Promise.resolve([]);
+    var L = window.LiveList;
+    var live = L ? Promise.all(ids.map(function (id) { return L.units(id); })).catch(function () { return []; }) : Promise.resolve([]);
+    // the rest of the first screen: free parking and the price of a garage
+    if (L) {
+      L.load().then(function (list) { state.read = !!list; });
+      ids.forEach(function (id) {
+        L.parking(id).then(function (p) { state.parking[id] = p; });
+        if (D.properties[id].garagesFile) L.rates(id).then(function (r) { state.garagePrice = r.month || null; });
+      });
+    }
     return Promise.all([live, file]).then(function (r) {
       state.statuses = r[1];
       return Promise.all(ids.map(function (id, i) {
-        var units = r[0][i] || {}, codes = Object.keys(units), garages = D.properties[id].garagesFile;
+        var units = state.units[id] = r[0][i] || {}, codes = Object.keys(units), garages = D.properties[id].garagesFile;
         var open = codes.filter(function (c) { return units[c].status === 'available'; });
         if (codes.length) {
           if (garages) state.free[id] = open.filter(function (c) { return !units[c].availableFrom; }).length;   // free today
@@ -417,7 +610,7 @@
 
   /* ---------------- page ---------------- */
   function renderAll() {
-    renderLabels(); renderMarkers(); renderList();
+    renderLabels(); renderMarkers(); renderList(); renderWelcome(); nextLabel();
     if (state.open) openCard(state.open, false);
   }
   function onScroll() {
@@ -427,18 +620,19 @@
   var resizeRaf = 0;
   window.addEventListener('resize', function () {
     cancelAnimationFrame(resizeRaf);
-    resizeRaf = requestAnimationFrame(function () { layout(); onScroll(); });
+    resizeRaf = requestAnimationFrame(function () { layout(); onScroll(); seeMail(); });
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (gateOpen()) { if (gateReopened) closeGate(); return; }
+    if (welcomeOpen()) { closeWelcome(); return; }
     closeCard(true);
   });
   $('.brand').addEventListener('click', function () { closeCard(); });
 
   var revealed = false;
   function reveal() {
-    if (revealed || gateOpen()) return;
+    if (revealed || gateOpen() || welcomeOpen()) return;
     revealed = true;
     var go = function () { requestAnimationFrame(function () { body.classList.add('is-ready'); }); };
     if (mapImg.complete) go(); else { mapImg.addEventListener('load', go, { once: true }); setTimeout(go, 1500); }
@@ -456,10 +650,17 @@
     layout();
     renderMarkers();
     renderList();
+    renderWelcome();
     onScroll();
+    if (store.get('mail')) mailDone(true, true);
+    // Who comes back from one of the property pages goes straight to the map.
+    var fromHere = document.referrer.indexOf(location.origin + '/') === 0;
     if (!urlLang && !session.get('langChosen')) openGate(false);
-    else { root.classList.remove('gate-open'); reveal(); }
-    loadStatuses().then(function () { state.waiting = false; refreshStatuses(); layout(); });
+    else {
+      root.classList.remove('gate-open');
+      if (!session.get('welcome') && !fromHere) openWelcome($('#availBtn')); else reveal();
+    }
+    loadStatuses().then(loadFacts).then(function () { state.waiting = false; refreshStatuses(); renderWelcome(); seeMail(); layout(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { renderMarkers(); });
   }
   init();

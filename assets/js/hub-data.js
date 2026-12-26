@@ -8,6 +8,9 @@
 window.HUB = {
   map: { width: 5440, height: 3060, file: 'assets/map/hub-map' },
 
+  // Where the email addresses of the first screen go: the same Formspree form as the viewing requests.
+  mailEndpoint: 'https://formspree.io/f/xzegjjod',
+
   // Colours for each value allowed in status.json
   statusStyles: {
     'Available': 'available',
@@ -16,6 +19,9 @@ window.HUB = {
     'Fully booked': 'full'
   },
 
+  // units:   the place on the property's page with the table of its units; the first screen links to it.
+  //          Floors, sizes and bedrooms come from the data.js of that page.
+  // parking: show free parking spaces of this property on the first screen
   properties: {
     'lago-maggiore': {
       name: { nl: 'Residentie Lago Maggiore', fr: 'Résidence Lago Maggiore', en: 'Residence Lago Maggiore' },
@@ -25,7 +31,9 @@ window.HUB = {
       icon: 'assets/map/icon-lago-maggiore.webp',
       photo: 'assets/photos/lago-maggiore-960.webp',
       // our new site, in the same language
-      link: { internal: 'lago-maggiore/' }
+      link: { internal: 'lago-maggiore/' },
+      units: '#apartments',
+      parking: true
     },
     'lago-di-como': {
       name: { nl: 'Residentie Lago di Como', fr: 'Résidence Lago di Como', en: 'Residence Lago di Como' },
@@ -34,7 +42,9 @@ window.HUB = {
       address: { nl: 'Speiestraat 122, 8940 Wervik', fr: 'Speiestraat 122, 8940 Wervicq', en: 'Speiestraat 122, 8940 Wervik' },
       icon: 'assets/map/icon-lago-di-como.webp',
       photo: 'assets/photos/lago-di-como-960.webp',
-      link: { internal: 'lago-di-como/' }
+      link: { internal: 'lago-di-como/' },
+      units: '#apartments',
+      parking: true
     },
     'maison-blanche': {
       name: { nl: 'Residentie Maison Blanche', fr: 'Résidence Maison Blanche', en: 'Residence Maison Blanche' },
@@ -43,7 +53,9 @@ window.HUB = {
       address: { nl: 'Ten Brielensteenweg 58, 7780 Komen', fr: 'Chaussée de Ten-Brielen 58, 7780 Comines', en: 'Ten Brielensteenweg 58, 7780 Komen' },
       icon: 'assets/map/icon-maison-blanche.webp',
       photo: 'assets/photos/maison-blanche-960.webp',
-      link: { internal: 'maison-blanche/' }
+      link: { internal: 'maison-blanche/' },
+      units: '#apartments',
+      parking: true
     },
     'rond-point': {
       name: { nl: 'Residentie Rond-Point', fr: 'Résidence Rond-Point', en: 'Residence Rond-Point' },
@@ -52,7 +64,8 @@ window.HUB = {
       address: { nl: 'Ten Brielensteenweg 1, 7780 Komen', fr: 'Chaussée de Ten-Brielen 1, 7780 Comines', en: 'Ten Brielensteenweg 1, 7780 Komen' },
       icon: 'assets/map/icon-rond-point.webp',
       photo: 'assets/photos/rond-point-960.webp',
-      link: { internal: 'rond-point/' }
+      link: { internal: 'rond-point/' },
+      units: '#spaces'      // no `parking` here: nothing is said about parking at Rond-Point
     },
     's-park': {
       name: { nl: 'S-Park garagecomplex', fr: 'Complexe de garages S-Park', en: 'S-Park garage complex' },
