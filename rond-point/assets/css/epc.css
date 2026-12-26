@@ -1,0 +1,49 @@
+/* Energy certificates (EPC / PEB) in the table with the apartments. The same file on every page that uses it.
+   data-epc="flanders" or "wallonia" on the table's section picks the label colours of that region. */
+.epc { display: inline-block; text-align: left; white-space: nowrap; }
+.epc-values { display: flex; align-items: center; gap: 11px; }
+.epc-label { flex: none; min-width: 40px; height: 24px; padding: 0 15px 0 9px; font-size: 14px; font-weight: 500; line-height: 24px; color: #10160c; background: var(--l, #999); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%); }
+.epc-total { color: var(--muted); }
+.epc-cert { display: flex; gap: 10px; margin-top: 5px; font-size: 12px; color: var(--muted); }
+.epc-cert a { color: var(--gold-hi); font-size: 13px; }
+.epc-row { display: none; }
+.epc-note { max-width: 1480px; margin: 22px auto 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.epc-note strong { font-weight: 500; color: var(--ivory-2); }
+
+[data-epc] [data-label="A+"] { color: #fff; }
+[data-epc="flanders"] [data-label="A+"] { --l: #21853f; }
+[data-epc="flanders"] [data-label="A"] { --l: #51a547; }
+[data-epc="flanders"] [data-label="B"] { --l: #cad22d; }
+[data-epc="flanders"] [data-label="C"] { --l: #f0d500; }
+[data-epc="flanders"] [data-label="D"] { --l: #ffb849; }
+[data-epc="flanders"] [data-label="E"] { --l: #ff7f2f; }
+[data-epc="flanders"] [data-label="F"] { --l: #e33b3b; }
+[data-epc="wallonia"] [data-label="A++"] { --l: #29abe2; }
+[data-epc="wallonia"] [data-label="A+"] { --l: #228b37; }
+[data-epc="wallonia"] [data-label="A"] { --l: #4fb95f; }
+[data-epc="wallonia"] [data-label="B"] { --l: #63c544; }
+[data-epc="wallonia"] [data-label="C"] { --l: #bade26; }
+[data-epc="wallonia"] [data-label="D"] { --l: #dbe821; }
+[data-epc="wallonia"] [data-label="E"] { --l: #efb811; }
+[data-epc="wallonia"] [data-label="F"] { --l: #f78f27; }
+[data-epc="wallonia"] [data-label="G"] { --l: #ed1c24; }
+
+/* tablets and phones: a line of its own under each row */
+@media (max-width: 1279px) {
+  .units-table .c-epc { display: none; }
+  .epc-row { display: table-row; }
+  .units-table tbody tr.has-epc > * { border-bottom: 0; padding-bottom: 4px !important; }
+  .units-table tbody tr.epc-row > td { padding-top: 2px; padding-bottom: 16px; }
+  .epc-row .epc-name { display: inline-block; vertical-align: top; min-width: 42px; font-size: 12px; line-height: 24px; letter-spacing: 0.08em; color: var(--muted); }
+  .epc-row .epc { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; max-width: calc(100% - 46px); white-space: normal; }
+  .epc-row .epc-values, .epc-row .epc-cert { white-space: nowrap; margin-top: 0; line-height: 24px; }
+  .epc-row .epc-cert { align-items: baseline; }
+  .epc-row .epc-cert a { padding: 0 6px; margin: 0 -6px; }
+  .units-table tbody tr.epc-row[data-c] > td { box-shadow: inset 3px 0 0 0 var(--c); padding-left: 32px; }
+}
+@media (max-width: 600px) {
+  .units-table:not(.mb-table):not(.space-table) thead th { font-size: 10px; letter-spacing: 0.06em; }
+  .units-table:not(.mb-table):not(.space-table) th, .units-table:not(.mb-table):not(.space-table) td, .units-table:not(.mb-table):not(.space-table) tbody th { padding-left: 5px; padding-right: 5px; }
+  .units-table:not(.mb-table):not(.space-table) tbody th { font-size: 18px; }
+  .units-table:not(.mb-table):not(.space-table) .actions .btn { padding: 0 10px; margin-left: 0; letter-spacing: 0.1em; }
+}

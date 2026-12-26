@@ -52,6 +52,7 @@ window.LM_DATA = {
   // `interiors`: renders shown for it, the first one opens first. `note`: extra line in "Step inside".
   spaces: [
     { code: '2B', start: 'f2', size: 120, bedrooms: 3, interiors: ['I3', 'I6'],
+      epc: { label: 'B', score: 97, total: 16854, nr: '20231206012866', pdf: '2b.pdf' },
       zone: '561,732 712,798 697,506 1100,623 1429,627 1890,530 1892,503 1302,79 852,96 520,454 544,475', label: [1270, 505],
       rooms: {
         f2: [['kitchenDining', 30.6], ['living', 19.4], ['bedrooms2', [17.1, 14.9]], ['toiletLaundry']],
@@ -59,6 +60,7 @@ window.LM_DATA = {
         gf: [['hall', 11]]
       } },
     { code: '2A', start: 'f1', size: 121, bedrooms: 3, interiors: ['I2', 'I4', 'I5'],
+      epc: { label: 'B', score: 119, total: 18282, nr: '20231206012949', pdf: '2a.pdf' },
       zone: '712,798 1126,980 1408,986 1837,827 1821,1131 2033,935 2057,603 1843,719 1853,537 1429,627 1100,623 697,506', label: [1268, 947],
       rooms: {
         f1: [['bedrooms3', [18.8, 18.6, 13.3]], ['bathroom', 8.3]],

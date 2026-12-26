@@ -1156,9 +1156,21 @@
   });
 
   /* ---------------- the table: three spaces at a glance ---------------- */
+  // Energy: the label, the score, (in Wallonia) the total, the number of the certificate and its PDF.
+  // Wide screens show it in a column, smaller ones on a line of its own under the row.
+  function epcHtml(e, name) {
+    return '<span class="epc">' +
+      '<span class="epc-values"><span class="epc-label" data-label="' + esc(e.label) + '"><span class="sr-only">' + esc(t('epc.label')) + ' </span>' + esc(e.label) + '</span>' +
+      '<span class="epc-score">' + esc(t('epc.score', { n: num(e.score, 0) })) + '</span>' +
+      (e.total ? '<span class="epc-total">' + esc(t('epc.total', { n: num(e.total, 0) })) + '</span>' : '') + '</span>' +
+      '<span class="epc-cert"><span class="epc-nr">' + esc(t('epc.nr')) + ' ' + esc(e.nr) + '</span>' +
+      (e.pdf ? '<a href="epc/' + esc(e.pdf) + '" target="_blank" rel="noopener" aria-label="' + esc(t('epc.open', { name: name })) + '">PDF</a>' : '') + '</span></span>';
+  }
   function renderTable() {
     var anyStatus = D.spaces.some(function (s) { return statusOf(s.code); });
     var anyRent = D.spaces.some(function (s) { return state.availability[s.code] && state.availability[s.code].rent; });
+    var anyEpc = D.spaces.some(function (s) { return s.epc; });
+    var cols = 6 + (anyStatus ? 1 : 0) + (anyRent ? 1 : 0) + (anyEpc ? 1 : 0);
     // phones show the short column names; the full ones stay for screen readers
     var th2 = function (key) { return '<span class="th-long">' + esc(t(key)) + '</span><span class="th-short" aria-hidden="true">' + esc(t(key + '.short')) + '</span>'; };
     var html = '<table class="units-table space-table"><thead><tr>' +
@@ -1169,10 +1181,11 @@
       '<th scope="col" class="num">' + th2('spaces.col.size') + '</th>' +
       (anyStatus ? '<th scope="col">' + esc(t('spaces.col.status')) + '</th>' : '') +
       (anyRent ? '<th scope="col" class="num">' + esc(t('spaces.col.rent')) + '</th>' : '') +
+      (anyEpc ? '<th scope="col" class="c-epc">' + esc(t('epc.col')) + '</th>' : '') +
       '<th scope="col" class="actions"><span class="sr-only">' + esc(t('spaces.col.actions')) + '</span></th>' +
       '</tr></thead><tbody>' + D.spaces.map(function (s) {
         var c = s.code, a = state.availability[c] || {};
-        return '<tr data-row="' + c + '" data-c="' + c + '">' +
+        return '<tr data-row="' + c + '" data-c="' + c + '"' + (s.epc ? ' class="has-epc"' : '') + '>' +
           '<th scope="row" class="code">' + dot(c) + '<span>' + esc(spaceName(c)) + '<small>' + esc(spaceText(c, 'address')) + '<br>' + esc(spaceText(c, 'floors')) + '</small></span></th>' +
           '<td class="c-address">' + esc(spaceText(c, 'address')) + '</td>' +
           '<td class="c-floors">' + esc(spaceText(c, 'floors')) + '</td>' +
@@ -1180,8 +1193,10 @@
           '<td class="num">' + esc(aboutSize(s)) + '</td>' +
           (anyStatus ? '<td>' + statusChip(c) + '</td>' : '') +
           (anyRent ? '<td class="num">' + (a.rent ? esc(t('rent.month', { rent: num(a.rent, 0) })) : '') + '</td>' : '') +
+          (anyEpc ? '<td class="c-epc">' + (s.epc ? epcHtml(s.epc, spaceName(c)) : '<span aria-hidden="true">–</span><span class="sr-only">' + esc(t('epc.none')) + '</span>') + '</td>' : '') +
           '<td class="actions"><button type="button" class="btn btn-ghost explore-btn" data-show="' + c + '">' + esc(t('space.show')) + '</button>' +
-          '<button type="button" class="btn btn-outline" data-book data-space-book="' + c + '">' + esc(t('book.short')) + '</button></td></tr>';
+          '<button type="button" class="btn btn-outline" data-book data-space-book="' + c + '">' + esc(t('book.short')) + '</button></td></tr>' +
+          (s.epc ? '<tr class="epc-row" data-row="' + c + '" data-c="' + c + '"><td colspan="' + cols + '"><span class="epc-name">' + esc(t('epc.col')) + '</span>' + epcHtml(s.epc, spaceName(c)) + '</td></tr>' : '');
       }).join('') + '</tbody></table>';
     $('#spaceTable').innerHTML = html;
   }

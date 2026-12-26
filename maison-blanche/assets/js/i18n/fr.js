@@ -133,6 +133,14 @@ window.LM_I18N.fr = {
   'apts.col.rent': 'Loyer',
   'apts.col.plan': 'Plan',
   'apts.col.actions': 'Actions',
+  // energy certificates
+  'epc.col': 'PEB',
+  'epc.label': 'Classe énergétique',
+  'epc.score': '{n} kWh/m²',
+  'epc.total': '{n} kWh/an',
+  'epc.nr': 'N°',
+  'epc.open': 'Certificat énergétique de {name} (PDF)',
+  'epc.note': '<strong>PEB</strong> = performance énergétique du bâtiment. Le score est la consommation d’énergie calculée par m² et par an, suivie du total par an : plus il est bas, plus le logement est économe. La classe A++ est la meilleure, G la moins bonne.',
   'apts.floorplans': 'Plans d’étage',
   'apts.noTerrace': 'Pas de terrasse',
 

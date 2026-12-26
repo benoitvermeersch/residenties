@@ -962,16 +962,28 @@
   });
 
   /* ---------------- apartments table ---------------- */
+  // Energy: the label, the score, (in Wallonia) the total, the number of the certificate and its PDF.
+  // Wide screens show it in a column, smaller ones on a line of its own under the row.
+  function epcHtml(e, name) {
+    return '<span class="epc">' +
+      '<span class="epc-values"><span class="epc-label" data-label="' + esc(e.label) + '"><span class="sr-only">' + esc(t('epc.label')) + ' </span>' + esc(e.label) + '</span>' +
+      '<span class="epc-score">' + esc(t('epc.score', { n: num(e.score, 0) })) + '</span>' +
+      (e.total ? '<span class="epc-total">' + esc(t('epc.total', { n: num(e.total, 0) })) + '</span>' : '') + '</span>' +
+      '<span class="epc-cert"><span class="epc-nr">' + esc(t('epc.nr')) + ' ' + esc(e.nr) + '</span>' +
+      (e.pdf ? '<a href="epc/' + esc(e.pdf) + '" target="_blank" rel="noopener" aria-label="' + esc(t('epc.open', { name: name })) + '">PDF</a>' : '') + '</span></span>';
+  }
   function renderTable() {
     var anyStatus = D.units.some(function (u) { return statusOf(u.code); });
     var anyRent = D.units.some(function (u) { return state.availability[u.code] && state.availability[u.code].rent; });
-    var cols = 5 + (anyStatus ? 1 : 0) + (anyRent ? 1 : 0);
+    var anyEpc = D.units.some(function (u) { return u.epc; });
+    var cols = 5 + (anyStatus ? 1 : 0) + (anyRent ? 1 : 0) + (anyEpc ? 1 : 0);
     var html = '<table class="units-table"><thead><tr>' +
       '<th scope="col">' + esc(t('apts.col.unit')) + '</th>' +
       '<th scope="col" class="c-side">' + esc(t('apts.col.side')) + '</th>' +
       '<th scope="col" class="num">' + esc(t('apts.col.size')) + '</th>' +
       (anyStatus ? '<th scope="col">' + esc(t('apts.col.status')) + '</th>' : '') +
       (anyRent ? '<th scope="col" class="num">' + esc(t('apts.col.rent')) + '</th>' : '') +
+      (anyEpc ? '<th scope="col" class="c-epc">' + esc(t('epc.col')) + '</th>' : '') +
       '<th scope="col">' + esc(t('apts.col.plan')) + '</th>' +
       '<th scope="col" class="actions"><span class="sr-only">' + esc(t('apts.col.actions')) + '</span></th>' +
       '</tr></thead><tbody>';
@@ -980,16 +992,18 @@
       html += '<tr class="group"><td colspan="' + cols + '">' + esc(floorName(f.id)) + '</td></tr>';
       units.forEach(function (u) {
         var a = state.availability[u.code] || {};
-        html += '<tr>' +
+        html += '<tr' + (u.epc ? ' class="has-epc"' : '') + '>' +
           '<th scope="row" class="code">' + esc(unitCode(u)) + '</th>' +
           '<td class="c-side">' + esc(sideLabel(u)) + '</td>' +
           '<td class="num">' + fmtSize(u.size) + '</td>' +
           (anyStatus ? '<td>' + statusChip(u.code) + '</td>' : '') +
           (anyRent ? '<td class="num">' + (a.rent ? esc(t('rent.month', { rent: num(a.rent, 0) })) : '') + '</td>' : '') +
+          (anyEpc ? '<td class="c-epc">' + (u.epc ? epcHtml(u.epc, unitCode(u)) : '') + '</td>' : '') +
           '<td><a href="pdf/' + esc(u.pdf) + '" target="_blank" rel="noopener">PDF</a></td>' +
           '<td class="actions"><button type="button" class="btn btn-ghost explore-btn" data-show="' + esc(u.code) + '">' + esc(t('unit.explore')) + '</button>' +
           '<button type="button" class="btn btn-outline" data-book data-unit="' + esc(u.code) + '">' + esc(t('book.short')) + '</button></td>' +
-          '</tr>';
+          '</tr>' +
+          (u.epc ? '<tr class="epc-row"><td colspan="' + cols + '"><span class="epc-name">' + esc(t('epc.col')) + '</span>' + epcHtml(u.epc, unitCode(u)) + '</td></tr>' : '');
       });
     });
     html += '</tbody></table>';

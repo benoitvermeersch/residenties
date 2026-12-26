@@ -25,6 +25,7 @@
 <link rel="preload" href="assets/img/sunset/E2-hero-frame-2560.webp" as="image" media="(min-width: 1000px)">
 <link rel="preload" href="assets/img/sunset/E2-hero-frame-1280.webp" as="image" media="(max-width: 999px)">
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/epc.css">
 </head>
 <body class="mode-street">
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -235,10 +236,11 @@
       <h2 data-i18n="apts.title">Every apartment at a glance</h2>
       <p data-i18n="apts.intro">Sizes as listed by the rental office. Click an apartment to see it on the building, or download its plan.</p>
     </div>
-    <div class="table-wrap" id="unitTable">
+    <div class="table-wrap" id="unitTable" data-epc="flanders">
       <noscript><p>Please contact us at cv@groupverman.com or +32 479 30 60 00 for the list of apartments.</p></noscript>
     </div>
     <p class="floorplans" id="floorPlans"></p>
+    <p class="epc-note" data-i18n-html="epc.note"></p>
   </section>
 
   <section class="section location" id="location">

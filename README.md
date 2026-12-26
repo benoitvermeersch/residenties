@@ -209,6 +209,18 @@ Everything is inside `rond-point/`. It is built on the Lago di Como page: the sa
 
 **Viewing requests** go to Formspree (`formEndpoint` in `config.js`) with a hidden `property: Rond-Point`, a subject in the visitor's language ("Viewing request – Rond-Point", "Aanvraag bezoek – Rond-Point" or "Demande de visite – Rond-Point"), the visitor's `language` and the chosen `space`.
 
+## Energy certificates (EPC / PEB)
+
+Lago Maggiore, Maison Blanche and Rond-Point show the energy certificate of each home in the table with all apartments. Lago di Como has none yet, and neither does the commercial space of Rond-Point (it shows a dash).
+
+| | Shown | Where it comes from |
+| --- | --- | --- |
+| Flanders: Lago Maggiore | label, score in kWh/m², certificate number, PDF | the certificates of September 2026, valid until September 2036 |
+| Wallonia: Maison Blanche | label, score in kWh/m², total in kWh per year, certificate number, PDF | the certificates of 25 April 2023, valid until 25 April 2033 |
+| Wallonia: Rond-Point | the same | the certificates of 6 December 2023, valid until 6 December 2033 |
+
+To change one, open `assets/js/data.js` of that page and edit the `epc` line of the apartment; put the new PDF in the page's `epc/` folder. Without an `epc` line nothing is shown. The label colours are in `assets/css/epc.css`, the texts are the `epc.…` keys in `assets/js/i18n/`. Copy all values exactly from the certificate.
+
 ## Publishing
 
 Commit and push. In GitHub: Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`. The hub is then the home page, the Lago Maggiore site lives at `/lago-maggiore/`, Lago di Como at `/lago-di-como/`, Maison Blanche at `/maison-blanche/`, Rond-Point at `/rond-point/` and S-Park at `/s-park/`.

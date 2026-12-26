@@ -134,6 +134,14 @@ window.LM_I18N.en = {
   'apts.col.rent': 'Rent',
   'apts.col.plan': 'Plan',
   'apts.col.actions': 'Actions',
+  // energy certificates
+  'epc.col': 'EPC',
+  'epc.label': 'Energy label',
+  'epc.score': '{n} kWh/m²',
+  'epc.total': '{n} kWh/year',
+  'epc.nr': 'No.',
+  'epc.open': 'Energy certificate of {name} (PDF)',
+  'epc.note': '<strong>EPC</strong> = energy performance certificate, called PEB in Wallonia. The score is the calculated energy use per m² per year, followed by the total per year: the lower, the more efficient. Label A++ is the best, G the worst.',
   'apts.floorplans': 'Whole-floor plans',
   'apts.noTerrace': 'No terrace',
 

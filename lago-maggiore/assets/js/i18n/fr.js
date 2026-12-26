@@ -132,6 +132,13 @@ window.LM_I18N.fr = {
   'apts.col.rent': 'Loyer',
   'apts.col.plan': 'Plan',
   'apts.col.actions': 'Actions',
+  // energy certificates
+  'epc.col': 'PEB',
+  'epc.label': 'Classe énergétique',
+  'epc.score': '{n} kWh/m²',
+  'epc.nr': 'N°',
+  'epc.open': 'Certificat énergétique de {name} (PDF)',
+  'epc.note': '<strong>PEB</strong> = performance énergétique du bâtiment (EPC en Flandre). Le score est la consommation d’énergie calculée par m² et par an : plus il est bas, plus le logement est économe. La classe A+ est la meilleure, F la moins bonne.',
   'apts.floorplans': 'Plans d’étage',
 
   'loc.eyebrow': 'Situation',

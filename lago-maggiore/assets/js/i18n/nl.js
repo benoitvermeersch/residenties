@@ -132,6 +132,13 @@ window.LM_I18N.nl = {
   'apts.col.rent': 'Huurprijs',
   'apts.col.plan': 'Plan',
   'apts.col.actions': 'Acties',
+  // energy certificates
+  'epc.col': 'EPC',
+  'epc.label': 'Energielabel',
+  'epc.score': '{n} kWh/m²',
+  'epc.nr': 'Nr.',
+  'epc.open': 'Energiecertificaat van {name} (PDF)',
+  'epc.note': '<strong>EPC</strong> = energieprestatiecertificaat. De score is het berekende energieverbruik per m² en per jaar: hoe lager, hoe zuiniger. Label A+ is het beste, F het slechtste.',
   'apts.floorplans': 'Verdiepingsplannen',
 
   'loc.eyebrow': 'Ligging',

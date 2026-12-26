@@ -133,6 +133,13 @@ window.LM_I18N.en = {
   'apts.col.rent': 'Rent',
   'apts.col.plan': 'Plan',
   'apts.col.actions': 'Actions',
+  // energy certificates
+  'epc.col': 'EPC',
+  'epc.label': 'Energy label',
+  'epc.score': '{n} kWh/m²',
+  'epc.nr': 'No.',
+  'epc.open': 'Energy certificate of {name} (PDF)',
+  'epc.note': '<strong>EPC</strong> = energy performance certificate. The score is the calculated energy use per m² per year: the lower, the more efficient. Label A+ is the best, F the worst.',
   'apts.floorplans': 'Whole-floor plans',
 
   'loc.eyebrow': 'Location',
