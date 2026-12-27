@@ -22,7 +22,8 @@
   } catch (e) { /* storage blocked: app.js decides */ }
 </script>
 <link rel="preload" href="assets/fonts/arimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/s-park.css?v=2">
+<link rel="stylesheet" href="assets/css/s-park.css?v=3">
+<link rel="stylesheet" href="../assets/css/visit-form.css">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -298,9 +299,16 @@
       <label for="f-garage" data-i18n="form.garage">Preferred garage</label>
       <select id="f-garage" name="garage"><option value="No preference">No preference</option></select>
     </div>
+    <fieldset class="moments" id="f-moments">
+      <legend><span data-i18n="form.moments">When can you come?</span> <span class="req" data-i18n="form.required">required</span></legend>
+      <p class="moments-help" data-i18n="form.moments.help">Please give 3 moments (at least 1).</p>
+      <div class="moment"><span aria-hidden="true">1</span><select id="f-day1" autocomplete="off"></select><select id="f-part1" autocomplete="off"></select></div>
+      <div class="moment"><span aria-hidden="true">2</span><select id="f-day2" autocomplete="off"></select><select id="f-part2" autocomplete="off"></select></div>
+      <div class="moment"><span aria-hidden="true">3</span><select id="f-day3" autocomplete="off"></select><select id="f-part3" autocomplete="off"></select></div>
+    </fieldset>
     <div class="field">
-      <label for="f-message" data-i18n="form.message">Message</label>
-      <textarea id="f-message" name="message" rows="4" placeholder="Preferred days or times, questions…" data-i18n-placeholder="form.message.placeholder"></textarea>
+      <label for="f-motivation" data-i18n="form.motivation">Motivation</label>
+      <textarea id="f-motivation" name="motivation" rows="3" maxlength="2000" data-i18n-placeholder="form.motivation.placeholder" placeholder="Why would you like to rent a garage? You can ask a question here too."></textarea>
     </div>
     <input type="hidden" name="property" value="S-Park">
     <input type="hidden" name="_subject" value="Viewing request – S-Park">
@@ -320,13 +328,14 @@
   </div>
 </dialog>
 
-<script src="../assets/js/live-list.js?v=2"></script>
+<script src="../assets/js/live-list.js?v=3"></script>
 <script src="assets/js/config.js?v=2"></script>
-<script src="assets/js/i18n/nl.js?v=2"></script>
-<script src="assets/js/i18n/fr.js?v=2"></script>
-<script src="assets/js/i18n/en.js?v=2"></script>
-<script src="../assets/js/privacy.js"></script>
+<script src="assets/js/i18n/nl.js?v=3"></script>
+<script src="assets/js/i18n/fr.js?v=3"></script>
+<script src="assets/js/i18n/en.js?v=3"></script>
+<script src="../assets/js/privacy.js?v=2"></script>
+<script src="../assets/js/visit-form.js"></script>
 <script src="assets/js/garage-shapes.js"></script>
-<script src="assets/js/app.js?v=2"></script>
+<script src="assets/js/app.js?v=3"></script>
 </body>
 </html>

@@ -1,0 +1,21 @@
+/* The viewing request on the five property pages: moments, adults and children (see ../js/visit-form.js) */
+.visit-row { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.visit-row > .field:first-child:last-child { grid-column: 1 / -1; }
+.visit-row:has(.visit-people[hidden]) > .field:first-child { grid-column: 1 / -1; }
+.field[hidden] { display: none; }
+.moments { margin: 2px 0 18px; padding: 0; border: 0; min-width: 0; }
+.moments legend { padding: 0; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.moments .req { color: var(--gold); letter-spacing: 0.1em; text-transform: none; font-size: 11px; }
+.moments-help { margin: 5px 0 9px; font-size: 14px; line-height: 1.45; color: var(--ivory-2); }
+.moment { display: grid; grid-template-columns: 12px minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; gap: 8px; }
+.moment + .moment { margin-top: 8px; }
+.moment > span { font-size: 13px; color: var(--muted); }
+.moments select { width: 100%; background: var(--ink); border: 1px solid rgba(243, 237, 227, 0.28); color: var(--ivory); font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 0; min-height: 46px; text-overflow: ellipsis; }
+.moments select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.moments [aria-invalid="true"] { border-color: #E08A75; }
+.booking .field textarea { min-height: 84px; }
+.booking .privacy { max-width: 330px; }
+@media (max-width: 760px) {
+  .visit-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+  .visit-row > .field:first-child { grid-column: 1 / -1; }
+}

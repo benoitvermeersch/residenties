@@ -53,8 +53,9 @@ A link with `?lang=nl`, `?lang=fr` or `?lang=en` opens any page straight in that
 A visitor chooses a language, then sees **what is available** (left, on phones above) with a form for their **email address** beside it, and goes on to the map with the button at the bottom. The email address is never required. The screen shows once per visit; the button **Available** at the top of the map opens it again ("Notify me" when nothing is available). Who comes back from a property page goes straight to the map.
 
 - **The list** is filled in by the live list, see below: apartments and spaces that are `available` (now or from a later date), free garages, and free parking spaces (not at Rond-Point). Soonest first. Each line opens the property's page, at the table with its units. Floor, bedrooms and size come from the `data.js` of that page. What is let or in option isn't on it. When the list can't be read, the screen says so and shows no prices.
+- **What people can add:** what they are looking for, and in a few words their situation (`m-situation`: house sold, moving for work). Neither is required.
 - **The email addresses** go to the script behind the live list, see "The forms and the emails". When it worked, the visitor reads "One more click": they have to confirm their address through the link in an email.
-- An address that is typed in but not sent yet goes along when the visitor clicks on to the map; the button then says "Send and continue to the map". The screen then stays, so that they can read what to do; the next click opens the map.
+- An address that is typed in but not sent yet goes along when the visitor clicks on to the map; the button then says "Send and continue to the map". With only the situation filled in, the visitor is asked for the address once. The screen then stays, so that they can read what to do; the next click opens the map.
 - The browser only remembers that an address was left (`sent`) or confirmed (`on`), never the address itself. The next visit then shows "One more click" or "You're on the list" instead of the form.
 - All texts are the keys `welcome.…`, `mail.…`, `unit.…` and `garage.…` in `assets/js/hub-i18n.js`.
 
@@ -64,11 +65,14 @@ A visitor chooses a language, then sees **what is available** (left, on phones a
 
 | What | Fields |
 | --- | --- |
-| Email form on the first screen | `action=subscribe`, `email`, `lang`, `want` ("Apartment, Garage", or empty), `_gotcha` |
+| Email form on the first screen | `action=subscribe`, `email`, `lang`, `want` ("Apartment, Garage", or empty), `situation` (free text, or empty), `_gotcha` |
 | Link in the emails, after a click | `action=confirm` or `action=stop`, `t` (the code) |
-| Viewing request on the five pages | `action=visit`, `property` (the folder name), `unit` (the code of `data.js`: `1.04`, `17/GV01`, `2B`; garages as on the page: `S3/12`; empty for no preference), `name`, `email`, `phone`, `message`, `lang`, `_gotcha`, and `news=1` when the box "Email me when something opens up" is ticked |
+| Viewing request on the five pages | `action=visit`, `property` (the folder name), `unit` (the code of `data.js`: `1.04`, `17/GV01`, `2B`; garages as on the page: `S3/12`; empty for no preference), `name`, `email`, `phone`, `motivation`, `moment1` to `moment3` (`2026-12-28 morning`; also `afternoon`, `evening` or `any`), `adults`, `children`, `message` (all of these again in one Dutch text), `lang`, `_gotcha`, and `news=1` when the box "Email me when something opens up" is ticked |
 
 `_gotcha` is a field that people don't see; only robots fill it in.
+
+- **The office gets an email for every viewing request and every sign-up**, with a copy to the owner. Both addresses are in the script and its sheet, not on the website. A sign-up is mailed straight away, so also when the visitor doesn't confirm it afterwards.
+- **The viewing form** is the same on the five pages. Name, email, phone and one moment are required; it asks for three moments, the number of adults and children, and a motivation. S-Park and the commercial space of Rond-Point don't ask for adults and children. The moments, the numbers and their texts in three languages are in `assets/js/visit-form.js` and `assets/css/visit-form.css`; the example in the motivation box is `form.motivation.placeholder` in `assets/js/i18n/` of each page. Visitors choose from the next 42 days (`DAYS`).
 
 - **The links in the emails** are `https://lysliving.be/?lang=nl&mail=confirm&t=CODE` and `https://lysliving.be/?lang=nl&mail=stop&t=CODE` (also `fr` and `en`). They open a small window on the hub. Nothing is sent before the visitor clicks the button, because mail programs open links by themselves. The texts are the keys `link.…` and `mail.on.…` in `assets/js/hub-i18n.js`.
 - **Formspree is only the backup for viewing requests.** When the script doesn't answer, or answers `busy` or `server`, the same request goes to `formEndpoint` in the `config.js` of the page. Only when that fails too does the visitor see an error. Email addresses of the first screen never go to Formspree.
@@ -91,11 +95,15 @@ How it works:
 - `rates` → `s-park` → `month` is the price of a garage, everywhere on the S-Park page.
 - **When the list can't be read**, the property pages show no prices and no statuses at all, S-Park shows every garage as rented with the price in its `config.js`, and the hub uses `status.json`.
 
-**On the hub** the list decides the status of each property: 0 units available = "Fully booked", 1 to 3 = "Few left", 4 or more = "Available". Rented units and units in option don't count; a unit that is available from a later date does. For S-Park the hub shows how many garages are free today ("3 garages free").
+**On the hub** the list decides the status of each property: 1 to 3 green units = "Few left", 4 or more = "Available" (both with a green dot), only units that come free later = "Available later" (amber), none = "Fully booked" (grey). Rented units and units in option don't count. For S-Park the hub shows how many garages are green ("3 garages free").
+
+**Green, amber, grey.** The same on every page. **Green** = free now, or within three months: from three months before the date in the list, a unit is shown as free, with its date. **Amber** = free on a day further away, or in option. **Grey** = let. The three months are `GREEN_FROM` in `assets/js/live-list.js`; it gives every unit a `green` that is true or false.
+
+**Green labels on the buildings.** On Lago Maggiore, Lago di Como and Maison Blanche a floor with something green carries a small green label ("17/GV01 free", or "2 free"). It stands at the apartment, or at the edge of the building with the name of the side when the apartment is on the side you don't see. A click opens the floor, where the free apartments are green and carry their name. How far to the right an apartment is on the hero picture is `hero` in `data.js`. The same floors have a green dot in the tabs and the floor picker. At Rond-Point the space itself turns green, in place of its own colour. The code is under "green labels on the building" in each `app.js`, the styling in `assets/css/live-list.css`.
 
 ### The fallback: `status.json`
 
-One status per property, used for a property that isn't in the list (Rond-Point, for now) and for all of them when the list can't be read. A property without a line here then shows no status:
+One status per property, used for a property that isn't in the list and for all of them when the list can't be read. A property without a line here then shows no status:
 
 ```json
 {
@@ -107,7 +115,7 @@ One status per property, used for a property that isn't in the list (Rond-Point,
 }
 ```
 
-Allowed values: `"Available"` (green), `"Few left"` (amber), `"Fully booked"` (grey) and `"Garages available"` (green). The hub reads the file each time it opens and translates the value into the visitor's language. Keep the keys exactly as they are.
+Allowed values: `"Available"`, `"Few left"` and `"Garages available"` (green), `"Available later"` (amber) and `"Fully booked"` (grey). The hub reads the file each time it opens and translates the value into the visitor's language. Keep the keys exactly as they are.
 
 For S-Park the hub then looks at `s-park/garages.json`, where every garage is rented; its line in `status.json` is only used if that file can't be read either.
 
@@ -123,7 +131,8 @@ For S-Park the hub then looks at `s-park/garages.json`, where every garage is re
 | `assets/js/hub-i18n.js` | All hub text in Dutch, French and English |
 | `assets/js/hub.js` | Language screen, first screen (available + email), the window behind the links in the emails, map, markers, cards |
 | `assets/css/hub.css` | Styling (same look as the Lago Maggiore site) |
-| `assets/css/live-list.css` | Styling of statuses, rents, the checkbox in the form and the privacy text on the four residences (shared) |
+| `assets/js/visit-form.js`, `assets/css/visit-form.css` | Moments, adults and children in the viewing form of the five pages (shared) |
+| `assets/css/live-list.css` | Styling of statuses, rents, the green labels, the checkbox in the form and the privacy text on the four residences (shared) |
 | `assets/map/` | The map (`hub-map-*.webp`, 3 sizes), the five building icons cut out of their background (`icon-*.webp`), and the share image (`og.jpg`) |
 | `assets/img/` | The LysLiving logo and the tab icon |
 | `assets/photos/` | Photos on the cards |
@@ -175,11 +184,11 @@ Everything is inside `s-park/`.
 | `assets/img/` | Stills as WebP, the logo (`logo.svg`, from L2), the tab icon, share image (`og.jpg`). `map-poster-*` is A2 lined up exactly with the hero video |
 | `assets/video/` | V1 (hero loop) and V2–V6 (journey), each at 1080p and 720p, all under 25 MB |
 
-**Availability and price** come from the live list. A garage that is `available` without a date is free (green on the map, listed under "Free now", opens the viewing form). One that is `available` from a later day still shows as rented, with "Free from 1 April 2027" when someone points at it. Everything else is rented (grey). In the texts, `{p}` stands for the price in the list; don't type an amount there. Rows and numbers follow the plan: S1/0–19, S2/1–19, S3/1–19, S4/1–17 (`S1/B0` to `S4/B17` in the list). The page never shows tenant names or payment information.
+**Availability and price** come from the live list. A garage that is `available` now or within three months is green on the map, listed under "Free" (with its date, if it has one) and opens the viewing form. One that is `available` from a day further away still shows as rented, with "Free from 1 April 2027" when someone points at it. Everything else is rented (grey). In the texts, `{p}` stands for the price in the list; don't type an amount there. Rows and numbers follow the plan: S1/0–19, S2/1–19, S3/1–19, S4/1–17 (`S1/B0` to `S4/B17` in the list). The page never shows tenant names or payment information.
 
 `s-park/garages.json` and `price` in `config.js` are only the fallback when the list can't be read. Leave every garage there on `"rented"`.
 
-**Viewing requests** go to the script behind the live list, see "The forms and the emails". Only when that doesn't work do they go to Formspree (`formEndpoint` in `config.js`), with the fields name, email, phone, garage, message, a hidden `property: S-Park`, a subject in the visitor's language ("Viewing request – S-Park") and the visitor's `language`. The form is the same as on the residences, with the preferred garage in place of the preferred apartment.
+**Viewing requests** go to the script behind the live list, see "The forms and the emails". Only when that doesn't work do they go to Formspree (`formEndpoint` in `config.js`), with the fields name, email, phone, garage, motivation, moments, a hidden `property: S-Park`, a subject in the visitor's language ("Viewing request – S-Park") and the visitor's `language`. The form is the same as on the residences, with the preferred garage in place of the preferred apartment.
 
 **On wide screens** the map lies on top of the first frame of V2: the first bit of scrolling fades the garages, the panel and the loop away and carries straight on into the aerial video. On phones the map stays a section of its own, and V2 is already rising as the journey slides in under it.
 
@@ -234,14 +243,14 @@ Everything is inside `lago-di-como/`. It is built on the Maison Blanche page: th
 
 Everything is inside `rond-point/`. It is built on the Lago di Como page: the same `site.css`, header, language screen, picker, "Step inside" viewer, table, booking window and footer. `assets/css/rond-point.css` only adds what the shared `site.css` does not have.
 
-**One house, three spaces.** Triplex 2B, Duplex 2A and Commercial space 1 fit into each other: on the ground floor there is a part of all three. So visitors choose a **space**, never a floor. Each space has its own colour everywhere on the page (house, cards, tabs, plans, table, scroll journey): 2B `#8FB3D1`, 2A `#A9BE8C`, 1 `#DB9A78`. They are set once, at the top of `rond-point.css`, and only used for lines, dots, soft fills and small labels.
+**One house, three spaces.** Triplex 2B, Duplex 2A and Commercial space 1 fit into each other: on the ground floor there is a part of all three. So visitors choose a **space**, never a floor. Each space has its own colour everywhere on the page (house, cards, tabs, plans, table, scroll journey): 2B `#8FB3D1`, 2A `#BFA3D6`, 1 `#DB9A78`. They are set once, at the top of `rond-point.css`, and only used for lines, dots, soft fills and small labels. None of them is green: a space that is free turns green.
 
 | Path | What it is |
 | --- | --- |
 | `index.html` | The page (English text in the HTML, replaced by the chosen language) |
 | `assets/js/config.js` | Settings: languages and the language screen, form address, contact details |
 | `assets/js/data.js` | The three spaces (shape and label on the hero picture, size, bedrooms, rooms per floor, interiors), the three plans (shapes, labels, picture buttons, entrances), the marks on the doors, and the order of the scroll journey |
-| `assets/js/availability.js` | Takes this property's part of the live list, keyed by space (`'2B'`, `'2A'` and `'1'`). Rond-Point isn't in the list yet, so nothing about availability or rent is shown |
+| `assets/js/availability.js` | Takes this property's part of the live list, keyed by space (`'2B'`, `'2A'` and `'1'`). |
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Comines, Chaussée de Ten-Brielen and Avenue des Châteaux |
 | `assets/js/app.js` | Hero with the three spaces, fly-ins, plans with floor switch and 3D drawing, space card, interiors, scroll journey with the space label, door marks, table, booking form |
 | `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096; `A1-location` is a crop of A1, `C0-`, `C1-` and `C2-stack` are the crops for the 3D drawing). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |

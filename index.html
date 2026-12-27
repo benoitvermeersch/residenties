@@ -23,7 +23,7 @@
   } catch (e) { /* storage blocked: hub.js decides */ }
 </script>
 <link rel="preload" href="assets/fonts/arimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/hub.css?v=3">
+<link rel="stylesheet" href="assets/css/hub.css?v=4">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -94,10 +94,14 @@
             <label><input type="checkbox" name="want" value="Garage"><span data-i18n="mail.want.garage">Garage</span></label>
             <label><input type="checkbox" name="want" value="Commercial space"><span data-i18n="mail.want.shop">Commercial space</span></label>
           </fieldset>
+          <div class="w-field w-situation">
+            <label for="m-situation" data-i18n="mail.situation">Your situation (optional)</label>
+            <textarea id="m-situation" name="situation" rows="2" maxlength="1000" data-i18n-placeholder="mail.situation.placeholder" placeholder="For example: house sold, moving for work"></textarea>
+          </div>
           <div class="hp" aria-hidden="true"><label for="m-gotcha" data-i18n="mail.leaveEmpty">Leave this empty</label><input id="m-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
           <button type="submit" class="btn btn-gold" id="mailSend" data-i18n="mail.send">Keep me informed</button>
           <p class="w-status" id="mailStatus" role="status"></p>
-          <p class="w-privacy" data-i18n="mail.privacy">We use your address only for these emails. You can unsubscribe in every email.</p>
+          <p class="w-privacy" data-i18n="mail.privacy">We use your details only to find something that suits you. You can unsubscribe in every email.</p>
         </form>
         <div class="w-done" id="mailDone" hidden>
           <p class="eyebrow" data-i18n="mail.eyebrow">Stay informed</p>
@@ -157,7 +161,7 @@
     <p class="hub-hint" id="hubHint" data-i18n="hero.hint">Click a building</p>
     <ul class="legend" id="legend" aria-label="Availability" data-i18n-aria="legend.label">
       <li><span class="dot available"></span><span data-i18n="status.available">Available</span></li>
-      <li><span class="dot few"></span><span data-i18n="status.few">Few left</span></li>
+      <li><span class="dot later"></span><span data-i18n="status.later">Available later</span></li>
       <li><span class="dot full"></span><span data-i18n="status.full">Fully booked</span></li>
     </ul>
 
@@ -182,10 +186,10 @@
   </details>
 </footer>
 
-<script src="assets/js/live-list.js?v=2"></script>
-<script src="assets/js/hub-data.js?v=3"></script>
-<script src="assets/js/hub-i18n.js?v=3"></script>
-<script src="assets/js/privacy.js"></script>
-<script src="assets/js/hub.js?v=3"></script>
+<script src="assets/js/live-list.js?v=3"></script>
+<script src="assets/js/hub-data.js?v=4"></script>
+<script src="assets/js/hub-i18n.js?v=4"></script>
+<script src="assets/js/privacy.js?v=2"></script>
+<script src="assets/js/hub.js?v=4"></script>
 </body>
 </html>

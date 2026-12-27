@@ -1,4 +1,32 @@
 /* What the live list adds to the residence pages: status and rent in the table, and the price of parking. */
+/* green = free now or within three months, amber = free on a day further away */
+:root { --free: #86E3A3; --free-rgb: 88, 208, 128; }
+.status-chip.status-available { color: var(--free); }
+.status-chip.status-later { color: #EBC66F; }
+.free-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--free); box-shadow: 0 0 0 3px rgba(var(--free-rgb), 0.28), 0 0 10px 2px rgba(var(--free-rgb), 0.8); }
+/* the labels on the building */
+.free-tags { position: absolute; inset: 0; z-index: 4; pointer-events: none; transition: opacity .4s; }
+body:not(.mode-street) .free-tags { display: none; }
+body.is-away .free-tags { opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+.free-tag { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 9px; min-height: 30px; padding: 0 13px 0 11px; border: 1px solid var(--free); border-radius: 99px; background: rgba(16, 58, 34, 0.92); color: #F0FFF4; font-family: var(--sans); font-size: 13.5px; line-height: 1; white-space: nowrap; box-shadow: 0 3px 18px rgba(0, 0, 0, 0.45), 0 0 22px rgba(var(--free-rgb), 0.35); cursor: pointer; pointer-events: auto; animation: tagIn .5s ease both; transition: background .25s, box-shadow .25s; }
+.free-tag::after { content: ''; position: absolute; inset: -8px -4px; }
+.free-tag:hover, .free-tag:focus-visible { background: rgba(26, 92, 52, 0.97); box-shadow: 0 3px 18px rgba(0, 0, 0, 0.45), 0 0 30px rgba(var(--free-rgb), 0.6); }
+@keyframes tagIn { from { opacity: 0; } }
+/* the free apartments on the floor plan */
+.unit-shapes .unit.status-available polygon { fill: rgba(var(--free-rgb), 0.26); stroke: var(--free); stroke-width: 3; }
+.unit-shapes .unit.status-available:hover polygon { fill: rgba(var(--free-rgb), 0.36); }
+.unit-shapes .unit.status-available.is-active polygon, .unit-shapes .unit.status-available:focus-visible polygon { fill: rgba(var(--free-rgb), 0.3); stroke: #D6FFE0; stroke-width: 4; mix-blend-mode: normal; }
+.unit-shapes .unit.status-later polygon { stroke: #EBC66F; }
+.unit-tags { position: absolute; pointer-events: none; z-index: 2; transition: left .5s var(--ease); }
+body:not(.mode-floor) .unit-tags { display: none; }
+.unit-tag { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 8px; min-height: 27px; padding: 0 12px 0 10px; border: 1px solid var(--free); border-radius: 99px; background: rgba(16, 58, 34, 0.92); color: #F0FFF4; font-size: 13px; line-height: 1; white-space: nowrap; animation: tagIn .5s .3s ease both; }
+.floor-tabs .free-dot { width: 6px; height: 6px; margin: -6px 0 0 7px; vertical-align: middle; box-shadow: 0 0 7px 1px rgba(var(--free-rgb), 0.9); }
+.picker-list .free-dot { width: 7px; height: 7px; margin-left: 9px; vertical-align: 2px; box-shadow: 0 0 7px 1px rgba(var(--free-rgb), 0.9); }
+@media (max-width: 760px), (max-height: 520px) {
+  .free-tag { min-height: 25px; padding: 0 10px 0 9px; gap: 7px; font-size: 12px; }
+  .unit-tag { min-height: 23px; padding: 0 9px 0 8px; gap: 6px; font-size: 11.5px; }
+  .free-tag .free-dot, .unit-tag .free-dot { width: 7px; height: 7px; }
+}
 .status-chip.status-available { align-items: baseline; text-wrap: balance; }
 /* a long one ("Available from 1 February 2027") goes under the name of the floor */
 .unit-card .card-head { flex-wrap: wrap; row-gap: 6px; }

@@ -86,6 +86,7 @@
     var md = $('meta[name="description"]'); if (md) md.content = t('meta.description');
     $('#bookingForm [name="_subject"]').value = t('form.subject');
     $('#bookingForm [name="language"]').value = state.lang;
+    window.VisitForm.show(state.lang);
     var lb = $('#langBtn');
     lb.querySelector('use').setAttribute('href', '#flag-' + state.lang);
     lb.querySelector('.lang-code').textContent = state.lang.toUpperCase();
@@ -193,6 +194,7 @@
     state.mode = m;
     body.classList.remove('mode-street', 'mode-moving', 'mode-floor');
     body.classList.add('mode-' + m);
+    if (m === 'street') layoutFreeTags();
   }
   function lockScroll(on) { root.classList.toggle('is-locked', on); }
   function headerH() { return $('#siteHeader').offsetHeight; }
@@ -222,7 +224,8 @@
     state.hoverFloor = id;
     $$('.zone', zonesSvg).forEach(function (z) { z.classList.toggle('is-active', z.getAttribute('data-floor') === id); });
     $$('#floorTabs button').forEach(function (b) { b.classList.toggle('is-hover', b.getAttribute('data-floor') === id); });
-    showFloorCard(id, opts.touch);
+    if (opts.quiet) floorCard.hidden = true;      // a green label only lights up its floor: the card would cover the label
+    else showFloorCard(id, opts.touch);
     prepare(videoSrc(floorsById[id].flyIn), 0);
     preloadImage(imgSrc(floorsById[id].cutaway));
   }
@@ -297,12 +300,83 @@
     else if (canHover() && state.hoverFloor) goToFloor(state.hoverFloor);
   });
 
+  /* ---------------- green labels on the building: where something is free (or will be within three months) ---------------- */
+  // One label per floor. With one free apartment it carries its name and stands at that apartment (`hero` in data.js: how far to the
+  // right it is on the hero picture); an apartment on the side you can't see here gets its label at the edge of the building.
+  // A click flies to the floor, where the free apartment is green too.
+  var freeTags = $('#freeTags'), unitTags = $('#unitTags');
+  function greenUnits(floor) { return unitsByFloor[floor].filter(function (u) { return toneOf(u.code) === 'available'; }); }
+  function shortName(u) { return unitCode(u); }
+  function renderFreeTags() {
+    freeTags.innerHTML = floorsAscending.map(function (f) {
+      var us = greenUnits(f.id), u = us.length === 1 ? us[0] : null;
+      if (!us.length) return '';
+      var text = u ? t('free.tag', { n: shortName(u) }) + (u.hero ? '' : ' · ' + sideLabel(u).split(',')[0].toLowerCase()) : t('free.tag.other', { n: us.length });
+      return '<button type="button" class="free-tag" data-floor="' + f.id + '"' + (u ? ' data-unit="' + esc(u.code) + '"' : '') + ' aria-label="' +
+        esc(floorName(f.id) + ': ' + us.map(function (x) { return t('unit.apartment') + ' ' + unitCode(x) + ', ' + statusText(x.code); }).join('; ')) + '"><span class="free-dot" aria-hidden="true"></span>' + esc(text) + '</button>';
+    }).join('');
+    layoutFreeTags();
+  }
+  // top and bottom of a floor on the hero picture, at a distance x from the left
+  function floorAt(id, x) {
+    var p = floorsById[id].zone.split(' ').map(function (s) { return s.split(',').map(Number); }), y = [];
+    p.forEach(function (a, i) {
+      var b = p[(i + 1) % p.length];
+      if (a[0] !== b[0] && (a[0] - x) * (b[0] - x) <= 0) y.push(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]));
+    });
+    return y.length ? [Math.min.apply(null, y), Math.max.apply(null, y)] : null;
+  }
+  function layoutFreeTags() {
+    var m = state.mode === 'street' && zonesSvg.getScreenCTM(); if (!m) return;
+    var sr = stage.getBoundingClientRect(), put = [];
+    $$('.free-tag', freeTags).forEach(function (b) {
+      var id = b.getAttribute('data-floor'), xs = floorsById[id].zone.split(' ').map(function (s) { return Number(s.split(',')[0]); });
+      var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), edge = (x1 - x0) * 0.03;
+      var all = greenUnits(id).map(function (u) { return u.hero || (u.label[0] < 0.5 ? x0 + edge : x1 - edge); });
+      if (!all.length) return;
+      var x = all.reduce(function (a, b) { return a + b; }, 0) / all.length, y = floorAt(id, x) || floorAt(id, (x0 + x1) / 2);
+      var half = b.offsetWidth / 2 + 10;
+      put.push({ el: b, w: half, h: b.offsetHeight / 2, x: clamp(m.a * x + m.e - sr.left, half, sr.width - half), y: m.d * (y[0] + y[1]) / 2 + m.f - sr.top });
+    });
+    // never over the title (phones), and never over one another: from the bottom up
+    var texts = [$('#heroCopy .eyebrow'), $('#heroCopy h1')].map(function (el) {
+      var g = document.createRange(); g.selectNodeContents(el);
+      var q = g.getBoundingClientRect(); return { x0: q.left - sr.left, x1: q.right - sr.left, y: q.top - sr.top };
+    });
+    var pick = $('#mobilePickerBtn').getBoundingClientRect();
+    put.sort(function (a, b) { return b.y - a.y; }).forEach(function (a, i) {
+      texts.forEach(function (q) { if (a.x - a.w < q.x1 && a.x + a.w > q.x0) a.y = Math.min(a.y, q.y - a.h - 7); });
+      put.slice(0, i).forEach(function (o) { if (Math.abs(a.x - o.x) < a.w + o.w) a.y = Math.min(a.y, o.y - o.h - a.h - 6); });
+      if (pick.height && a.x - a.w < pick.right - sr.left && a.x + a.w > pick.left - sr.left) a.y = Math.max(a.y, pick.bottom - sr.top + a.h + 5);
+      a.el.style.left = a.x + 'px';
+      a.el.style.top = a.y + 'px';
+    });
+  }
+  freeTags.addEventListener('pointerover', function (e) {
+    var b = e.target.closest('.free-tag'); if (b && e.pointerType === 'mouse') highlightFloor(b.getAttribute('data-floor'), { quiet: true });
+  });
+  freeTags.addEventListener('pointerout', function (e) { if (e.pointerType === 'mouse') clearHighlight(); });
+  freeTags.addEventListener('click', function (e) {
+    var b = e.target.closest('.free-tag'); if (!b) return;
+    e.stopPropagation();
+    focusPin = { x: e.clientX, y: e.clientY };      // no card of another apartment that happens to lie under the mouse
+    goToFloor(b.getAttribute('data-floor'), { unit: b.getAttribute('data-unit') });
+  });
+  // the same on the floor plan: the free apartments carry their name
+  function renderUnitTags(id) {
+    unitTags.innerHTML = greenUnits(id).map(function (u) {
+      return '<span class="unit-tag" style="left:' + u.label[0] * 100 + '%;top:' + u.label[1] * 100 + '%"><span class="free-dot"></span>' + esc(shortName(u)) + '</span>';
+    }).join('');
+  }
+
   /* ---------------- floor tabs and pickers ---------------- */
+  // a green dot next to a floor with something free
+  function freeDot(id) { var n = greenUnits(id).length; return n ? '<i class="free-dot" role="img" aria-label="' + esc(t(n === 1 ? 'free.tag' : 'free.tag.other', { n: n })) + '"></i>' : ''; }
   function renderTabs() {
     var nav = $('#floorTabs');
     nav.setAttribute('aria-label', t('nav.floors'));
     nav.innerHTML = floorsAscending.map(function (f) {
-      return '<button type="button" data-floor="' + f.id + '"' + (state.floor === f.id ? ' class="is-active" aria-current="true"' : '') + '>' + esc(floorName(f.id)) + '</button>';
+      return '<button type="button" data-floor="' + f.id + '"' + (state.floor === f.id ? ' class="is-active" aria-current="true"' : '') + '>' + esc(floorName(f.id)) + freeDot(f.id) + '</button>';
     }).join('');
   }
   $('#floorTabs').addEventListener('click', function (e) {
@@ -325,7 +399,7 @@
   function pickerItems() {
     return D.floors.map(function (f) {
       var n = unitsByFloor[f.id].length;
-      return '<li><button type="button" data-floor="' + f.id + '"' + (state.floor === f.id ? ' aria-current="true"' : '') + '>' + esc(floorName(f.id)) +
+      return '<li><button type="button" data-floor="' + f.id + '"' + (state.floor === f.id ? ' aria-current="true"' : '') + '>' + esc(floorName(f.id)) + freeDot(f.id) +
         '<span>' + esc(n ? countLabel(n) : t('floor.count.none')) + '</span></button></li>';
     }).join('');
   }
@@ -513,7 +587,7 @@
       renderShapes(id);
       prepare(videoSrc(f.flyIn, true), 0);
       if (opts && opts.unit) focusUnit(opts.unit);
-      else $('#floorTitle').focus({ preventScroll: true });
+      else { $('#floorTitle').focus({ preventScroll: true }); showGreen(id); }
     });
   }
   function landStreet(my) {
@@ -539,7 +613,7 @@
     var maxPan = Math.max(0, (w - W) / 2);
     pan = clamp(pan, -maxPan, maxPan);
     cutRect = { x: (W - w) / 2 + pan, y: (H - h) / 2, w: w, h: h, maxPan: maxPan };
-    [cutaway, shapesSvg].forEach(function (el) {
+    [cutaway, shapesSvg, unitTags].forEach(function (el) {
       el.style.left = cutRect.x + 'px';
       el.style.top = cutRect.y + 'px';
       el.style.width = w + 'px';
@@ -578,13 +652,13 @@
   function hideHint() { clearTimeout(hintTimer); $('#floorHint').classList.remove('is-on'); }
 
   /* apartment outlines on the cut-away */
-  function clearShapes() { $$('.unit', shapesSvg).forEach(function (g) { g.parentNode.removeChild(g); }); }
+  function clearShapes() { $$('.unit', shapesSvg).forEach(function (g) { g.parentNode.removeChild(g); }); unitTags.innerHTML = ''; }
   function renderShapes(id) {
     clearShapes();
     unitsByFloor[id].forEach(function (u, i) {
       var g = document.createElementNS(NS, 'g');
       var s = statusOf(u.code);
-      g.setAttribute('class', 'unit' + (s ? ' status-' + s : '') + (state.activeUnit === u.code ? ' is-active' : ''));
+      g.setAttribute('class', 'unit' + (s ? ' status-' + toneOf(u.code) : '') + (state.activeUnit === u.code ? ' is-active' : ''));
       g.setAttribute('data-code', u.code);
       g.setAttribute('tabindex', '0');
       g.setAttribute('role', 'button');
@@ -595,6 +669,7 @@
       g.appendChild(p);
       shapesSvg.appendChild(g);
     });
+    renderUnitTags(id);
   }
   function shapeFor(code) { return shapesSvg.querySelector('.unit[data-code="' + code + '"]'); }
   function unitOf(el) { var g = el && el.closest && el.closest('.unit'); return g ? unitsByCode[g.getAttribute('data-code')] : null; }
@@ -602,16 +677,29 @@
   var unitHideTimer = 0;
   var unitHoverTimer = 0;
   var dragMoved = false;
+  // where the mouse was when an apartment was opened from somewhere else: its card stays until the mouse really moves
+  var pointerAt = { x: 0, y: 0 }, focusPin = null;
+  document.addEventListener('pointermove', function (e) { pointerAt.x = e.clientX; pointerAt.y = e.clientY; }, { passive: true });
+  function pinned(e) {
+    if (!focusPin) return false;
+    if (Math.abs(e.clientX - focusPin.x) + Math.abs(e.clientY - focusPin.y) < 6) return true;
+    focusPin = null;
+    return false;
+  }
   shapesSvg.addEventListener('pointerover', function (e) {
-    var u = unitOf(e.target); if (!u || e.pointerType !== 'mouse' || state.mode !== 'floor') return;
+    var u = unitOf(e.target); if (!u || e.pointerType !== 'mouse' || state.mode !== 'floor' || pinned(e)) return;
     clearTimeout(unitHideTimer); clearTimeout(unitHoverTimer);
     if (unitCard.hidden || !state.activeUnit) { showUnitCard(u, false); return; }
     if (state.activeUnit === u.code) return;
     // a short pause, so the pointer can cross a neighbour on its way to the open card
     unitHoverTimer = setTimeout(function () { showUnitCard(u, false); }, 90);
   });
+  shapesSvg.addEventListener('pointermove', function (e) {
+    if (!focusPin || e.pointerType !== 'mouse' || pinned(e)) return;
+    var u = unitOf(e.target); if (u && state.activeUnit !== u.code && state.mode === 'floor') showUnitCard(u, false);
+  });
   shapesSvg.addEventListener('pointerout', function (e) {
-    if (e.pointerType !== 'mouse' || !unitOf(e.target)) return;
+    if (e.pointerType !== 'mouse' || !unitOf(e.target) || pinned(e)) return;
     if (unitOf(e.relatedTarget)) return;
     clearTimeout(unitHoverTimer);
     hideUnitCardSoon();
@@ -635,7 +723,7 @@
     openInterior(u, anchorRect(u));
   });
   unitCard.addEventListener('pointerenter', function () { clearTimeout(unitHideTimer); clearTimeout(unitHoverTimer); });
-  unitCard.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !unitOf(e.relatedTarget)) hideUnitCardSoon(); });
+  unitCard.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !unitOf(e.relatedTarget) && !pinned(e)) hideUnitCardSoon(); });
   unitCard.addEventListener('click', function (e) {
     var go = e.target.closest('[data-inside]');
     if (go) { var u = unitsByCode[go.getAttribute('data-inside')]; openInterior(u, anchorRect(u)); }
@@ -710,10 +798,20 @@
     unitCard.style.left = left + 'px';
     unitCard.style.top = top + 'px';
   }
+  // a floor that is wider than the screen opens on what is free
+  function showGreen(id) {
+    var us = greenUnits(id); if (cutRect.maxPan <= 0 || !us.length) return false;
+    var x0 = Math.min.apply(null, us.map(function (u) { return u.label[0]; })), x1 = Math.max.apply(null, us.map(function (u) { return u.label[0]; }));
+    var x = (x1 - x0) * cutRect.w < stage.clientWidth * 0.7 ? (x0 + x1) / 2 : us.slice().sort(function (a, b) { return Math.abs(a.label[0] - 0.5) - Math.abs(b.label[0] - 0.5); })[0].label[0];
+    var target = clamp(cutRect.w * (0.5 - x), -cutRect.maxPan, cutRect.maxPan);
+    setTimeout(function () { if (state.mode === 'floor' && state.floor === id && !state.activeUnit) { pan = target; layoutCutaway(); } }, reduced() ? 0 : 250);
+    return true;
+  }
   function focusUnit(code) {
     var g = shapeFor(code); if (!g) return;
     var u = unitsByCode[code];
     if (cutRect.maxPan > 0) { pan = clamp(cutRect.w * (0.5 - u.label[0]), -cutRect.maxPan, cutRect.maxPan); layoutCutaway(); }
+    focusPin = { x: pointerAt.x, y: pointerAt.y };
     showUnitCard(u, !canHover());
     g.focus({ preventScroll: true });
   }
@@ -750,6 +848,8 @@
 
   /* ---------------- availability and rents (the live list, through availability.js) ---------------- */
   function statusOf(code) { var a = state.availability[code]; return a && a.status ? a.status : null; }
+  // The colour of a status. available = green: free now, or within three months. later = amber: free on a day further away.
+  function toneOf(code) { var a = state.availability[code], s = statusOf(code); return s === 'available' && a.green === false ? 'later' : s; }
   // "Available", or "Available from 1 February 2027" as long as that day hasn't come
   function statusText(code) {
     var a = state.availability[code];
@@ -761,7 +861,7 @@
   function rentText(a) { return t('rent.month', { rent: money(a.rent) }) + (a.costs ? ' ' + t('rent.costs', { costs: money(a.costs) }) : ''); }
   function statusChip(code, compact) {
     var s = statusOf(code); if (!s) return '';
-    return ' <span class="status-chip status-' + esc(s) + '"' + (compact ? ' title="' + esc(statusText(code)) + '"' : '') + '>' + (compact ? '' : esc(statusText(code))) + '</span>';
+    return ' <span class="status-chip status-' + esc(toneOf(code)) + '"' + (compact ? ' title="' + esc(statusText(code)) + '"' : '') + '>' + (compact ? '' : esc(statusText(code))) + '</span>';
   }
   function fmtDate(iso) {
     var d = new Date(String(iso).slice(0, 10) + 'T12:00:00'); if (isNaN(d)) return iso;
@@ -934,6 +1034,7 @@
   function openBooking(code) {
     fillApartmentSelect();
     select.value = code && unitsByCode[code] ? code : (select.value || '');
+    window.VisitForm.show(state.lang);
     $('#formStatus').textContent = '';
     form.hidden = false; $('#bookingDone').hidden = true;
     $$('[aria-invalid]', form).forEach(function (el) { el.removeAttribute('aria-invalid'); });
@@ -959,12 +1060,14 @@
       el.setAttribute('aria-invalid', ok ? 'false' : 'true');
       if (!ok) bad.push(el);
     });
+    var when = window.VisitForm.check();
     if (bad.length) { status.textContent = t('form.invalid'); bad[0].focus(); return; }
+    if (!when) { status.textContent = t('form.moments.missing'); $('#f-day1').focus(); return; }
     var btn = $('#formSubmit');
     btn.disabled = true; btn.textContent = t('form.sending'); status.textContent = '';
     // first to our own script; when that doesn't answer or can't take it, the same request goes to Formspree
     var backup = function () {
-      return fetch(C.formEndpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+      return fetch(C.formEndpoint, { method: 'POST', body: window.VisitForm.data(form), headers: { Accept: 'application/json' } })
         .then(function (res) {
           if (res.ok) return true;
           return res.json().then(function (j) { throw new Error((j && j.errors && j.errors.map(function (x) { return x.message; }).join(' ')) || 'error'); });
@@ -972,9 +1075,10 @@
     };
     var fields = {
       action: 'visit', property: 'lago-maggiore', unit: select.value,
-      name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), phone: $('#f-phone').value.trim(), message: $('#f-message').value.trim(),
+      name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), phone: $('#f-phone').value.trim(),
       lang: state.lang, _gotcha: $('#f-gotcha').value
     };
+    window.VisitForm.add(fields);
     if ($('#f-news').checked) fields.news = '1';
     (window.LiveList ? window.LiveList.post(fields) : Promise.resolve({ ok: false })).then(function (answer) {
       if (answer.ok) return true;
@@ -1252,6 +1356,7 @@
     cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(function () {
       if (state.mode === 'floor') layoutCutaway();
+      layoutFreeTags();
       if (state.hoverFloor) positionFloorCard(state.hoverFloor);
       if (dlg.open) layoutPano(false);
       onScroll();
@@ -1270,7 +1375,7 @@
     }).join(', ') + '.';
   }
   function renderAll() {
-    renderTabs(); renderStats(); renderParking(); renderTable(); renderSwitches(); fillApartmentSelect();
+    renderTabs(); renderFreeTags(); renderStats(); renderParking(); renderTable(); renderSwitches(); fillApartmentSelect();
     $('#heroHint span').textContent = t(canHover() ? 'hero.hint' : 'hero.hint.touch');
     if (state.mode === 'floor' && state.floor) {
       var active = state.activeUnit;

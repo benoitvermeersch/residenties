@@ -45,6 +45,10 @@
     var s = new Intl.DateTimeFormat(state.lang === 'en' ? 'en-GB' : state.lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso + 'T12:00:00'));
     return state.lang === 'fr' ? s.replace(/^1 /, '1er ') : s;
   }
+  function shortDate(iso) {
+    var s = new Intl.DateTimeFormat(state.lang === 'en' ? 'en-GB' : state.lang, { day: 'numeric', month: 'short' }).format(new Date(iso + 'T12:00:00'));
+    return state.lang === 'fr' ? s.replace(/^1 /, '1er ') : s;
+  }
   function t(key, vars) {
     var s = dict[key] != null ? dict[key] : (I18N.en[key] != null ? I18N.en[key] : key);
     return s.replace(/\{(\w+)\}/g, function (m, k) { return vars && vars[k] != null ? vars[k] : k === 'p' ? money(price) : m; });
@@ -63,6 +67,7 @@
     var md = $('meta[name="description"]'); if (md) md.content = t('meta.description');
     $('#requestForm [name="_subject"]').value = t('form.subject');
     $('#requestForm [name="language"]').value = state.lang;
+    window.VisitForm.show(state.lang);
     var lb = $('#langBtn');
     lb.querySelector('use').setAttribute('href', '#flag-' + state.lang);
     lb.querySelector('.lang-code').textContent = state.lang.toUpperCase();
@@ -144,7 +149,7 @@
   /* ---------------- garages: shapes from garage-shapes.js, status from the live list (garages.json when it can't be read) ---------------- */
   var ids = Object.keys(M.garages);            // "S1/0" … "S4/17", in plan order
   var status = {};                              // id -> 'free' | 'rented' | 'unknown'
-  var freeFrom = {};                            // id -> the day a garage that is still rented comes free
+  var freeFrom = {};                            // id -> the day a garage comes free, when that is not today
   var waiting = true;                           // until the live list has arrived, or can't be read
   var shapeEl = {}, numberEl = {};
   var statusList = null;                        // [{ row, number, status, from }], or null when no list could be read
@@ -173,6 +178,8 @@
     });
   })();
 
+  // "free", or "free from 1 January 2027"
+  function freeText(id) { var s = freeFrom[id] ? t('tip.from', { date: fmtDate(freeFrom[id]) }) : t('form.garage.free'); return s.charAt(0).toLowerCase() + s.slice(1); }
   function freeIds() { return ids.filter(function (id) { return status[id] === 'free'; }); }
 
   function applyStatuses(list, wait) {
@@ -208,24 +215,25 @@
       fl.innerHTML = '<p class="free-none">' + esc(t('free.none')) + '</p>';
     } else {
       fl.innerHTML = '<span class="label">' + esc(t('free.label')) + '</span>' + free.map(function (id) {
-        return '<button type="button" class="free-chip" data-garage="' + esc(id) + '" aria-label="' + esc(t('free.aria', { id: id })) + '"><span>' + esc(id) + '</span><span class="go">' + esc(t('free.go')) + '</span></button>';
+        return '<button type="button" class="free-chip" data-garage="' + esc(id) + '" aria-label="' + esc(t('free.aria', { id: id, free: freeText(id) })) + '"><span>' + esc(id) + '</span>' +
+          (freeFrom[id] ? '<span class="when">' + esc(t('free.from', { date: shortDate(freeFrom[id]) })) + '</span>' : '') + '<span class="go">' + esc(t('free.go')) + '</span></button>';
       }).join('');
     }
     $('#freeNow').innerHTML = !list ? '' : free.length
-      ? t(free.length === 1 ? 'free.now.one' : 'free.now.other', { n: free.length, list: free.map(esc).join(', ') })
+      ? t(free.length === 1 ? 'free.now.one' : 'free.now.other', { n: free.length, list: free.map(function (id) { return esc(id + (freeFrom[id] ? ' (' + t('free.from', { date: fmtDate(freeFrom[id]) }) + ')' : '')); }).join(', ') })
       : esc(t('free.none'));
     fillGarageSelect();
   }
 
-  // The live list names the garages "S3/B12"; here, and in the requests, they are "S3/12" (the list may write that too). Available without a date (or with one that has passed) is free;
-  // available from a later day is still rented until then.
+  // The live list names the garages "S3/B12"; here, and in the requests, they are "S3/12" (the list may write that too). Available now, or within three months,
+  // is free (green, with its date); available from a day further away still counts as rented, with its date.
   function loadLiveList() {
     var L = window.LiveList; if (!L) return loadGaragesFile();
     L.rates('s-park').then(function (r) { if (r.month && r.month !== price) { price = r.month; applyI18n(); } });
     return L.units('s-park').then(function (units) {
       var list = ids.map(function (id) {
         var at = id.split('/'), u = units[at[0] + '/B' + at[1]] || units[id];
-        return u && { row: at[0], number: at[1], status: u.status === 'available' && !u.availableFrom ? 'free' : 'rented', from: u.availableFrom };
+        return u && { row: at[0], number: at[1], status: u.green ? 'free' : 'rented', from: u.availableFrom };
       }).filter(Boolean);
       return list.length ? applyStatuses(list) : loadGaragesFile();
     });
@@ -366,7 +374,7 @@
     var s = status[id];
     if (s === 'rented') return '<b>' + esc(id) + '</b> · <span class="st">' + esc(t('tip.rented')) + '</span>' +
       (freeFrom[id] ? '<span class="from">' + esc(t('tip.from', { date: fmtDate(freeFrom[id]) })) + '</span>' : '');      // no price for a rented garage
-    var st = s === 'free' ? '<span class="st free">' + esc(t('tip.free')) + '</span>' : '';
+    var st = s === 'free' ? '<span class="st free">' + esc(freeFrom[id] ? t('tip.from', { date: fmtDate(freeFrom[id]) }) : t('tip.free')) + '</span>' : '';
     var cta = '<span class="cta">' + esc(t(hoverQuery.matches ? 'tip.click' : 'tip.tap')) + '</span>';
     return '<b>' + esc(id) + '</b> · ' + esc(priceMonth()) + (st ? ' · ' + st : '') + cta;
   }
@@ -717,13 +725,14 @@
     if (keep && opts.indexOf(keep) < 0) opts.push(keep);
     sel.innerHTML = opts.map(function (o) {
       if (!o) return '<option value="' + esc(t('form.garage.any')) + '" data-id="">' + esc(t('form.garage.any')) + '</option>';
-      var label = o + (status[o] === 'free' ? ' · ' + t('form.garage.free') : '');
+      var label = o + (status[o] === 'free' ? ' · ' + freeText(o) : '');
       return '<option value="' + esc(o) + '" data-id="' + esc(o) + '">' + esc(label) + '</option>';
     }).join('');
     sel.selectedIndex = Math.max(0, opts.indexOf(keep || ''));
   }
   function openRequest(garage) {
     fillGarageSelect(garage || '');
+    window.VisitForm.show(state.lang);
     $('#f-garage').closest('.field').classList.toggle('is-picked', !!garage);
     form.hidden = false; $('#requestDone').hidden = true;
     $('#formStatus').textContent = '';
@@ -747,20 +756,23 @@
       if (bad) { ok = false; first = first || f; }
     });
     var st = $('#formStatus');
+    var when = window.VisitForm.check();
     if (!ok) { st.textContent = t('form.invalid'); first.focus(); return; }
+    if (!when) { st.textContent = t('form.moments.missing'); $('#f-day1').focus(); return; }
     var btn = $('#formSubmit');
     btn.disabled = true; btn.textContent = t('form.sending'); st.textContent = '';
     // first to our own script; when that doesn't answer or can't take it, the same request goes to Formspree
     var backup = function () {
-      return fetch(C.formEndpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+      return fetch(C.formEndpoint, { method: 'POST', body: window.VisitForm.data(form), headers: { Accept: 'application/json' } })
         .then(function (r) { if (!r.ok) throw new Error(r.status); });
     };
     var garage = $('#f-garage');
     var fields = {
       action: 'visit', property: 's-park', unit: (garage.options[garage.selectedIndex] || garage).getAttribute('data-id') || '',
-      name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), phone: $('#f-phone').value.trim(), message: $('#f-message').value.trim(),
+      name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), phone: $('#f-phone').value.trim(),
       lang: state.lang, _gotcha: $('#f-gotcha').value
     };
+    window.VisitForm.add(fields);
     if ($('#f-news').checked) fields.news = '1';
     (window.LiveList ? window.LiveList.post(fields) : Promise.resolve({ ok: false })).then(function (answer) {
       if (answer.ok) return true;

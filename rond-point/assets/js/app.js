@@ -59,7 +59,7 @@
   }
   function fmtNum(v) { return num(v, v % 1 ? 1 : 0); }
   function fmtSize(v) { return fmtNum(v) + '\u00a0m²'; }
-  // "about 120 m²": the size of a whole space
+  // "about 170 m²": the size of a whole space
   function aboutSize(s) { return t('space.about', { n: s.size }).replace(/ (?=\d|m²)/g, '\u00a0'); }
   function floorName(id) { return t('floor.' + id); }
   function spaceName(code) { return t('space.' + code); }
@@ -81,6 +81,7 @@
     var md = $('meta[name="description"]'); if (md) md.content = t('meta.description');
     $('#bookingForm [name="_subject"]').value = t('form.subject');
     $('#bookingForm [name="language"]').value = state.lang;
+    window.VisitForm.show(state.lang);
     var lb = $('#langBtn');
     lb.querySelector('use').setAttribute('href', '#flag-' + state.lang);
     lb.querySelector('.lang-code').textContent = state.lang.toUpperCase();
@@ -334,8 +335,21 @@
     });
   })();
   function renderHouse() {
-    $$('.house-space', houseSvg).forEach(function (g) { g.setAttribute('aria-label', t('space.open', { n: spaceName(g.getAttribute('data-space')) })); });
-    $$('.space-pill', houseLabels).forEach(function (l) { var c = l.getAttribute('data-space'); l.innerHTML = dot(c) + esc(spaceName(c)); });
+    // what is free (or will be within three months) gives up its own colour for green, everywhere on the page
+    D.spaces.forEach(function (s) {
+      var green = toneOf(s.code) === 'available';
+      ['--c-', '--rgb-'].forEach(function (v) { if (green) root.style.setProperty(v + s.code, 'var(' + (v === '--c-' ? '--free' : '--free-rgb') + ')'); else root.style.removeProperty(v + s.code); });
+    });
+    $$('.house-space', houseSvg).forEach(function (g) {
+      var c = g.getAttribute('data-space');
+      g.setAttribute('aria-label', t('space.open', { n: spaceName(c) }) + (statusOf(c) ? ', ' + statusText(c) : ''));
+      g.classList.toggle('is-free', toneOf(c) === 'available');
+    });
+    $$('.space-pill', houseLabels).forEach(function (l) {
+      var c = l.getAttribute('data-space'), green = toneOf(c) === 'available';
+      l.classList.toggle('is-free', green);
+      l.innerHTML = dot(c) + esc(green ? t('free.tag', { n: spaceName(c) }) : spaceName(c));
+    });
     var touch = !canHover();
     $('#heroTip').textContent = t(touch ? 'hero.hint.touch' : 'hero.hint');
     cards.innerHTML = '<p class="cards-title eyebrow">' + esc(t('hero.choose')) + '</p>' + D.spaces.map(function (s) {
@@ -917,6 +931,8 @@
 
   /* ---------------- availability and rents (the live list, through availability.js) ---------------- */
   function statusOf(code) { var a = state.availability[code]; return a && a.status ? a.status : null; }
+  // The colour of a status. available = green: free now, or within three months. later = amber: free on a day further away.
+  function toneOf(code) { var a = state.availability[code], s = statusOf(code); return s === 'available' && a.green === false ? 'later' : s; }
   // "Available", or "Available from 1 February 2027" as long as that day hasn't come
   function statusText(code) {
     var a = state.availability[code];
@@ -928,7 +944,7 @@
   function rentText(a) { return t('rent.month', { rent: money(a.rent) }) + (a.costs ? ' ' + t('rent.costs', { costs: money(a.costs) }) : ''); }
   function statusChip(code, compact) {
     var s = statusOf(code); if (!s) return '';
-    return ' <span class="status-chip status-' + esc(s) + '"' + (compact ? ' title="' + esc(statusText(code)) + '"' : '') + '>' + (compact ? '' : esc(statusText(code))) + '</span>';
+    return ' <span class="status-chip status-' + esc(toneOf(code)) + '"' + (compact ? ' title="' + esc(statusText(code)) + '"' : '') + '>' + (compact ? '' : esc(statusText(code))) + '</span>';
   }
   function fmtDate(iso) {
     var d = new Date(String(iso).slice(0, 10) + 'T12:00:00'); if (isNaN(d)) return iso;
@@ -1100,8 +1116,13 @@
       return '<option value="' + esc(spaceName(s.code)) + '" data-code="' + s.code + '"' + (keep === s.code ? ' selected' : '') + '>' + esc(spaceName(s.code)) + '</option>';
     }).join('');
   }
+  // the shop has no question about adults and children
+  function askPeople() { window.VisitForm.people(!(select.selectedOptions[0] && select.selectedOptions[0].getAttribute('data-code') === '1')); }
+  select.addEventListener('change', askPeople);
   function openBooking(code) {
     fillSpaceSelect(code && spaces[code] ? code : null);
+    window.VisitForm.show(state.lang);
+    askPeople();
     $('#formStatus').textContent = '';
     form.hidden = false; $('#bookingDone').hidden = true;
     $$('[aria-invalid]', form).forEach(function (el) { el.removeAttribute('aria-invalid'); });
@@ -1127,12 +1148,14 @@
       el.setAttribute('aria-invalid', ok ? 'false' : 'true');
       if (!ok) bad.push(el);
     });
+    var when = window.VisitForm.check();
     if (bad.length) { status.textContent = t('form.invalid'); bad[0].focus(); return; }
+    if (!when) { status.textContent = t('form.moments.missing'); $('#f-day1').focus(); return; }
     var btn = $('#formSubmit');
     btn.disabled = true; btn.textContent = t('form.sending'); status.textContent = '';
     // first to our own script; when that doesn't answer or can't take it, the same request goes to Formspree
     var backup = function () {
-      return fetch(C.formEndpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+      return fetch(C.formEndpoint, { method: 'POST', body: window.VisitForm.data(form), headers: { Accept: 'application/json' } })
         .then(function (res) {
           if (res.ok) return true;
           return res.json().then(function (j) { throw new Error((j && j.errors && j.errors.map(function (x) { return x.message; }).join(' ')) || 'error'); });
@@ -1140,9 +1163,10 @@
     };
     var fields = {
       action: 'visit', property: 'rond-point', unit: (select.options[select.selectedIndex] || select).getAttribute('data-code') || '',
-      name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), phone: $('#f-phone').value.trim(), message: $('#f-message').value.trim(),
+      name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), phone: $('#f-phone').value.trim(),
       lang: state.lang, _gotcha: $('#f-gotcha').value
     };
+    window.VisitForm.add(fields);
     if ($('#f-news').checked) fields.news = '1';
     (window.LiveList ? window.LiveList.post(fields) : Promise.resolve({ ok: false })).then(function (answer) {
       if (answer.ok) return true;

@@ -162,7 +162,7 @@ html.gate-open, html.gate-open body { overflow: hidden; }
 .free-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; background: rgba(96, 205, 128, 0.12); border: 1px solid rgba(150, 235, 172, 0.55); color: var(--ivory); font-size: 13px; letter-spacing: 0.06em; cursor: pointer; transition: background .2s, border-color .2s; }
 .free-chip::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--free); }
 .free-chip:hover, .free-chip:focus-visible, .free-chip.is-hot { background: rgba(96, 205, 128, 0.28); border-color: var(--free); }
-.free-chip .price { color: var(--muted); font-size: 12px; }
+.free-chip .when { color: var(--ivory-2); font-size: 12px; letter-spacing: 0.01em; white-space: nowrap; }
 .free-chip .go { font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-hi); }
 .free-none { margin: 0; font-size: 14px; color: var(--ivory-2); }
 .map-hint { margin: 12px 0 0; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }

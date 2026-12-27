@@ -18,7 +18,7 @@
   --line-soft: rgba(243, 237, 227, 0.16);
   --panel: rgba(18, 16, 13, 0.88);
   --available: #8FCB8B;
-  --few: #E9B95C;
+  --later: #E9B95C;
   --full: #9B9389;
   --serif: 'Arimo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --sans: 'Arimo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -62,11 +62,11 @@ p { margin: 0 0 1em; }
 /* status: dot + text */
 .dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
 .dot.available { background: var(--available); box-shadow: 0 0 8px rgba(143, 203, 139, 0.7); }
-.dot.few { background: var(--few); box-shadow: 0 0 8px rgba(233, 185, 92, 0.7); }
+.dot.later { background: var(--later); box-shadow: 0 0 8px rgba(233, 185, 92, 0.7); }
 .dot.full { background: var(--full); }
 .status { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
 .status.available { color: #B5DDB2; }
-.status.few { color: #F0CE8A; }
+.status.later { color: #F0CE8A; }
 .status.full { color: #BDB5AA; }
 .status-slot { display: contents; }
 
@@ -127,6 +127,11 @@ html.welcome-open .site-header, html.welcome-open .hub-copy, html.welcome-open .
 .w-field input { width: 100%; min-height: 50px; padding: 12px 14px; background: var(--ink); border: 1px solid rgba(243, 237, 227, 0.34); border-radius: 0; color: var(--ivory); font: inherit; font-size: 16px; }
 .w-field input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
 .w-field input[aria-invalid="true"] { border-color: #E08A75; }
+.w-field textarea { display: block; width: 100%; min-height: 76px; padding: 11px 14px; background: var(--ink); border: 1px solid rgba(243, 237, 227, 0.34); border-radius: 0; color: var(--ivory); font: inherit; font-size: 16px; line-height: 1.4; resize: vertical; }
+.w-field textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.w-field textarea::placeholder { color: var(--muted); opacity: 1; }
+.w-situation { margin-top: 18px; }
+.w-situation label { letter-spacing: 0; text-transform: none; font-size: 14px; }
 .w-want { margin: 18px 0 0; padding: 0; border: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .w-want legend { padding: 0; margin-bottom: 8px; font-size: 14px; color: var(--muted); }
 .w-want label { position: relative; cursor: pointer; }
@@ -148,6 +153,20 @@ html.welcome-open .site-header, html.welcome-open .hub-copy, html.welcome-open .
 .btn-next:hover { background: rgba(211, 176, 124, 0.16); color: #fff; }
 .w-to-mail { display: none; }
 
+/* laptops: the whole form stays in view next to the list */
+@media (min-width: 821px) and (max-height: 860px) {
+  .w-mail { padding: 20px clamp(22px, 2.2vw, 30px); }
+  .w-mail .eyebrow { margin-bottom: 8px; }
+  .w-mail h2 { margin-bottom: 7px; font-size: 27px; }
+  .w-mail-text { margin-bottom: 13px; font-size: 15px; line-height: 1.45; }
+  .w-field input, #mailSend { min-height: 46px; }
+  .w-want, .w-situation { margin-top: 12px; }
+  .w-want legend, .w-situation label { margin-bottom: 6px; }
+  .w-want span { padding: 6px 12px; }
+  .w-field textarea { min-height: 66px; padding: 9px 13px; }
+  #mailSend { margin-top: 13px; }
+  .w-privacy { margin-top: 10px; font-size: 12.5px; }
+}
 @media (max-width: 1080px) {
   .w-grid { grid-template-columns: minmax(0, 1.25fr) minmax(290px, 1fr); gap: 32px; }
   .w-prop { grid-template-columns: minmax(0, 1fr); }

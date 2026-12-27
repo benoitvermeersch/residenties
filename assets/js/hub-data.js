@@ -12,7 +12,8 @@ window.HUB = {
   statusStyles: {
     'Available': 'available',
     'Garages available': 'available',
-    'Few left': 'few',
+    'Few left': 'available',
+    'Available later': 'later',
     'Fully booked': 'full'
   },
 

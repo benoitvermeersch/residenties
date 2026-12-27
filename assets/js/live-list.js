@@ -79,12 +79,23 @@ window.LiveList = (function () {
     return Promise.race([answer, late]).then(function (a) { clearTimeout(timer); return a; });
   }
 
-  function today() {
-    var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
+  function isoDay(d) {
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
     return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+  }
+  function today() { return isoDay(new Date()); }
+
+  // A unit that comes free on a later day turns green this many months before that day. Until then the website shows
+  // it with its date, in amber.
+  var GREEN_FROM = 3;
+  function monthsBefore(iso, n) {
+    var d = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1 - n + 1, 0);      // the last day of that month
+    d.setDate(Math.min(d.getDate(), Number(iso.slice(8, 10))));
+    return isoDay(d);
   }
 
   // One unit as the pages may show it: no price or date once it is let, and no date that has already passed.
+  // green: free now, or within three months.
   function clean(u) {
     if (!isObject(u) || ['available', 'option', 'let'].indexOf(u.status) < 0) return null;
     var out = { status: u.status };
@@ -95,10 +106,11 @@ window.LiveList = (function () {
     }
     var from = String(u.availableFrom || '').slice(0, 10);
     if (u.status === 'available' && /^\d{4}-\d{2}-\d{2}$/.test(from) && from > today()) out.availableFrom = from;
+    if (u.status === 'available') out.green = !out.availableFrom || monthsBefore(from, GREEN_FROM) <= today();
     return out;
   }
 
-  // { code: { status, rent, costs, availableFrom } } of one property; {} when there is nothing
+  // { code: { status, rent, costs, availableFrom, green } } of one property; {} when there is nothing
   function units(property) {
     return load().then(function (list) {
       var from = list && list.units[property], out = {};

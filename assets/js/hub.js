@@ -26,7 +26,7 @@
     set: function (k, v) { try { window.sessionStorage.setItem('lm.' + k, v); } catch (e) { /* private mode */ } }
   };
 
-  var state = { lang: 'en', statuses: null, live: {}, units: {}, parking: {}, garagePrice: null, read: false, waiting: true, free: {}, facts: {}, open: null, narrow: false, phone: false, s: 1 };
+  var state = { lang: 'en', statuses: null, live: {}, later: {}, units: {}, parking: {}, garagePrice: null, read: false, waiting: true, free: {}, facts: {}, open: null, narrow: false, phone: false, s: 1 };
 
   /* ---------------- text ---------------- */
   function t(key, vars) {
@@ -41,6 +41,7 @@
     root.lang = state.lang;
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     $$('[data-i18n-html]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+    $$('[data-i18n-placeholder]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
     $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
     document.title = t('meta.title');
     $('.footer-names').textContent = Object.keys(window.HUB.properties).map(function (id) { return propName(window.HUB.properties[id]); }).join(' · ');
@@ -118,7 +119,7 @@
   /* ---------------- first screen: what is available, and an email address for who wants to be kept informed ---------------- */
   // Shown once per visit, after the language. The button "Available" at the top of the map opens it again.
   // Everything on it comes from the live list; floors, sizes and bedrooms from the data.js of the property's page.
-  var welcome = $('#welcome'), mailForm = $('#mailForm'), mailInput = $('#m-email');
+  var welcome = $('#welcome'), mailForm = $('#mailForm'), mailInput = $('#m-email'), situation = $('#m-situation');
   var welcomeFrom = null, letGo = false;
   function welcomeOpen() { return root.classList.contains('welcome-open'); }
   function openWelcome(from) {
@@ -181,19 +182,19 @@
         open.sort(number).forEach(function (c) { var d = units[c].availableFrom || ''; (byDay[d] = byDay[d] || []).push(c.replace('/B', '/')); });
         Object.keys(byDay).sort().forEach(function (d) {
           var list = byDay[d], one = list.length === 1;
-          rows.push({ from: d, name: t(one ? 'garage.one' : 'garage.other', { n: list.length, list: list[0] }), facts: one ? '' : list.join(', '),
+          rows.push({ from: d, green: units[Object.keys(units).filter(function (c) { return c.replace('/B', '/') === list[0]; })[0]].green, name: t(one ? 'garage.one' : 'garage.other', { n: list.length, list: list[0] }), facts: one ? '' : list.join(', '),
             when: d ? t('from.garage', { date: fmtDate(d) }) : t('now'), price: rentText(state.garagePrice || units[open[0]].rent, 0, one ? 'rent.vat' : 'rent.vat.each') });
         });
       } else {
         open.sort(function (a, b) { return number(units[a].availableFrom || '', units[b].availableFrom || '') || number(a, b); }).forEach(function (c) {
           var u = units[c];
-          rows.push({ from: u.availableFrom || '', name: unitName(c), facts: unitFacts(id, c), when: u.availableFrom ? t('from', { date: fmtDate(u.availableFrom) }) : t('now'), price: rentText(u.rent, u.costs) });
+          rows.push({ from: u.availableFrom || '', green: u.green, name: unitName(c), facts: unitFacts(id, c), when: u.availableFrom ? t('from', { date: fmtDate(u.availableFrom) }) : t('now'), price: rentText(u.rent, u.costs) });
         });
       }
       var first = rows.length ? rows[0].from : '9';
       if (p.parking) ['underground', 'covered', 'outside'].forEach(function (k) {
         var x = (state.parking[id] || {})[k];
-        if (x && x.free) rows.push({ from: '', name: t('parking.' + k), facts: '', when: t(x.free === 1 ? 'parking.free.one' : 'parking.free.other', { n: x.free }), price: rentText(x.rent) });
+        if (x && x.free) rows.push({ from: '', green: true, name: t('parking.' + k), facts: '', when: t(x.free === 1 ? 'parking.free.one' : 'parking.free.other', { n: x.free }), price: rentText(x.rent) });
       });
       return { id: id, order: order, first: first, rows: rows };
     }).filter(function (o) { return o.rows.length; }).sort(function (a, b) { return a.first < b.first ? -1 : a.first > b.first ? 1 : a.order - b.order; });
@@ -210,7 +211,7 @@
           '<div class="w-units"><h3>' + esc(propName(p)) + ' <span class="w-town">' + esc(townName(p)) + '</span></h3><ul>' + o.rows.map(function (r) {
             return '<li><a href="' + esc(p.link.internal + '?lang=' + state.lang + (p.units || '')) + '">' +
               '<span class="w-name">' + esc(r.name) + '</span>' +
-              '<span class="w-when' + (r.from ? ' is-later' : '') + '"><span class="dot ' + (r.from ? 'few' : 'available') + '" aria-hidden="true"></span>' + esc(r.when) + '</span>' +
+              '<span class="w-when' + (r.green ? '' : ' is-later') + '"><span class="dot ' + (r.green ? 'available' : 'later') + '" aria-hidden="true"></span>' + esc(r.when) + '</span>' +
               (r.facts ? '<span class="w-facts">' + esc(r.facts) + '</span>' : '') +
               (r.price ? '<span class="w-price">' + r.price + '</span>' : '') +
               '<span class="w-arrow" aria-hidden="true">→</span></a></li>';
@@ -275,7 +276,7 @@
     return sendToScript({
       action: 'subscribe', email: value, lang: state.lang,
       want: $$('[name="want"]:checked', mailForm).map(function (el) { return el.value; }).join(', '),
-      _gotcha: $('#m-gotcha').value
+      situation: situation.value.trim(), _gotcha: $('#m-gotcha').value
     }).then(function (answer) {
       btn.disabled = $('#welcomeNext').disabled = false; btn.textContent = t('mail.send');
       if (!answer.ok) { mailInput.setAttribute('aria-invalid', answer.error === 'fields' ? 'true' : 'false'); say(answer.error === 'fields' ? 'mail.invalid' : 'mail.error'); return false; }
@@ -285,12 +286,14 @@
   }
   function sendToScript(fields) { return window.LiveList ? window.LiveList.post(fields) : Promise.resolve({ ok: false }); }
   mailForm.addEventListener('submit', function (e) { e.preventDefault(); sendMail(); });
+  situation.addEventListener('input', function () { letGo = false; });
   mailInput.addEventListener('input', function () { letGo = false; mailInput.setAttribute('aria-invalid', 'false'); $('#mailStatus').textContent = ''; nextLabel(); });
   $('#mailAgain').addEventListener('click', function () { mailDone(false); });
   // Next: an address that was typed in is sent too, and the button says so. The screen then stays, so that the visitor can read
   // that a link is on its way; the next click goes to the map. That is also so when sending didn't work.
   $('#welcomeNext').addEventListener('click', function () {
-    if (mailForm.hidden || !mailInput.value.trim() || letGo) { closeWelcome(); return; }
+    // with only the situation filled in, the email address is asked for once
+    if (mailForm.hidden || !(mailInput.value.trim() || situation.value.trim()) || letGo) { closeWelcome(); return; }
     sendMail().then(function (sent) { if (!sent) { letGo = true; nextLabel(); } });
   });
   $('#toMail').addEventListener('click', function () {
@@ -353,15 +356,14 @@
   $('#mailLinkClose').addEventListener('click', function () { linkBox.close(); });
 
   /* ---------------- statuses (from the live list; status.json for what isn't in it, or when it can't be read) ---------------- */
-  // In the live list: 0 available = "Fully booked", 1 to 3 = "Few left", 4 or more = "Available"; S-Park shows how many garages are free now.
+  // Green = something is free now or within three months: 1 to 3 = "Few left", 4 or more = "Available"; S-Park shows how many garages.
+  // Amber = something comes free on a day further away: "Available later". Grey = "Fully booked".
   // Not in the live list: the line in status.json, and for S-Park its garages.json.
   function statusOf(id) {
     var n = state.free[id];
-    if (n != null) return n > 0
-      ? { cls: 'available', text: t(n === 1 ? 'status.garagesFree.one' : 'status.garagesFree').replace('{n}', n) }
-      : { cls: 'full', text: t('status.Fully booked') };
-    var a = state.live[id];
-    var s = a != null ? (a === 0 ? 'Fully booked' : a < 4 ? 'Few left' : 'Available') : state.statuses && state.statuses[id];
+    if (n > 0) return { cls: 'available', text: t(n === 1 ? 'status.garagesFree.one' : 'status.garagesFree').replace('{n}', n) };
+    var a = n != null ? 0 : state.live[id];
+    var s = a != null ? (a > 3 ? 'Available' : a > 0 ? 'Few left' : state.later[id] ? 'Available later' : 'Fully booked') : state.statuses && state.statuses[id];
     // a long text can have a shorter one for the labels on phones (status.short.… in hub-i18n.js)
     return s ? { cls: D.statusStyles[s] || 'full', text: t('status.' + s), short: (I18N[state.lang] || {})['status.short.' + s] } : null;
   }
@@ -392,10 +394,10 @@
       state.statuses = r[1];
       return Promise.all(ids.map(function (id, i) {
         var units = state.units[id] = r[0][i] || {}, codes = Object.keys(units), garages = D.properties[id].garagesFile;
-        var open = codes.filter(function (c) { return units[c].status === 'available'; });
         if (codes.length) {
-          if (garages) state.free[id] = open.filter(function (c) { return !units[c].availableFrom; }).length;   // free today
-          else state.live[id] = open.length;
+          var green = codes.filter(function (c) { return units[c].green; }).length;      // free now, or within three months
+          state[garages ? 'free' : 'live'][id] = green;
+          state.later[id] = !green && codes.some(function (c) { return units[c].status === 'available'; });
           return null;
         }
         return !garages ? null : getJSON(garages)
