@@ -466,42 +466,9 @@
   }
 
   /* ---------------- Explore: the scroll journey ---------------- */
-  // The scroll videos (…-light.mp4) have a keyframe every 12 frames and are held in memory, so they play forwards and backwards smoothly.
-  function Scrub(video, src) { this.v = video; this.src = src; this.ready = false; this.loading = null; this.k = 0; }
-  // load() is done when the file is in, so that the next one can follow; `shown` when its first picture is there
-  Scrub.prototype.load = function () {
-    if (this.loading) return this.loading;
-    var self = this, v = this.v, src = this.src;
-    this.loading = Loading.get(src).then(function (b) { return URL.createObjectURL(b); }, function () { return src; });
-    this.shown = this.loading.then(function (url) {
-      return new Promise(function (res) {
-        v.preload = 'auto';
-        v.src = url;
-        v.addEventListener('loadeddata', function () {
-          self.ready = true;
-          // iOS only draws frames after a seek once the video has played
-          var p = v.play();
-          if (p && p.then) p.then(function () { v.pause(); self.seek(self.k, true); }).catch(function () {});
-          self.seek(self.k, true);
-          res();
-          requestTick();
-        }, { once: true });
-        v.addEventListener('error', function () { res(); }, { once: true });
-        v.load();
-        // Safari and iPhone only get the first picture ready when the video is asked to play; it is paused again as soon as it is there
-        var go = v.play(); if (go && go.catch) go.catch(function () {});
-      });
-    });
-    return this.loading;
-  };
-  Scrub.prototype.seek = function (k, force) {
-    this.k = k;
-    var v = this.v;
-    if (!this.ready || !v.duration || !isFinite(v.duration)) return;
-    var tt = k * (v.duration - 0.05);
-    if (force || (!v.seeking && Math.abs(v.currentTime - tt) > 0.02)) { try { v.currentTime = tt; } catch (e) { /* ignore */ } }
-  };
-  Scrub.prototype.busy = function () { return this.ready && this.v.seeking; };
+  // The Explore videos: …-sharp.mp4 and …-light.mp4, chosen, loaded and played along with the scrolling by ../assets/js/explore-videos.js
+  ExploreVideos.tick = function () { requestTick(); };
+  ExploreVideos.covered = function () { return map.cover && window.scrollY < 5; };      // the map lies over V2
 
   var J = {
     sec: $('#explore'), scene: $('#scene'),
@@ -519,7 +486,9 @@
       // scroll length follows each clip's length in seconds
       seg.weight = j[0] ? ({ 'V2-map-to-aerial': 6, 'V3-down-to-street': 8, 'V4-through-the-gate': 10, 'V5-into-the-rows': 6, 'V6-door-opens': 8 }[j[0]] || 8) : 4;
       if (seg.match) vEl.style.transformOrigin = '50% 50%';
-      if (j[0]) seg.video = new Scrub(vEl, 'assets/video/' + j[0] + '-' + vq + '-light.mp4');
+      if (j[0]) seg.video = new ExploreVideos.Scrub(vEl, {
+        light: function () { return 'assets/video/' + j[0] + '-' + vq + '-light.mp4'; },
+        sharp: function (size) { return 'assets/video/' + j[0] + '-' + size + '-sharp.mp4'; }, step: 0.02 });
       J.segs.push(seg);
     });
   })();
@@ -545,10 +514,7 @@
   }
   // one after the other, in the order they are needed; done when they can all be seen
   function videos() { return J.segs.map(function (s) { return s.video; }).filter(Boolean); }
-  function loadVideos() {
-    return videos().reduce(function (chain, v) { return chain.then(function () { return v.load(); }); }, Promise.resolve())
-      .then(function () { return Promise.all(videos().map(function (v) { return v.shown; })); });
-  }
+  function loadVideos() { return ExploreVideos.load(videos()); }
   var loadsStarted = false;
   function startLoads() {
     if (loadsStarted) return;
@@ -832,7 +798,6 @@
     if (Loading.on) {
       Loading.need(poster.decode ? poster.decode().catch(function () {}) : null);
       startHeroVideo();
-      Loading.expect(videos().map(function (v) { return v.src; }));
       Loading.need(loadVideos());
       Loading.start();
     }

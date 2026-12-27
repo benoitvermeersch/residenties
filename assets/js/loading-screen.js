@@ -11,8 +11,13 @@
  *
  * For app.js:
  *   Loading.on                true while the screen is there
- *   Loading.expect(urls)      the files that will be asked for one after the other: their sizes count from the start
- *   Loading.get(url)          a file as a blob; counts for the circle while the screen is there
+ *   Loading.expect(urls)      the files that will be asked for one after the other: their sizes count from the start; promise: the sizes
+ *   Loading.sizes(urls)       only asks how big files are; promise: the sizes
+ *   Loading.instead(key, url, other, size)   another file will be asked for in the place of url (key: who asks for it)
+ *   Loading.get(url, key)     a file as a blob; counts for the circle while the screen is there
+ *   Loading.speed()           how fast the files come in, in bytes a second (0: not known yet)
+ *   Loading.left()            how many bytes of the files that were asked for are still on their way
+ *   Loading.time()            for how many seconds the visitor has been looking at the screen
  *   Loading.video(el, url)    gives a video its file (counts, and 100% waits for its first picture); promise: play it now
  *   Loading.need(promise)     100% also waits for this
  *   Loading.start()           everything that is needed has been asked for
@@ -29,7 +34,8 @@ window.Loading = (function () {
   function plain(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }); }
   if (!P || !root.classList.contains('is-loading') || !window.COMPANIONS || !window.Promise) {
     root.classList.remove('is-loading');
-    return { on: false, expect: function () {}, get: plain, video: function (v, url) { v.src = url; return Promise.resolve(); }, need: function (p) { return p; }, start: function () {}, done: Promise.resolve() };
+    var none = function () { return 0; };
+    return { on: false, expect: function () { return Promise.resolve([]); }, sizes: function () { return Promise.resolve([]); }, instead: none, speed: none, left: none, time: none, get: plain, video: function (v, url) { v.src = url; return Promise.resolve(); }, need: function (p) { return p; }, start: function () {}, done: Promise.resolve() };
   }
 
   var WORDS = { nl: ['Laden', 'Nu al verdergaan'], fr: ['Chargement', 'Continuer sans attendre'], en: ['Loading', 'Continue without waiting'] };
@@ -73,17 +79,34 @@ window.Loading = (function () {
   /* ---------------- what is needed, and how far it is ---------------- */
   var files = [], needs = [], waiting = 0, started = false, moved = performance.now(), allIn = 0;
   function sizeOf(r) { return r.headers.get('content-encoding') ? 0 : Number(r.headers.get('content-length')) || 0; }
+  function ask(url) { return fetch(url, { method: 'HEAD' }).then(function (r) { return r.ok && sizeOf(r) || 2e6; }, function () { return 2e6; }); }      // without an answer it counts as 2 MB until it comes in
+  function sizes(urls) { return Promise.all(urls.map(ask)); }
   function expect(urls) {
-    urls.forEach(function (url) {
+    return Promise.all(urls.map(function (url) {
       var f = { url: url, got: 0, total: 0, end: false, asked: false }; files.push(f);
-      var size = function (n) { if (!f.total) f.total = n || 2e6; };      // asks only how big it is; without an answer it counts as 2 MB until it comes in
-      fetch(url, { method: 'HEAD' }).then(function (r) { size(r.ok && sizeOf(r)); }, function () { size(0); });
-    });
+      return ask(url).then(function (n) { if (!f.total) f.total = n; return n; });
+    }));
   }
-  function get(url) {
+  function instead(key, url, other, n) {
+    var f = files.filter(function (x) { return !x.asked && (x.key ? x.key === key : x.url === url); })[0];
+    if (f) { f.key = key; f.url = other; f.total = n; }
+  }
+  // how fast the files come in: over the last second and a half
+  var arrived = [], sofar = 0, speed = 0, since = 0;
+  function came(n) {
+    var now = performance.now(), a; sofar += n; arrived.push([now, sofar]);
+    while (arrived.length > 2 && now - arrived[1][0] > 1500) arrived.shift();
+    a = arrived[0]; var span = (now - a[0]) / 1000, bytes = sofar - a[1];
+    if (span > 0.25 && bytes > 3e5 || span > 1) speed = bytes / span;
+    else if (sofar > 1.5e6 && bytes > 1e6) speed = bytes / Math.max(span, 0.02);
+  }
+  function underway() { return files.reduce(function (a, f) { return a + (f.asked && !f.end ? Math.max(0, f.total - f.got) : 0); }, 0); }
+  function get(url, key) {
     if (!api.on) return plain(url);
-    var f = files.filter(function (x) { return x.url === url && !x.asked; })[0];
+    since = since || performance.now();
+    var f = files.filter(function (x) { return !x.asked && (key && x.key ? x.key === key : x.url === url); })[0];
     if (!f) files.push(f = { got: 0, total: 0, end: false });
+    f.url = url;
     f.asked = true;
     return fetch(url).then(function (r) {
       if (!r.ok) throw new Error(r.status);
@@ -93,10 +116,10 @@ window.Loading = (function () {
       return (function next() {
         return reader.read().then(function (part) {
           if (part.done) return new Blob(parts, { type: type });
-          parts.push(part.value); f.got += part.value.length; moved = performance.now(); return next();
+          parts.push(part.value); f.got += part.value.length; moved = performance.now(); came(part.value.length); return next();
         });
       })();
-    }).then(function (b) { f.total = f.got = b.size; f.end = true; return b; }, function (e) { f.end = true; f.got = f.total; throw e; });
+    }).then(function (b) { f.total = f.got = b.size; f.end = true; if (!speed && sofar) speed = sofar * 1000 / (performance.now() - since); return b; }, function (e) { f.end = true; f.got = f.total; throw e; });
   }
   function need(p) { waiting++; var off = function () { waiting--; moved = performance.now(); }; Promise.resolve(p).then(off, off); return p; }
   function video(v, url) {
@@ -152,7 +175,7 @@ window.Loading = (function () {
     if (shown === 1 && !leaving) { if (!frame.full) frame.full = now; else if (now - frame.full > 260) open(); }
   }
   requestAnimationFrame(frame);
-  api = { on: true, expect: expect, get: get, video: video, need: need, start: function () { started = true; moved = performance.now(); }, done: new Promise(function (r) { resolve = r; }) };
+  api = { on: true, expect: expect, sizes: sizes, instead: instead, speed: function () { return speed; }, left: underway, time: function () { return visible; }, get: get, video: video, need: need, start: function () { started = true; moved = performance.now(); }, done: new Promise(function (r) { resolve = r; }) };
   setTimeout(function () { if (!started) open(); }, 15000);   // app.js didn't get this far
   return api;
 })();

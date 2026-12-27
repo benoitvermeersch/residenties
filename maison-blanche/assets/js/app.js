@@ -183,7 +183,7 @@
   };
   function saveData() { return !!(navigator.connection && navigator.connection.saveData); }
   function videoSrc(name, rev) { return C.mediaRoot + '/video/' + state.time + '/' + name + '-' + videoQuality() + (rev ? '-rev' : '') + '.mp4'; }
-  function scrubSrc(name, kind) { return C.mediaRoot + '/video/' + state.time + '/' + name + '-' + videoQuality() + '-' + kind + '.mp4'; }
+  function scrubSrc(name, kind, size) { return C.mediaRoot + '/video/' + state.time + '/' + name + '-' + (size || videoQuality()) + '-' + kind + '.mp4'; }
 
   /* ---------------- elements ---------------- */
   var scene = $('#scene');
@@ -1240,48 +1240,8 @@
   }
 
   /* ---------------- the scroll journey: from the garden over the roof to the street, inside and back to the garden ---------------- */
-  // The scroll videos (…-light.mp4) have a keyframe every 12 frames and are held in memory, so seeking is instant in every browser.
-  function Scrub(video, srcFn, posterFn) { this.v = video; this.srcFn = srcFn; this.posterFn = posterFn; this.reset(); }
-  Scrub.prototype.reset = function () {
-    if (this.url) URL.revokeObjectURL(this.url);
-    this.url = null; this.ready = false; this.loading = null; this.k = 0;
-    this.v.removeAttribute('src'); this.v.removeAttribute('poster');
-  };
-  // load() is done when the file is in, so that the next one can follow; `shown` when its first picture is there
-  Scrub.prototype.load = function () {
-    if (this.loading) return this.loading;
-    var self = this, v = this.v, src = this.srcFn();
-    if (this.posterFn) v.poster = this.posterFn();
-    this.loading = Loading.get(src).then(function (b) { return (self.url = URL.createObjectURL(b)); }, function () { return src; });
-    this.shown = this.loading.then(function (url) {
-      return new Promise(function (res) {
-        v.preload = 'auto';
-        v.src = url;
-        v.addEventListener('loadeddata', function () {
-          self.ready = true;
-          // iOS only draws seeked frames after the video has played once
-          var p = v.play();
-          if (p && p.then) p.then(function () { v.pause(); self.seek(self.k, true); }).catch(function () {});
-          self.seek(self.k, true);
-          res();
-          requestTick();
-        }, { once: true });
-        v.addEventListener('error', function () { res(); }, { once: true });
-        v.load();
-        // Safari and iPhone only get the first picture ready when the video is asked to play; it is paused again as soon as it is there
-        var go = v.play(); if (go && go.catch) go.catch(function () {});
-      });
-    });
-    return this.loading;
-  };
-  Scrub.prototype.seek = function (k, force) {
-    this.k = k;
-    var v = this.v;
-    if (!this.ready || !v.duration || !isFinite(v.duration)) return;
-    var tt = k * (v.duration - 0.05);
-    if (force || (!v.seeking && Math.abs(v.currentTime - tt) > 0.03)) { try { v.currentTime = tt; } catch (e) { /* ignore */ } }
-  };
-  Scrub.prototype.busy = function () { return this.ready && this.v.seeking; };
+  // The Explore videos: …-sharp.mp4 and …-light.mp4, chosen, loaded and played along with the scrolling by ../assets/js/explore-videos.js
+  ExploreVideos.tick = function () { requestTick(); };
 
   // The journey: A1 (the hero) -> V3 -> E1 -> V4 -> E3 -> V5 -> E5 -> V6 -> I1 -> V7 -> E7 -> V8 -> E8.
   // Scrolling down plays each video forwards, scrolling up plays it backwards. Between two videos the
@@ -1316,7 +1276,7 @@
       v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
       J.wrap.appendChild(v);
       J.segs.push({ el: v, name: j.video, from: j.from, to: j.to, fade: !!j.fade, seconds: j.seconds || 8,
-        video: new Scrub(v, function () { return scrubSrc(j.video, 'light'); }, null) });
+        video: new ExploreVideos.Scrub(v, { light: function () { return scrubSrc(j.video, 'light'); }, sharp: function (size) { return scrubSrc(j.video, 'sharp', size); } }) });
     });
   })();
   // where each part starts and ends, as a share of the journey; the scroll length follows each clip's length
@@ -1338,10 +1298,7 @@
     });
   }
   // one after the other, in the order they are needed; done when they can all be seen
-  function loadVideos() {
-    return J.segs.reduce(function (chain, s) { return chain.then(function () { return s.video.load(); }); }, Promise.resolve())
-      .then(function () { return Promise.all(J.segs.map(function (s) { return s.video.shown; })); });
-  }
+  function loadVideos() { return ExploreVideos.load(J.segs.map(function (s) { return s.video; })); }
   var loadsStarted = false;
   function startLoads() {
     if (loadsStarted || gateOpen()) return;
@@ -1669,7 +1626,6 @@
     // the loading screen: 100% is the hero and all the videos of Explore
     if (Loading.on) {
       Loading.need(heroPoster.decode ? heroPoster.decode().catch(function () {}) : null);
-      Loading.expect(J.segs.map(function (s) { return s.video.srcFn(); }));
       Loading.need(loadVideos());
       Loading.start();
     }

@@ -71,6 +71,7 @@ The first time a visit opens a property page, a dark screen shows its logo in a 
 | File | What it does |
 | --- | --- |
 | `assets/js/loading-screen.js` | the screen, the progress, the opening; the sizes and the logo of each page are at the top |
+| `assets/js/explore-videos.js` | the videos of Explore: which files a visitor gets, loading them, playing them along with the scrolling |
 | `assets/js/loading-companions.js` | the drawings and movements of the five companions |
 | `assets/css/loading-screen.css` | the looks |
 | `<page>/index.html` | a small script in the `<head>` decides if the screen shows; two scripts right after `<body>` |
@@ -78,18 +79,36 @@ The first time a visit opens a property page, a dark screen shows its logo in a 
 
 After a change to one of the shared files, raise its `?v=` number in the five `index.html` files.
 
-## The videos of Explore: the light files
+## The videos of Explore: sharp and light files
 
-The pages play `…-1080-light.mp4` on big screens and `…-720-light.mp4` on phones: the same videos as the `…-scrub.mp4` files, saved in a lighter way. They have a keyframe every 12 frames instead of on every frame, which makes them about five times smaller (all of Lago di Como: 84 MB before, about 15 MB now) while scrolling back and forth stays about as smooth. They are held in memory.
+Every scroll video is there in two kinds. They show exactly the same pictures, in the same place:
 
-**The `…-scrub.mp4` files aren't used by the pages any more.** They are the best copies to make light files from. After changing or adding a scroll video, make its light files from the 1080 scrub file, and keep the names:
+| Files | For whom |
+|---|---|
+| `…-1440-sharp.mp4` | 2560 wide, H.265 (HEVC). Computers with a screen of more than 1950 real pixels wide |
+| `…-1080-sharp.mp4` | 1920 wide, H.265. Phones, and computers with a smaller screen |
+| `…-1080-light.mp4`, `…-720-light.mp4` | H.264, which every browser plays. For browsers without H.265, and to open the page quickly on a slow connection |
+
+`assets/js/explore-videos.js` chooses, for all five pages:
+
+- **Can the browser play H.265?** It is asked, and it has to show one small test picture. If not, or if a sharp file fails later on: the light files.
+- **How fast is the connection?** The loading screen measures how fast the files come in, and looks again before every video. When everything can be in within 20 seconds (`LIMIT`), the sharp files. Otherwise the light ones, so that nobody waits longer.
+- **After a slow start** the sharp files come in quietly once the page is open, one by one. Each one takes over while its video is out of sight. Not when that would take longer than 90 seconds (`LATER`), and not with data saving.
+
+To see one kind while testing, add `?videos=sharp` or `?videos=light` to the address (`&videos=…` after `?lang=…`).
+
+All of them have a keyframe every 12 frames and are held in memory, so scrolling goes smoothly forwards and backwards. A still that isn't in yet when a video ends is no problem: the last picture of the video, which is the same, stays until it is.
+
+**After changing or adding a scroll video**, make all four files from the 3840 × 2160 original. The pictures must line up with the stills. At Lago di Como and Maison Blanche the part of the original from 12 pixels left of its edge to 3784.6, and from 0 to 2090.3 down, is stretched to the full picture; at Rond-Point nearly the same, changing a little during each video; at Lago Maggiore and S-Park it is the whole picture. Lago Maggiore plays at 12 frames per second, its `V2-approach` backwards (`…-reverse-sharp.mp4`, `…-reverse-light.mp4`). The settings:
 
 ```
-ffmpeg -i NAME-1080-scrub.mp4 -an -c:v libx264 -preset slower -pix_fmt yuv420p -g 12 -keyint_min 12 -sc_threshold 0 -bf 0 -crf 33 -movflags +faststart NAME-1080-light.mp4
-ffmpeg -i NAME-1080-scrub.mp4 -an -vf scale=1280:720 -c:v libx264 -preset slower -pix_fmt yuv420p -g 12 -keyint_min 12 -sc_threshold 0 -bf 0 -crf 31 -movflags +faststart NAME-720-light.mp4
+sharp, 2560 wide:  -vf scale=2560:1440:flags=lanczos,format=yuv420p10le -c:v libx265 -preset slow -crf 30 -tag:v hvc1 -x265-params keyint=12:min-keyint=12:scenecut=0:open-gop=0:bframes=4 -an -movflags +faststart
+sharp, 1920 wide:  the same with scale=1920:1080
+light, 1920 wide:  -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset slower -pix_fmt yuv420p -g 12 -keyint_min 12 -sc_threshold 0 -bf 0 -crf 33 -an -movflags +faststart
+light, 1280 wide:  the same with scale=1280:720 and -crf 31
 ```
 
-(For `V2-approach` of Lago Maggiore: `…-reverse-scrub.mp4` and `…-reverse-light.mp4`.) A still that isn't in yet when a video ends is no problem: the last picture of the video, which is the same, stays until it is.
+The white lines of the parking spaces in `V2-map-to-aerial` of S-Park aren't in the original: they were added to it.
 
 ## The forms and the emails
 
@@ -198,7 +217,7 @@ Common changes:
 - **Apartment outlines**: the `shape` of each apartment in `data.js`, in pixels of the 2560 × 1440 cut-away.
 - **Viewing requests** go to the script behind the live list, see "The forms and the emails"; Formspree (`formEndpoint` in `config.js`) is only the backup.
 
-Every video is H.264 (MP4) and under 25 MB. The two scroll videos (`V2-approach-*-reverse-scrub.mp4` and `V10-orbit-*-scrub.mp4`) have every frame as a keyframe at 12 frames per second; the page plays their light copies, see "The videos of Explore".
+Every video is an MP4 under 25 MB. The two scroll videos (`V2-approach-…-reverse-sharp.mp4` and `V10-orbit-…-sharp.mp4`, and the same with `-light`) run at 12 frames per second, see "The videos of Explore".
 
 ## The S-Park page: what's where
 
@@ -228,7 +247,7 @@ Everything is inside `s-park/`.
 
 **V6 (a door opens)** ends the journey in front of the open garage. The videos come out a touch wider than the stills, so the page zooms V6 very slightly as you scroll (the fourth item of its line in `config.js`): its last frame lands exactly on I1 and the garage view takes over without a jump.
 
-The journey plays the light copies of its videos (24 frames per second, see "The videos of Explore"), forwards as you scroll down and backwards as you scroll up.
+The journey plays its videos (24 frames per second, see "The videos of Explore") forwards as you scroll down and backwards as you scroll up.
 
 ## The Maison Blanche page: what's where
 
@@ -243,7 +262,7 @@ Everything is inside `maison-blanche/`. It is built on the Lago Maggiore site: t
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Comines for Komen |
 | `assets/js/app.js` | Hero loop and floors, fly-ins, plans, apartment cards, interiors, scroll journey, front-door switch, table, booking form |
 | `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |
-| `assets/video/sunset/` | V1 (hero loop) and V3–V8 (scroll journey, 24 fps; the page plays the `-light` copies) at 1080p and 720p; V2a/b/c are the fly-ins to floor 2, floor 1 and the ground floor, sped up to 2.4 s at 60 fps like Lago Maggiore's, with `-rev` copies for the way back. All under 25 MB |
+| `assets/video/sunset/` | V1 (hero loop) and V3–V8 (scroll journey, 24 fps, as `-sharp` and `-light` files: see "The videos of Explore"); V2a/b/c are the fly-ins to floor 2, floor 1 and the ground floor, sped up to 2.4 s at 60 fps like Lago Maggiore's, with `-rev` copies for the way back. All under 25 MB |
 
 **How it works.** The page opens on A1 with the V1 loop; the camera in V1 does not move, so the three floors drawn on A1 fit every frame. Hover or tap a floor (or use the tabs or the picker) and V2a, V2b or V2c flies into its plan (C2, C1, C0). Between plans the page fades from one plan to the other, since they share the same framing. Scrolling down plays V3 to V8 one after the other (backwards when scrolling up), with a short stop and a caption on each still in between. The videos came out a touch wider than the stills, so the web versions are trimmed to the stills' exact framing: each video starts and ends precisely on its still. V5 and V6 do not start on the still before them, so they fade in over it.
 
@@ -264,7 +283,7 @@ Everything is inside `lago-di-como/`. It is built on the Maison Blanche page: th
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Wervicq for Wervik and la Lys for the Leie |
 | `assets/js/app.js` | Hero loop and floors, fly-ins, plans, apartment cards, interiors, scroll journey with the floor counter, table, booking form |
 | `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096; `A1-location` is a crop of A1). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |
-| `assets/video/sunset/` | V1 (hero loop) and V3–V10 (scroll journey, 24 fps; the page plays the `-light` copies) at 1080p and 720p; V2a–V2f are the fly-ins to the penthouse, floors 3, 2 and 1, the ground floor and the garage, 2.4 s at 60 fps, with `-rev` copies for the way back. No sound, all under 25 MB |
+| `assets/video/sunset/` | V1 (hero loop) and V3–V10 (scroll journey, 24 fps, as `-sharp` and `-light` files: see "The videos of Explore"); V2a–V2f are the fly-ins to the penthouse, floors 3, 2 and 1, the ground floor and the garage, 2.4 s at 60 fps, with `-rev` copies for the way back. No sound, all under 25 MB |
 | `pdf/` | The 24 apartment plans from residentie-lago-di-como.be (`A01.pdf` to `A41.pdf`) |
 
 **The scroll journey** (`media.journey` in `data.js`) plays V3 to V10, with a stop and a caption after each. Two stops are different, set with `hold`: under water there is none (`hold: 0`), so V4 runs straight on into V5; at the lift it is about twice as long (`hold: 2.2`, `lift: true`) and the floor counter above the doors counts from −1 to 4 while scrolling. The counter is drawn in the frame of the picture (E5), so it stays on the wall above the doors on every screen.
@@ -288,7 +307,7 @@ Everything is inside `rond-point/`. It is built on the Lago di Como page: the sa
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Comines, Chaussée de Ten-Brielen and Avenue des Châteaux |
 | `assets/js/app.js` | Hero with the three spaces, fly-ins, plans with floor switch and 3D drawing, space card, interiors, scroll journey with the space label, door marks, table, booking form |
 | `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096; `A1-location` is a crop of A1, `C0-`, `C1-` and `C2-stack` are the crops for the 3D drawing). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |
-| `assets/video/sunset/` | V1 (hero loop) and V3–V8 (scroll journey, 24 fps; the page plays the `-light` copies) at 1080p and 720p; V2a/b/c are the fly-ins to the top floor (C2), floor 1 (C1) and the ground floor (C0), 2.4 s at 60 fps, with `-rev` copies for the way back. No sound, all under 25 MB |
+| `assets/video/sunset/` | V1 (hero loop) and V3–V8 (scroll journey, 24 fps, as `-sharp` and `-light` files: see "The videos of Explore"); V2a/b/c are the fly-ins to the top floor (C2), floor 1 (C1) and the ground floor (C0), 2.4 s at 60 fps, with `-rev` copies for the way back. No sound, all under 25 MB |
 
 **The hero.** Picture, shapes and labels are one frame of 2560 × 1440, so the shapes always lie exactly on the house. On most screens it fills the screen. Where the house would come under the cards or the title, or would not fit in height, the frame moves aside or becomes a little smaller and its edges fade into the dark page; it fills the screen again as soon as a video starts.
 

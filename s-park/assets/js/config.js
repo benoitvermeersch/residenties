@@ -8,7 +8,7 @@
  *
  * Videos live in assets/video, each in two sizes (-1080 and -720):
  *   hero:    the loop behind the map (V1)
- *   journey: the scroll videos, in order. The page plays the light files (…-light.mp4), which can be
+ *   journey: the scroll videos, in order. Each one is there as …-sharp.mp4 and …-light.mp4, which can be
  *            played backwards as visitors scroll up. null = no video yet: the page then fades
  *            between the stills on either side of that step instead.
  * A fourth item { sx, sy, tx, ty } lines a video's last frame up with the still that follows it: the
