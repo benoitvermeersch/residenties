@@ -173,6 +173,11 @@
     var small = window.innerWidth < 900 || Math.min(screen.width, screen.height) < 600;
     return (small || saveData()) ? '720' : '1080';
   }
+  // the loading screen (../assets/js/loading-screen.js), or its two loaders alone when that file is missing
+  var Loading = window.Loading || {
+    get: function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }); },
+    video: function (v, u) { v.src = u; return Promise.resolve(); }
+  };
   function saveData() { return !!(navigator.connection && navigator.connection.saveData); }
   function videoSrc(name, rev) { return C.mediaRoot + '/video/' + state.time + '/' + name + '-' + videoQuality() + (rev ? '-rev' : '') + '.mp4'; }
   function scrubSrc(name, kind) { return C.mediaRoot + '/video/' + state.time + '/' + name + '-' + videoQuality() + '-' + kind + '.mp4'; }
@@ -1167,7 +1172,7 @@
     if (this.loading) return this.loading;
     var self = this, v = this.v, src = this.srcFn();
     if (this.posterFn) v.poster = this.posterFn();
-    this.loading = fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    this.loading = Loading.get(src)
       .then(function (b) { self.url = URL.createObjectURL(b); v.src = self.url; })
       .catch(function () { v.src = src; })
       .then(function () {
@@ -1405,8 +1410,14 @@
     else { root.classList.remove('gate-open'); gateResolve(); }
     onScroll();
     // load the scroll videos once the first view is settled and the language is chosen
+    // the loading screen: 100% is the hero and the first scroll video; the other videos follow once the page is open
+    if (Loading.on) {
+      Loading.need(heroPoster.decode ? heroPoster.decode().catch(function () {}) : null);
+      Loading.need(J.descent.load());
+      Loading.start();
+    }
     var pageLoaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); });
-    Promise.all([pageLoaded, gateClosed]).then(function () { return wait(saveData() ? 0 : 1200); }).then(function () { if (!saveData()) startLoads(); });
+    Promise.all([pageLoaded, gateClosed, Loading.done]).then(function () { return wait(saveData() ? 0 : 1200); }).then(function () { if (!saveData()) startLoads(); });
     Promise.resolve(window.loadAvailability ? window.loadAvailability() : {}).then(function (data) {
       if (!data || !Object.keys(data).length) return;
       state.availability = data;

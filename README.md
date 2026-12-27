@@ -59,6 +59,25 @@ A visitor chooses a language, then sees **what is available** (left, on phones a
 - The browser only remembers that an address was left (`sent`) or confirmed (`on`), never the address itself. The next visit then shows "One more click" or "You're on the list" instead of the form.
 - All texts are the keys `welcome.…`, `mail.…`, `unit.…` and `garage.…` in `assets/js/hub-i18n.js`.
 
+## The loading screen of the five property pages
+
+The first time a visit opens a property page, a dark screen shows its logo in a white circle that fills up, with a small companion that follows the cursor: a swan (Lago Maggiore), a koi (Lago di Como), a palm tree (Maison Blanche), a cyclist (Rond-Point), a car (S-Park).
+
+- **100% means: the hero and the first scroll video are ready.** The hero is its picture and, where there is one, its video. The circle follows the bytes that really came in. The other videos load once the page is open, one after the other.
+- **It doesn't show** when the visitor comes back to a page in the same visit, for a link to a part of the page (`#…`), and with reduced motion or data saving.
+- **It never keeps anyone waiting:** after 8 seconds a link "Continue without waiting" appears, and when nothing comes in for 12 seconds the page opens by itself.
+- **To see it again and again while testing:** add `&loading` to the address, for example `maison-blanche/?lang=en&loading`.
+
+| File | What it does |
+| --- | --- |
+| `assets/js/loading-screen.js` | the screen, the progress, the opening; the sizes and the logo of each page are at the top |
+| `assets/js/loading-companions.js` | the drawings and movements of the five companions |
+| `assets/css/loading-screen.css` | the looks |
+| `<page>/index.html` | a small script in the `<head>` decides if the screen shows; two scripts right after `<body>` |
+| `<page>/assets/js/app.js` | `Loading.…`: what counts for 100%, and what waits until the page is open |
+
+After a change to one of the shared files, raise its `?v=` number in the five `index.html` files.
+
 ## The forms and the emails
 
 **The emails go out automatically**: the script behind the Google Sheet sends them, not the website, and nobody has to write to people by hand. The website only passes on what visitors fill in. It uses the same link as the live list (`LINK` in `assets/js/live-list.js`, nowhere else), through `LiveList.post(fields)`. The script answers `{ "ok": true }`, or `{ "ok": false, "error": "fields" }` (something isn't filled in well), `"busy"`, `"server"` or `"unknown"` (a code that no longer works). After 20 seconds without an answer the website stops waiting.

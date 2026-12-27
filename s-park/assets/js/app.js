@@ -17,6 +17,11 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function dpr() { return Math.min(window.devicePixelRatio || 1, 2); }
+  // the loading screen (../assets/js/loading-screen.js), or its two loaders alone when that file is missing
+  var Loading = window.Loading || {
+    get: function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }); },
+    video: function (v, u) { v.src = u; return Promise.resolve(); }
+  };
   function saveData() { return !!(navigator.connection && navigator.connection.saveData); }
   function headerH() { return $('#siteHeader').offsetHeight; }
   // The same keys as the hub and Lago Maggiore, so the language chosen anywhere carries over.
@@ -441,9 +446,8 @@
     if (heroVideoOn || reduced() || saveData()) return;
     heroVideoOn = true;
     var q = map.W * dpr() > 1400 ? '1080' : '720';
-    heroVideo.src = 'assets/video/' + C.media.hero + '-' + q + '.mp4';
     heroVideo.addEventListener('playing', function () { heroVideo.classList.add('is-playing'); });
-    playHero();
+    Loading.video(heroVideo, 'assets/video/' + C.media.hero + '-' + q + '.mp4').then(playHero);
   }
   function playHero() {
     if (!heroVideoOn || document.hidden || !heroInView || heroGone()) { if (heroVideoOn && !heroVideo.paused) heroVideo.pause(); return; }
@@ -461,7 +465,7 @@
   Scrub.prototype.load = function () {
     if (this.loading) return this.loading;
     var self = this, v = this.v, src = this.src;
-    this.loading = fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    this.loading = Loading.get(src)
       .then(function (b) { v.src = URL.createObjectURL(b); })
       .catch(function () { v.src = src; })
       .then(function () {
@@ -810,13 +814,20 @@
       rz = requestAnimationFrame(function () { layoutMap(false); placeGarageAnchor(); onScroll(); });
     });
     if (coverQuery.addEventListener) coverQuery.addEventListener('change', function () { layoutMap(true); onScroll(); });
+    // the loading screen: 100% is the hero and the first scroll video; the other videos follow once the page is open
+    if (Loading.on) {
+      Loading.need(poster.decode ? poster.decode().catch(function () {}) : null);
+      startHeroVideo();
+      Loading.need(J.segs[0].video.load());
+      Loading.start();
+    }
     var pageLoaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); });
     pageLoaded.then(function () {
       setTimeout(startHeroVideo, 150);
       setTimeout(loadStills, 900);
     });
     // on wide screens the first scroll goes straight into V2, so have the journey ready once the language is chosen
-    Promise.all([pageLoaded, gateClosed]).then(function () { return wait(1500); }).then(function () { if (map.cover && !saveData()) startLoads(); });
+    Promise.all([pageLoaded, gateClosed, Loading.done]).then(function () { return wait(1500); }).then(function () { if (map.cover && !saveData()) startLoads(); });
     onScroll();
     renderJourney(journeyProgress());
     if (location.hash && location.hash.length > 1) {

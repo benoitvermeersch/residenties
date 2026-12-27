@@ -21,6 +21,15 @@
     if (!/[?&]lang=(nl|fr|en)\b/.test(location.search) && !sessionStorage.getItem('lm.langChosen')) document.documentElement.classList.add('gate-open');
   } catch (e) { /* storage blocked: app.js decides */ }
 </script>
+<script>
+  /* The loading screen: the first time a visit opens this page (see README.md). Not for a link to a part of the page, and not with reduced motion or data saving. */
+  (function (w, r) {
+    try {
+      var c = w.navigator.connection;
+      if (/[?&]loading\b/.test(w.location.search) || (w.location.hash.length < 2 && !w.sessionStorage.getItem('lm.loaded.lago-maggiore') && !w.matchMedia('(prefers-reduced-motion: reduce)').matches && !(c && c.saveData))) r.classList.add('is-loading');
+    } catch (e) { /* storage blocked: no loading screen */ }
+  })(window, document.documentElement);
+</script>
 <link rel="preload" href="assets/fonts/arimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/img/sunset/E2-hero-frame-2560.webp" as="image" media="(min-width: 1000px)">
 <link rel="preload" href="assets/img/sunset/E2-hero-frame-1280.webp" as="image" media="(max-width: 999px)">
@@ -28,8 +37,11 @@
 <link rel="stylesheet" href="assets/css/epc.css">
 <link rel="stylesheet" href="../assets/css/live-list.css?v=3">
 <link rel="stylesheet" href="../assets/css/visit-form.css">
+<link rel="stylesheet" href="../assets/css/loading-screen.css?v=1">
 </head>
 <body class="mode-street">
+<script src="../assets/js/loading-companions.js?v=1" onerror="document.documentElement.classList.remove('is-loading')"></script>
+<script src="../assets/js/loading-screen.js?v=1" data-project="lago-maggiore" onerror="document.documentElement.classList.remove('is-loading')"></script>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <defs>
     <clipPath id="ukClipS"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
@@ -423,6 +435,6 @@
 <script src="assets/js/data.js?v=2"></script>
 <script src="../assets/js/live-list.js?v=3"></script>
 <script src="assets/js/availability.js"></script>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/app.js?v=4"></script>
 </body>
 </html>
