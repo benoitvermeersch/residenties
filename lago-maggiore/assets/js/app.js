@@ -1161,36 +1161,38 @@
   }
 
   /* ---------------- the scroll journey: aerial view -> river view (E1) -> around the building -> aerial view ---------------- */
-  // Every frame of the scrub videos is a keyframe and the whole file is held in memory, so seeking is instant in every browser.
+  // The scroll videos (…-light.mp4) have a keyframe every 12 frames and are held in memory, so seeking is instant in every browser.
   function Scrub(video, srcFn, posterFn) { this.v = video; this.srcFn = srcFn; this.posterFn = posterFn; this.reset(); }
   Scrub.prototype.reset = function () {
     if (this.url) URL.revokeObjectURL(this.url);
     this.url = null; this.ready = false; this.loading = null; this.k = 0;
     this.v.removeAttribute('src'); this.v.removeAttribute('poster');
   };
+  // load() is done when the file is in, so that the next one can follow; `shown` when its first picture is there
   Scrub.prototype.load = function () {
     if (this.loading) return this.loading;
     var self = this, v = this.v, src = this.srcFn();
     if (this.posterFn) v.poster = this.posterFn();
-    this.loading = Loading.get(src)
-      .then(function (b) { self.url = URL.createObjectURL(b); v.src = self.url; })
-      .catch(function () { v.src = src; })
-      .then(function () {
-        return new Promise(function (res) {
-          v.preload = 'auto';
-          v.addEventListener('loadeddata', function () {
-            self.ready = true;
-            // iOS only draws seeked frames after the video has played once
-            var p = v.play();
-            if (p && p.then) p.then(function () { v.pause(); self.seek(self.k, true); }).catch(function () {});
-            self.seek(self.k, true);
-            res();
-            requestTick();
-          }, { once: true });
-          v.addEventListener('error', function () { res(); }, { once: true });
-          v.load();
-        });
+    this.loading = Loading.get(src).then(function (b) { return (self.url = URL.createObjectURL(b)); }, function () { return src; });
+    this.shown = this.loading.then(function (url) {
+      return new Promise(function (res) {
+        v.preload = 'auto';
+        v.src = url;
+        v.addEventListener('loadeddata', function () {
+          self.ready = true;
+          // iOS only draws seeked frames after the video has played once
+          var p = v.play();
+          if (p && p.then) p.then(function () { v.pause(); self.seek(self.k, true); }).catch(function () {});
+          self.seek(self.k, true);
+          res();
+          requestTick();
+        }, { once: true });
+        v.addEventListener('error', function () { res(); }, { once: true });
+        v.load();
+        // Safari and iPhone only get the first picture ready when the video is asked to play; it is paused again as soon as it is there
+        var go = v.play(); if (go && go.catch) go.catch(function () {});
       });
+    });
     return this.loading;
   };
   Scrub.prototype.seek = function (k, force) {
@@ -1204,11 +1206,11 @@
 
   var J = {
     sec: $('#explore'),
-    descent: new Scrub($('#descentVideo'), function () { return scrubSrc(D.media.descent, 'reverse-scrub'); }, null),
-    orbit: new Scrub($('#orbitVideo'), function () { return scrubSrc(D.media.orbit, 'scrub'); },
+    descent: new Scrub($('#descentVideo'), function () { return scrubSrc(D.media.descent, 'reverse-light'); }, null),
+    orbit: new Scrub($('#orbitVideo'), function () { return scrubSrc(D.media.orbit, 'light'); },
       function () { return C.mediaRoot + '/img/' + state.time + '/' + D.media.orbit + '-poster-' + (window.innerWidth * dpr() > 1400 ? 1920 : 1280) + '.webp'; }),
     river: $('#riverVideo'),
-    riverLoaded: false,
+    riverLoading: null,
     shade: $('#journeyShade'),
     bar: $('#journeyBar'),
     captions: $$('#journeyCopy [data-from]'),
@@ -1217,18 +1219,24 @@
     P: { descentStart: 0.03, descentEnd: 0.30, holdEnd: 0.40, orbitStart: 0.45 }
   };
   function loadRiver() {
-    if (J.riverLoaded) return;
-    J.riverLoaded = true;
+    if (J.riverLoading) return J.riverLoading;
     J.river.poster = imgSrc(D.media.riverLoop + '-poster');
-    if (reduced()) return;
+    if (reduced()) return J.riverLoading = Promise.resolve();
     J.river.preload = 'auto';
-    J.river.src = videoSrc(D.media.riverLoop);
+    var src = videoSrc(D.media.riverLoop);
+    return J.riverLoading = Loading.get(src).then(function (b) { return URL.createObjectURL(b); }, function () { return src; })
+      .then(function (url) { J.river.src = url; requestTick(); });
+  }
+  // one after the other, in the order they are needed; done when they can all be seen
+  function loadVideos() {
+    return J.descent.load().then(loadRiver).then(function () { return J.orbit.load(); })
+      .then(function () { return Promise.all([J.descent.shown, J.orbit.shown]); });
   }
   var loadsStarted = false;
   function startLoads() {
     if (loadsStarted || gateOpen()) return;
     loadsStarted = true;
-    J.descent.load().then(function () { loadRiver(); return J.orbit.load(); });
+    loadVideos();
   }
   function journeyTotal() { return Math.max(1, J.sec.offsetHeight - scene.offsetHeight); }
   function journeyProgress() { return clamp((window.scrollY - J.sec.offsetTop) / journeyTotal(), 0, 1); }
@@ -1342,7 +1350,7 @@
     clips.forEach(function (v) { v.removeAttribute('src'); v.load(); });
     if (state.floor) cutaway.setAttribute('src', imgSrc(floorsById[state.floor].cutaway));
     J.descent.reset(); J.orbit.reset();
-    J.river.removeAttribute('src'); J.river.removeAttribute('poster'); J.riverLoaded = false;
+    J.river.removeAttribute('src'); J.river.removeAttribute('poster'); J.riverLoading = null;
     loadsStarted = false; startLoads();
     renderSwitches();
   }
@@ -1410,10 +1418,11 @@
     else { root.classList.remove('gate-open'); gateResolve(); }
     onScroll();
     // load the scroll videos once the first view is settled and the language is chosen
-    // the loading screen: 100% is the hero and the first scroll video; the other videos follow once the page is open
+    // the loading screen: 100% is the hero and all the videos of Explore
     if (Loading.on) {
       Loading.need(heroPoster.decode ? heroPoster.decode().catch(function () {}) : null);
-      Loading.need(J.descent.load());
+      Loading.expect([J.descent.srcFn()].concat(reduced() ? [] : videoSrc(D.media.riverLoop), J.orbit.srcFn()));
+      Loading.need(loadVideos());
       Loading.start();
     }
     var pageLoaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); });

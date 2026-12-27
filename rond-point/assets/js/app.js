@@ -1261,7 +1261,7 @@
   });
 
   /* ---------------- the scroll journey: down to the corner, through the shop and the wall, into the courtyard, up under the roof and back to the street ---------------- */
-  // Every frame of the scrub videos is a keyframe and the whole file is held in memory, so seeking is instant in every browser.
+  // The scroll videos (…-light.mp4) have a keyframe every 12 frames and are held in memory, so seeking is instant in every browser.
   // `tail`: how far before its end a video stops; where the next one follows without a stop, on its very last frame.
   function Scrub(video, srcFn, posterFn, tail) { this.tail = tail || 0.05; this.v = video; this.srcFn = srcFn; this.posterFn = posterFn; this.reset(); }
   Scrub.prototype.reset = function () {
@@ -1269,29 +1269,31 @@
     this.url = null; this.ready = false; this.loading = null; this.k = 0;
     this.v.removeAttribute('src'); this.v.removeAttribute('poster');
   };
+  // load() is done when the file is in, so that the next one can follow; `shown` when its first picture is there
   Scrub.prototype.load = function () {
     if (this.loading) return this.loading;
     var self = this, v = this.v, src = this.srcFn();
     if (this.posterFn) v.poster = this.posterFn();
-    this.loading = Loading.get(src)
-      .then(function (b) { self.url = URL.createObjectURL(b); v.src = self.url; })
-      .catch(function () { v.src = src; })
-      .then(function () {
-        return new Promise(function (res) {
-          v.preload = 'auto';
-          v.addEventListener('loadeddata', function () {
-            self.ready = true;
-            // iOS only draws seeked frames after the video has played once
-            var p = v.play();
-            if (p && p.then) p.then(function () { v.pause(); self.seek(self.k, true); }).catch(function () {});
-            self.seek(self.k, true);
-            res();
-            requestTick();
-          }, { once: true });
-          v.addEventListener('error', function () { res(); }, { once: true });
-          v.load();
-        });
+    this.loading = Loading.get(src).then(function (b) { return (self.url = URL.createObjectURL(b)); }, function () { return src; });
+    this.shown = this.loading.then(function (url) {
+      return new Promise(function (res) {
+        v.preload = 'auto';
+        v.src = url;
+        v.addEventListener('loadeddata', function () {
+          self.ready = true;
+          // iOS only draws seeked frames after the video has played once
+          var p = v.play();
+          if (p && p.then) p.then(function () { v.pause(); self.seek(self.k, true); }).catch(function () {});
+          self.seek(self.k, true);
+          res();
+          requestTick();
+        }, { once: true });
+        v.addEventListener('error', function () { res(); }, { once: true });
+        v.load();
+        // Safari and iPhone only get the first picture ready when the video is asked to play; it is paused again as soon as it is there
+        var go = v.play(); if (go && go.catch) go.catch(function () {});
       });
+    });
     return this.loading;
   };
   Scrub.prototype.seek = function (k, force) {
@@ -1325,6 +1327,7 @@
       var im = document.createElement('img');
       im.className = 'layer j-still'; im.alt = ''; im.decoding = 'async'; im.draggable = false;
       im.setAttribute('data-still', name);
+      im.addEventListener('load', function () { requestTick(); });
       J.wrap.appendChild(im);
       J.stills[name] = im;
     }
@@ -1337,7 +1340,7 @@
       J.wrap.appendChild(v);
       J.segs.push({ el: v, name: j.video, from: j.from, to: j.to, fade: !!j.fade, seconds: j.seconds || 8,
         hold: j.hold == null ? 1 : j.hold, caption: j.caption || null, space: j.space || null,
-        video: new Scrub(v, function () { return scrubSrc(j.video, 'scrub'); }, null, j.hold === 0 ? 0.022 : 0.05) });
+        video: new Scrub(v, function () { return scrubSrc(j.video, 'light'); }, null, j.hold === 0 ? 0.022 : 0.05) });
     });
   })();
   // where each part starts and ends, as a share of the journey; the scroll length follows each clip's length.
@@ -1374,14 +1377,18 @@
       if (J.stills[n].getAttribute('src') !== src) J.stills[n].setAttribute('src', src);
     });
   }
+  // one after the other, in the order they are needed; done when they can all be seen
+  function loadVideos() {
+    return J.segs.reduce(function (chain, s) { return chain.then(function () { return s.video.load(); }); }, Promise.resolve())
+      .then(function () { return Promise.all(J.segs.map(function (s) { return s.video.shown; })); });
+  }
   var loadsStarted = false;
   function startLoads() {
     if (loadsStarted || gateOpen()) return;
     loadsStarted = true;
     stillsIn();
     if (reduced()) return;
-    // one after the other, in the order they are needed
-    J.segs.reduce(function (chain, s) { return chain.then(function () { return s.video.load(); }); }, Promise.resolve());
+    loadVideos();
   }
   function journeyTotal() { return Math.max(1, J.sec.offsetHeight - scene.offsetHeight); }
   function journeyProgress() { return clamp((window.scrollY - J.sec.offsetTop) / journeyTotal(), 0, 1); }
@@ -1415,8 +1422,9 @@
       } else {
         phase = 'hold'; h = (p - s.end) / J.holdShare;   // 0 to s.hold
         var v = useVideo(s);
-        if (v && h < 0.4) { s.video.seek(1); show(null, s.el, 1, 2); }
-        showStill(s.to, v ? smooth(0, 0.3, h) : 1, 3);
+        var here = J.stills[s.to].complete && J.stills[s.to].naturalWidth > 0;      // not in yet: the video stays on its last picture
+        if (v && (h < 0.4 || !here)) { s.video.seek(1); show(null, s.el, 1, 2); }
+        if (here || !v) showStill(s.to, v ? smooth(0, 0.3, h) : 1, 3);
         if (n && useVideo(n)) {
           // the next video comes in over the still: quickly when it starts on it, slowly when it does not
           var k = smooth(s.hold - (n.fade ? 0.65 : 0.2), s.hold, h);
@@ -1593,10 +1601,11 @@
     // the picture and the language screen first, then the three spaces light up one by one
     Promise.all([decode(heroPoster), gateClosed, Loading.done]).then(function () { body.classList.remove('hero-wait'); return wait(450); }).then(playIntro);
     // load the scroll videos once the first view is settled and the language is chosen
-    // the loading screen: 100% is the hero and the first scroll video; the other videos follow once the page is open
+    // the loading screen: 100% is the hero and all the videos of Explore
     if (Loading.on) {
       Loading.need(heroPoster.decode ? heroPoster.decode().catch(function () {}) : null);
-      Loading.need(J.segs[0].video.load());
+      Loading.expect(J.segs.map(function (s) { return s.video.srcFn(); }));
+      Loading.need(loadVideos());
       Loading.start();
     }
     var pageLoaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); });

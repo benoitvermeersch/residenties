@@ -63,7 +63,7 @@ A visitor chooses a language, then sees **what is available** (left, on phones a
 
 The first time a visit opens a property page, a dark screen shows its logo in a white circle that fills up, with a small companion that follows the cursor: a swan (Lago Maggiore), a koi (Lago di Como), a palm tree (Maison Blanche), a cyclist (Rond-Point), a car (S-Park).
 
-- **100% means: the hero and the first scroll video are ready.** The hero is its picture and, where there is one, its video. The circle follows the bytes that really came in. The other videos load once the page is open, one after the other.
+- **100% means: the hero and all the videos of Explore are ready.** The hero is its picture and, where there is one, its video. The videos of Explore come in one after the other, in the order they are needed, so that who doesn't wait has the first ones. The circle follows the bytes that really came in; the page asks for the sizes of all the files first.
 - **It doesn't show** when the visitor comes back to a page in the same visit, for a link to a part of the page (`#…`), and with reduced motion or data saving.
 - **It never keeps anyone waiting:** after 8 seconds a link "Continue without waiting" appears, and when nothing comes in for 12 seconds the page opens by itself.
 - **To see it again and again while testing:** add `&loading` to the address, for example `maison-blanche/?lang=en&loading`.
@@ -74,9 +74,22 @@ The first time a visit opens a property page, a dark screen shows its logo in a 
 | `assets/js/loading-companions.js` | the drawings and movements of the five companions |
 | `assets/css/loading-screen.css` | the looks |
 | `<page>/index.html` | a small script in the `<head>` decides if the screen shows; two scripts right after `<body>` |
-| `<page>/assets/js/app.js` | `Loading.…`: what counts for 100%, and what waits until the page is open |
+| `<page>/assets/js/app.js` | `Loading.…`: what counts for 100% |
 
 After a change to one of the shared files, raise its `?v=` number in the five `index.html` files.
+
+## The videos of Explore: the light files
+
+The pages play `…-1080-light.mp4` on big screens and `…-720-light.mp4` on phones: the same videos as the `…-scrub.mp4` files, saved in a lighter way. They have a keyframe every 12 frames instead of on every frame, which makes them about five times smaller (all of Lago di Como: 84 MB before, about 15 MB now) while scrolling back and forth stays about as smooth. They are held in memory.
+
+**The `…-scrub.mp4` files aren't used by the pages any more.** They are the best copies to make light files from. After changing or adding a scroll video, make its light files from the 1080 scrub file, and keep the names:
+
+```
+ffmpeg -i NAME-1080-scrub.mp4 -an -c:v libx264 -preset slower -pix_fmt yuv420p -g 12 -keyint_min 12 -sc_threshold 0 -bf 0 -crf 33 -movflags +faststart NAME-1080-light.mp4
+ffmpeg -i NAME-1080-scrub.mp4 -an -vf scale=1280:720 -c:v libx264 -preset slower -pix_fmt yuv420p -g 12 -keyint_min 12 -sc_threshold 0 -bf 0 -crf 31 -movflags +faststart NAME-720-light.mp4
+```
+
+(For `V2-approach` of Lago Maggiore: `…-reverse-scrub.mp4` and `…-reverse-light.mp4`.) A still that isn't in yet when a video ends is no problem: the last picture of the video, which is the same, stays until it is.
 
 ## The forms and the emails
 
@@ -185,7 +198,7 @@ Common changes:
 - **Apartment outlines**: the `shape` of each apartment in `data.js`, in pixels of the 2560 × 1440 cut-away.
 - **Viewing requests** go to the script behind the live list, see "The forms and the emails"; Formspree (`formEndpoint` in `config.js`) is only the backup.
 
-Every video is H.264 (MP4) and under 25 MB. The two scroll videos (`V2-approach-*-reverse-scrub.mp4` and `V10-orbit-*-scrub.mp4`) have every frame as a keyframe at 12 frames per second, so scroll-scrubbing is smooth in every browser.
+Every video is H.264 (MP4) and under 25 MB. The two scroll videos (`V2-approach-*-reverse-scrub.mp4` and `V10-orbit-*-scrub.mp4`) have every frame as a keyframe at 12 frames per second; the page plays their light copies, see "The videos of Explore".
 
 ## The S-Park page: what's where
 
@@ -197,7 +210,7 @@ Everything is inside `s-park/`.
 | `garages.json` | The fallback when the live list can't be read: every garage rented |
 | `assets/js/config.js` | Settings: languages and the language screen, the fallback price, form address, Google Maps link, which videos and stills the journey uses |
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All S-Park text, one file per language, same keys in each. The French version uses the French place names (Comines, Comines-Warneton) |
-| `assets/js/garage-shapes.js` | Where each of the 75 garages sits on the map (drawn over the hero video, along the edges of each roof) |
+| `assets/js/garage-shapes.js` | Where each of the 75 garages and the 3 outdoor parking spaces (A, B and C) sits on the map (drawn over the hero video, along the edges of each roof, or inside the white lines) |
 | `assets/js/app.js` | Languages, map, hover labels, pan and zoom on phones, scroll journey, viewing form |
 | `assets/css/s-park.css` | Styling (same look as the Lago Maggiore site) |
 | `assets/img/` | Stills as WebP, the logo (`logo.svg`, from L2), the tab icon, share image (`og.jpg`). `map-poster-*` is A2 lined up exactly with the hero video |
@@ -207,13 +220,15 @@ Everything is inside `s-park/`.
 
 `s-park/garages.json` and `price` in `config.js` are only the fallback when the list can't be read. Leave every garage there on `"rented"`.
 
+**The three outdoor parking spaces** are called A (next to the top row), B and C (next to the middle block), here and in the Google Sheet (tab S-Park, column Box: `A`, `B`, `C`). They cost the same as a garage. Their painted white lines are `assets/img/parking-lines.webp`, which lies over the map picture and V1; in V2 and in `A2-top-down-*` the lines are part of the picture. As long as the list doesn't name them, they show on the map without a status.
+
 **Viewing requests** go to the script behind the live list, see "The forms and the emails". Only when that doesn't work do they go to Formspree (`formEndpoint` in `config.js`), with the fields name, email, phone, garage, motivation, moments, a hidden `property: S-Park`, a subject in the visitor's language ("Viewing request – S-Park") and the visitor's `language`. The form is the same as on the residences, with the preferred garage in place of the preferred apartment.
 
 **On wide screens** the map lies on top of the first frame of V2: the first bit of scrolling fades the garages, the panel and the loop away and carries straight on into the aerial video. On phones the map stays a section of its own, and V2 is already rising as the journey slides in under it.
 
 **V6 (a door opens)** ends the journey in front of the open garage. The videos come out a touch wider than the stills, so the page zooms V6 very slightly as you scroll (the fourth item of its line in `config.js`): its last frame lands exactly on I1 and the garage view takes over without a jump.
 
-The journey videos have every frame as a keyframe at 24 frames per second and are held in memory, so they play forwards as you scroll down and backwards as you scroll up.
+The journey plays the light copies of its videos (24 frames per second, see "The videos of Explore"), forwards as you scroll down and backwards as you scroll up.
 
 ## The Maison Blanche page: what's where
 
@@ -228,7 +243,7 @@ Everything is inside `maison-blanche/`. It is built on the Lago Maggiore site: t
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Comines for Komen |
 | `assets/js/app.js` | Hero loop and floors, fly-ins, plans, apartment cards, interiors, scroll journey, front-door switch, table, booking form |
 | `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |
-| `assets/video/sunset/` | V1 (hero loop) and V3–V8 (scroll journey, every frame a keyframe, 24 fps) at 1080p and 720p; V2a/b/c are the fly-ins to floor 2, floor 1 and the ground floor, sped up to 2.4 s at 60 fps like Lago Maggiore's, with `-rev` copies for the way back. All under 25 MB |
+| `assets/video/sunset/` | V1 (hero loop) and V3–V8 (scroll journey, 24 fps; the page plays the `-light` copies) at 1080p and 720p; V2a/b/c are the fly-ins to floor 2, floor 1 and the ground floor, sped up to 2.4 s at 60 fps like Lago Maggiore's, with `-rev` copies for the way back. All under 25 MB |
 
 **How it works.** The page opens on A1 with the V1 loop; the camera in V1 does not move, so the three floors drawn on A1 fit every frame. Hover or tap a floor (or use the tabs or the picker) and V2a, V2b or V2c flies into its plan (C2, C1, C0). Between plans the page fades from one plan to the other, since they share the same framing. Scrolling down plays V3 to V8 one after the other (backwards when scrolling up), with a short stop and a caption on each still in between. The videos came out a touch wider than the stills, so the web versions are trimmed to the stills' exact framing: each video starts and ends precisely on its still. V5 and V6 do not start on the still before them, so they fade in over it.
 
@@ -249,7 +264,7 @@ Everything is inside `lago-di-como/`. It is built on the Maison Blanche page: th
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Wervicq for Wervik and la Lys for the Leie |
 | `assets/js/app.js` | Hero loop and floors, fly-ins, plans, apartment cards, interiors, scroll journey with the floor counter, table, booking form |
 | `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096; `A1-location` is a crop of A1). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |
-| `assets/video/sunset/` | V1 (hero loop) and V3–V10 (scroll journey, every frame a keyframe, 24 fps) at 1080p and 720p; V2a–V2f are the fly-ins to the penthouse, floors 3, 2 and 1, the ground floor and the garage, 2.4 s at 60 fps, with `-rev` copies for the way back. No sound, all under 25 MB |
+| `assets/video/sunset/` | V1 (hero loop) and V3–V10 (scroll journey, 24 fps; the page plays the `-light` copies) at 1080p and 720p; V2a–V2f are the fly-ins to the penthouse, floors 3, 2 and 1, the ground floor and the garage, 2.4 s at 60 fps, with `-rev` copies for the way back. No sound, all under 25 MB |
 | `pdf/` | The 24 apartment plans from residentie-lago-di-como.be (`A01.pdf` to `A41.pdf`) |
 
 **The scroll journey** (`media.journey` in `data.js`) plays V3 to V10, with a stop and a caption after each. Two stops are different, set with `hold`: under water there is none (`hold: 0`), so V4 runs straight on into V5; at the lift it is about twice as long (`hold: 2.2`, `lift: true`) and the floor counter above the doors counts from −1 to 4 while scrolling. The counter is drawn in the frame of the picture (E5), so it stays on the wall above the doors on every screen.
@@ -273,7 +288,7 @@ Everything is inside `rond-point/`. It is built on the Lago di Como page: the sa
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, same keys in each. The French version says Comines, Chaussée de Ten-Brielen and Avenue des Châteaux |
 | `assets/js/app.js` | Hero with the three spaces, fly-ins, plans with floor switch and 3D drawing, space card, interiors, scroll journey with the space label, door marks, table, booking form |
 | `assets/img/` | `sunset/`: the renders as WebP at 1280 and 2560 wide (interiors also at 2048 and 4096; `A1-location` is a crop of A1, `C0-`, `C1-` and `C2-stack` are the crops for the 3D drawing). Also the logo (`logo.svg`, from L2), the tab icon and the share image (`og.jpg`, from A1) |
-| `assets/video/sunset/` | V1 (hero loop) and V3–V8 (scroll journey, every frame a keyframe, 24 fps) at 1080p and 720p; V2a/b/c are the fly-ins to the top floor (C2), floor 1 (C1) and the ground floor (C0), 2.4 s at 60 fps, with `-rev` copies for the way back. No sound, all under 25 MB |
+| `assets/video/sunset/` | V1 (hero loop) and V3–V8 (scroll journey, 24 fps; the page plays the `-light` copies) at 1080p and 720p; V2a/b/c are the fly-ins to the top floor (C2), floor 1 (C1) and the ground floor (C0), 2.4 s at 60 fps, with `-rev` copies for the way back. No sound, all under 25 MB |
 
 **The hero.** Picture, shapes and labels are one frame of 2560 × 1440, so the shapes always lie exactly on the house. On most screens it fills the screen. Where the house would come under the cards or the title, or would not fit in height, the frame moves aside or becomes a little smaller and its edges fade into the dark page; it fills the screen again as soon as a video starts.
 

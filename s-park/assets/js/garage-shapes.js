@@ -6,13 +6,14 @@
  * and the plan R8-S-Park-layout-no-names.png). Coordinates are in the map's own units:
  * 1920 wide by 1061.6 high, the size of assets/video/V1-hero-map-loop-*.mp4.
  * Each shape is the garage's roof: four corners, clockwise from the top left.
+ * A, B and C are the outdoor parking spaces: the ground inside the white lines (assets/img/parking-lines.webp).
  */
 window.SP_MAP = {
   width: 1920,
   height: 1061.6,
   // the area holding all 75 garages, as a share of the map (used to frame the map on any screen)
   garageArea: { x0: 0.092, y0: 0.085, x1: 0.887, y1: 0.942 },
-  rowLabels: {"S1": [568.4, 166.1], "S2": [626.2, 429.7], "S3": [623.8, 541.8], "S4": [385.4, 687.1]},
+  rowLabels: {"S1": [532, 171.3], "S2": [586, 433.6], "S3": [582, 541.9], "S4": [385.4, 687.1]},
   garages: {
     "S1/0":  { shape: "603.2,106.1 656.6,107.2 656.6,225.9 603.2,225.1", label: [629.9, 166.1] },
     "S1/1":  { shape: "658.3,107.2 711.7,108.3 711.7,226.7 658.3,225.9", label: [685.0, 167.0] },
@@ -88,6 +89,9 @@ window.SP_MAP = {
     "S4/14": { shape: "466.2,276.1 520.1,280.2 511.5,389.9 457.6,385.6", label: [488.9, 332.9] },
     "S4/15": { shape: "267.4,201.3 367.5,208.3 362.5,259.1 265.5,252.8", label: [315.7, 230.4] },
     "S4/16": { shape: "269.4,148.5 372.7,154.5 367.6,206.5 267.5,199.5", label: [319.3, 177.2] },
-    "S4/17": { shape: "271.5,91.4 378.0,100.0 372.8,152.6 269.5,146.7", label: [323.0, 122.7] }
+    "S4/17": { shape: "271.5,91.4 378.0,100.0 372.8,152.6 269.5,146.7", label: [323.0, 122.7] },
+    "A": { shape: "559.7,119.4 601.8,119.4 598.0,223.2 556.1,223.2", label: [578.9, 171.3] },
+    "B": { shape: "613.2,381.1 661.1,381.8 658.2,485.9 611.1,485.5", label: [635.9, 433.6] },
+    "C": { shape: "610.8,489.3 658.2,490.0 655.4,594.5 606.5,593.8", label: [632.7, 541.9] }
   }
 };

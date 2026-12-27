@@ -152,12 +152,14 @@
   });
 
   /* ---------------- garages: shapes from garage-shapes.js, status from the live list (garages.json when it can't be read) ---------------- */
-  var ids = Object.keys(M.garages);            // "S1/0" … "S4/17", in plan order
+  var ids = Object.keys(M.garages);            // "S1/0" … "S4/17", in plan order, then the outdoor parking spaces "A", "B" and "C"
+  function isSpace(id) { return /^[ABC]$/.test(id); }
+  function nameOf(id) { return isSpace(id) ? t('space.name', { id: id }) : id; }       // "Parking space A", and for a garage only its number
   var status = {};                              // id -> 'free' | 'rented' | 'unknown'
   var freeFrom = {};                            // id -> the day a garage comes free, when that is not today
   var waiting = true;                           // until the live list has arrived, or can't be read
   var shapeEl = {}, numberEl = {};
-  var statusList = null;                        // [{ row, number, status, from }], or null when no list could be read
+  var statusList = null;                        // [{ row, number, status, from }] (parking spaces: id for row and number), or null when no list could be read
 
   (function buildMap() {
     var gShapes = $('#garageShapes'), gNums = $('#garageNumbers'), gRows = $('#rowLabels');
@@ -171,7 +173,7 @@
       shapeEl[id] = p;
       var tx = document.createElementNS(SVGNS, 'text');
       tx.setAttribute('x', g.label[0]); tx.setAttribute('y', g.label[1]);
-      tx.textContent = id.split('/')[1];
+      tx.textContent = id.split('/')[1] || id;
       gNums.appendChild(tx);
       numberEl[id] = tx;
     });
@@ -193,7 +195,7 @@
     freeFrom = {};
     ids.forEach(function (id) { status[id] = 'unknown'; });        // a garage that isn't in the list has no status
     if (list) list.forEach(function (e) {
-      var id = e && e.row + '/' + e.number;
+      var id = e && (e.id || e.row + '/' + e.number);
       if (!id || !status[id]) return;
       status[id] = e.status === 'free' ? 'free' : 'rented';
       if (e.from) freeFrom[id] = e.from;
@@ -207,30 +209,34 @@
   }
   function renderStatuses() {
     var list = statusList, free = freeIds();
+    var none = t(ids.some(function (id) { return isSpace(id) && status[id] !== 'unknown'; }) ? 'free.none.all' : 'free.none');       // the parking spaces only when the list has them
     $('#countFree').textContent = list ? free.length : '–';
     $('#countRented').textContent = list ? ids.filter(function (id) { return status[id] === 'rented'; }).length : '–';
     // read out by screen readers only (an SVG <title> would show as a tooltip that follows the mouse)
-    $('#garageMap').setAttribute('aria-label', t('map.label', { n: ids.length }) + (list ? ': ' + t('map.label.free', { n: free.length }) + (free.length ? ' (' + free.join(', ') + ')' : '') : ''));
+    $('#garageMap').setAttribute('aria-label', t('map.label', { n: ids.length - ids.filter(isSpace).length, s: ids.filter(isSpace).length }) + (list ? ': ' + t('map.label.free', { n: free.length }) + (free.length ? ' (' + free.join(', ') + ')' : '') : ''));
     var fl = $('#freeList');
     if (waiting) {
       fl.innerHTML = '<p class="free-none">\u00a0</p>';
     } else if (!list) {
       fl.innerHTML = '<p class="free-none">' + esc(t('free.unknown')) + '</p>';
     } else if (!free.length) {
-      fl.innerHTML = '<p class="free-none">' + esc(t('free.none')) + '</p>';
+      fl.innerHTML = '<p class="free-none">' + esc(none) + '</p>';
     } else {
       fl.innerHTML = '<span class="label">' + esc(t('free.label')) + '</span>' + free.map(function (id) {
-        return '<button type="button" class="free-chip" data-garage="' + esc(id) + '" aria-label="' + esc(t('free.aria', { id: id, free: freeText(id) })) + '"><span>' + esc(id) + '</span>' +
+        return '<button type="button" class="free-chip" data-garage="' + esc(id) + '" aria-label="' + esc(t(isSpace(id) ? 'free.aria.space' : 'free.aria', { id: id, free: freeText(id) })) + '"><span>' + esc(nameOf(id)) + '</span>' +
           (freeFrom[id] ? '<span class="when">' + esc(t('free.from', { date: shortDate(freeFrom[id]) })) + '</span>' : '') + '<span class="go">' + esc(t('free.go')) + '</span></button>';
       }).join('');
     }
+    var now = function (some, key) {               // "2 garages free: S1/4, S3/12"
+      return !some.length ? '' : t(key + (some.length === 1 ? '.one' : '.other'), { n: some.length, list: some.map(function (id) { return esc(id + (freeFrom[id] ? ' (' + t('free.from', { date: fmtDate(freeFrom[id]) }) + ')' : '')); }).join(', ') });
+    };
     $('#freeNow').innerHTML = !list ? '' : free.length
-      ? t(free.length === 1 ? 'free.now.one' : 'free.now.other', { n: free.length, list: free.map(function (id) { return esc(id + (freeFrom[id] ? ' (' + t('free.from', { date: fmtDate(freeFrom[id]) }) + ')' : '')); }).join(', ') })
-      : esc(t('free.none'));
+      ? [now(free.filter(function (id) { return !isSpace(id); }), 'free.now'), now(free.filter(isSpace), 'free.now.space')].filter(Boolean).join('<br>')
+      : esc(none);
     fillGarageSelect();
   }
 
-  // The live list names the garages "S3/B12"; here, and in the requests, they are "S3/12" (the list may write that too). Available now, or within three months,
+  // The live list names the garages "S3/B12"; here, and in the requests, they are "S3/12" (the list may write that too). The parking spaces are "A", "B" and "C" everywhere. Available now, or within three months,
   // is free (green, with its date); available from a day further away still counts as rented, with its date.
   function loadLiveList() {
     var L = window.LiveList; if (!L) return loadGaragesFile();
@@ -238,7 +244,7 @@
     return L.units('s-park').then(function (units) {
       var list = ids.map(function (id) {
         var at = id.split('/'), u = units[at[0] + '/B' + at[1]] || units[id];
-        return u && { row: at[0], number: at[1], status: u.green ? 'free' : 'rented', from: u.availableFrom };
+        return u && { id: id, status: u.green ? 'free' : 'rented', from: u.availableFrom };
       }).filter(Boolean);
       return list.length ? applyStatuses(list) : loadGaragesFile();
     });
@@ -377,11 +383,11 @@
   var tip = $('#mapTip'), tipTimer = 0, hot = null;
   function tipHTML(id) {
     var s = status[id];
-    if (s === 'rented') return '<b>' + esc(id) + '</b> · <span class="st">' + esc(t('tip.rented')) + '</span>' +
+    if (s === 'rented') return '<b>' + esc(nameOf(id)) + '</b> · <span class="st">' + esc(t('tip.rented')) + '</span>' +
       (freeFrom[id] ? '<span class="from">' + esc(t('tip.from', { date: fmtDate(freeFrom[id]) })) + '</span>' : '');      // no price for a rented garage
     var st = s === 'free' ? '<span class="st free">' + esc(freeFrom[id] ? t('tip.from', { date: fmtDate(freeFrom[id]) }) : t('tip.free')) + '</span>' : '';
     var cta = '<span class="cta">' + esc(t(hoverQuery.matches ? 'tip.click' : 'tip.tap')) + '</span>';
-    return '<b>' + esc(id) + '</b> · ' + esc(priceMonth()) + (st ? ' · ' + st : '') + cta;
+    return '<b>' + esc(nameOf(id)) + '</b> · ' + esc(priceMonth()) + (st ? ' · ' + st : '') + cta;
   }
   function setHot(id) {
     if (hot === id) return;
@@ -460,30 +466,32 @@
   }
 
   /* ---------------- Explore: the scroll journey ---------------- */
-  // Every frame of the scroll videos is a keyframe and the whole file is held in memory, so they play forwards and backwards smoothly.
+  // The scroll videos (…-light.mp4) have a keyframe every 12 frames and are held in memory, so they play forwards and backwards smoothly.
   function Scrub(video, src) { this.v = video; this.src = src; this.ready = false; this.loading = null; this.k = 0; }
+  // load() is done when the file is in, so that the next one can follow; `shown` when its first picture is there
   Scrub.prototype.load = function () {
     if (this.loading) return this.loading;
     var self = this, v = this.v, src = this.src;
-    this.loading = Loading.get(src)
-      .then(function (b) { v.src = URL.createObjectURL(b); })
-      .catch(function () { v.src = src; })
-      .then(function () {
-        return new Promise(function (res) {
-          v.preload = 'auto';
-          v.addEventListener('loadeddata', function () {
-            self.ready = true;
-            // iOS only draws frames after a seek once the video has played
-            var p = v.play();
-            if (p && p.then) p.then(function () { v.pause(); self.seek(self.k, true); }).catch(function () {});
-            self.seek(self.k, true);
-            res();
-            requestTick();
-          }, { once: true });
-          v.addEventListener('error', function () { res(); }, { once: true });
-          v.load();
-        });
+    this.loading = Loading.get(src).then(function (b) { return URL.createObjectURL(b); }, function () { return src; });
+    this.shown = this.loading.then(function (url) {
+      return new Promise(function (res) {
+        v.preload = 'auto';
+        v.src = url;
+        v.addEventListener('loadeddata', function () {
+          self.ready = true;
+          // iOS only draws frames after a seek once the video has played
+          var p = v.play();
+          if (p && p.then) p.then(function () { v.pause(); self.seek(self.k, true); }).catch(function () {});
+          self.seek(self.k, true);
+          res();
+          requestTick();
+        }, { once: true });
+        v.addEventListener('error', function () { res(); }, { once: true });
+        v.load();
+        // Safari and iPhone only get the first picture ready when the video is asked to play; it is paused again as soon as it is there
+        var go = v.play(); if (go && go.catch) go.catch(function () {});
       });
+    });
     return this.loading;
   };
   Scrub.prototype.seek = function (k, force) {
@@ -511,7 +519,7 @@
       // scroll length follows each clip's length in seconds
       seg.weight = j[0] ? ({ 'V2-map-to-aerial': 6, 'V3-down-to-street': 8, 'V4-through-the-gate': 10, 'V5-into-the-rows': 6, 'V6-door-opens': 8 }[j[0]] || 8) : 4;
       if (seg.match) vEl.style.transformOrigin = '50% 50%';
-      if (j[0]) seg.video = new Scrub(vEl, 'assets/video/' + j[0] + '-' + vq + '-scrub.mp4');
+      if (j[0]) seg.video = new Scrub(vEl, 'assets/video/' + j[0] + '-' + vq + '-light.mp4');
       J.segs.push(seg);
     });
   })();
@@ -535,13 +543,19 @@
     if (stillsSet) return; stillsSet = true;
     Object.keys(J.stills).forEach(function (n) { J.stills[n].src = stillSrc(n); });
   }
+  // one after the other, in the order they are needed; done when they can all be seen
+  function videos() { return J.segs.map(function (s) { return s.video; }).filter(Boolean); }
+  function loadVideos() {
+    return videos().reduce(function (chain, v) { return chain.then(function () { return v.load(); }); }, Promise.resolve())
+      .then(function () { return Promise.all(videos().map(function (v) { return v.shown; })); });
+  }
   var loadsStarted = false;
   function startLoads() {
     if (loadsStarted) return;
     loadsStarted = true;
     loadStills();
     if (reduced()) return;
-    J.segs.reduce(function (chain, s) { return s.video ? chain.then(function () { return s.video.load(); }) : chain; }, Promise.resolve());
+    loadVideos();
   }
 
   // On phones the journey already starts moving while it slides in under the map section.
@@ -729,7 +743,7 @@
     if (keep && opts.indexOf(keep) < 0) opts.push(keep);
     sel.innerHTML = opts.map(function (o) {
       if (!o) return '<option value="' + esc(t('form.garage.any')) + '" data-id="">' + esc(t('form.garage.any')) + '</option>';
-      var label = o + (status[o] === 'free' ? ' · ' + freeText(o) : '');
+      var label = nameOf(o) + (status[o] === 'free' ? ' · ' + freeText(o) : '');
       return '<option value="' + esc(o) + '" data-id="' + esc(o) + '">' + esc(label) + '</option>';
     }).join('');
     sel.selectedIndex = Math.max(0, opts.indexOf(keep || ''));
@@ -814,11 +828,12 @@
       rz = requestAnimationFrame(function () { layoutMap(false); placeGarageAnchor(); onScroll(); });
     });
     if (coverQuery.addEventListener) coverQuery.addEventListener('change', function () { layoutMap(true); onScroll(); });
-    // the loading screen: 100% is the hero and the first scroll video; the other videos follow once the page is open
+    // the loading screen: 100% is the hero and all the videos of Explore
     if (Loading.on) {
       Loading.need(poster.decode ? poster.decode().catch(function () {}) : null);
       startHeroVideo();
-      Loading.need(J.segs[0].video.load());
+      Loading.expect(videos().map(function (v) { return v.src; }));
+      Loading.need(loadVideos());
       Loading.start();
     }
     var pageLoaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); });
@@ -826,8 +841,8 @@
       setTimeout(startHeroVideo, 150);
       setTimeout(loadStills, 900);
     });
-    // on wide screens the first scroll goes straight into V2, so have the journey ready once the language is chosen
-    Promise.all([pageLoaded, gateClosed, Loading.done]).then(function () { return wait(1500); }).then(function () { if (map.cover && !saveData()) startLoads(); });
+    // the first scroll goes straight into V2, so have the journey ready once the language is chosen
+    Promise.all([pageLoaded, gateClosed, Loading.done]).then(function () { return wait(1500); }).then(function () { if (!saveData()) startLoads(); });
     onScroll();
     renderJourney(journeyProgress());
     if (location.hash && location.hash.length > 1) {

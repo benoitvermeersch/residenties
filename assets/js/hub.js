@@ -26,7 +26,7 @@
     set: function (k, v) { try { window.sessionStorage.setItem('lm.' + k, v); } catch (e) { /* private mode */ } }
   };
 
-  var state = { lang: 'en', statuses: null, live: {}, later: {}, units: {}, parking: {}, garagePrice: null, read: false, waiting: true, free: {}, facts: {}, open: null, narrow: false, phone: false, s: 1 };
+  var state = { lang: 'en', statuses: null, live: {}, later: {}, units: {}, parking: {}, garagePrice: null, read: false, waiting: true, free: {}, spaces: {}, facts: {}, open: null, narrow: false, phone: false, s: 1 };
 
   /* ---------------- text ---------------- */
   function t(key, vars) {
@@ -170,6 +170,8 @@
       u.bedrooms ? t(u.bedrooms === 1 ? 'unit.bedrooms.one' : 'unit.bedrooms.other', { n: u.bedrooms }) : '',
       size.replace(/ /g, '\u00a0')].filter(Boolean).join(' · ');
   }
+  // S-Park: an outdoor parking space ("A", "B" or "C"), not a garage ("S3/B12")
+  function isSpace(code) { return /^[ABC]$/.test(code); }
   // [{ id, first, rows: [{ name, facts, from, when, price }] }], what is available soonest first
   function offers() {
     var number = function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); };
@@ -177,13 +179,15 @@
       var p = D.properties[id], units = state.units[id] || {}, rows = [];
       var open = Object.keys(units).filter(function (c) { return units[c].status === 'available'; });
       if (p.garagesFile) {
-        // garages: one line for the ones that are free now, and one for each later day
-        var byDay = {};
-        open.sort(number).forEach(function (c) { var d = units[c].availableFrom || ''; (byDay[d] = byDay[d] || []).push(c.replace('/B', '/')); });
-        Object.keys(byDay).sort().forEach(function (d) {
-          var list = byDay[d], one = list.length === 1;
-          rows.push({ from: d, green: units[Object.keys(units).filter(function (c) { return c.replace('/B', '/') === list[0]; })[0]].green, name: t(one ? 'garage.one' : 'garage.other', { n: list.length, list: list[0] }), facts: one ? '' : list.join(', '),
-            when: d ? t('from.garage', { date: fmtDate(d) }) : t('now'), price: rentText(state.garagePrice || units[open[0]].rent, 0, one ? 'rent.vat' : 'rent.vat.each') });
+        // garages: one line for the ones that are free now, and one for each later day; then the same for the outdoor parking spaces
+        [open.filter(function (c) { return !isSpace(c); }), open.filter(isSpace)].forEach(function (some, spaces) {
+          var byDay = {};
+          some.sort(number).forEach(function (c) { var d = units[c].availableFrom || ''; (byDay[d] = byDay[d] || []).push(c.replace('/B', '/')); });
+          Object.keys(byDay).sort().forEach(function (d) {
+            var list = byDay[d], one = list.length === 1;
+            rows.push({ from: d, green: units[Object.keys(units).filter(function (c) { return c.replace('/B', '/') === list[0]; })[0]].green, name: t((spaces ? 'space' : 'garage') + (one ? '.one' : '.other'), { n: list.length, list: list[0] }), facts: one ? '' : list.join(', '),
+              when: d ? t('from.garage', { date: fmtDate(d) }) : t('now'), price: rentText(state.garagePrice || units[some[0]].rent, 0, one ? 'rent.vat' : 'rent.vat.each') });
+          });
         });
       } else {
         open.sort(function (a, b) { return number(units[a].availableFrom || '', units[b].availableFrom || '') || number(a, b); }).forEach(function (c) {
@@ -191,7 +195,7 @@
           rows.push({ from: u.availableFrom || '', green: u.green, name: unitName(c), facts: unitFacts(id, c), when: u.availableFrom ? t('from', { date: fmtDate(u.availableFrom) }) : t('now'), price: rentText(u.rent, u.costs) });
         });
       }
-      var first = rows.length ? rows[0].from : '9';
+      var first = rows.length ? rows.map(function (r) { return r.from; }).sort()[0] : '9';
       if (p.parking) ['underground', 'covered', 'outside'].forEach(function (k) {
         var x = (state.parking[id] || {})[k];
         if (x && x.free) rows.push({ from: '', green: true, name: t('parking.' + k), facts: '', when: t(x.free === 1 ? 'parking.free.one' : 'parking.free.other', { n: x.free }), price: rentText(x.rent) });
@@ -361,7 +365,10 @@
   // Not in the live list: the line in status.json, and for S-Park its garages.json.
   function statusOf(id) {
     var n = state.free[id];
-    if (n > 0) return { cls: 'available', text: t(n === 1 ? 'status.garagesFree.one' : 'status.garagesFree').replace('{n}', n) };
+    if (n > 0) {
+      var m = state.spaces[id] || 0, key = !m ? 'status.garagesFree' : m === n ? 'status.spacesFree' : 'status.placesFree';       // only garages, only parking spaces, or both
+      return { cls: 'available', text: t(n === 1 ? key + '.one' : key).replace('{n}', n) };
+    }
     var a = n != null ? 0 : state.live[id];
     var s = a != null ? (a > 3 ? 'Available' : a > 0 ? 'Few left' : state.later[id] ? 'Available later' : 'Fully booked') : state.statuses && state.statuses[id];
     // a long text can have a shorter one for the labels on phones (status.short.… in hub-i18n.js)
@@ -397,6 +404,7 @@
         if (codes.length) {
           var green = codes.filter(function (c) { return units[c].green; }).length;      // free now, or within three months
           state[garages ? 'free' : 'live'][id] = green;
+          if (garages) state.spaces[id] = codes.filter(function (c) { return isSpace(c) && units[c].green; }).length;
           state.later[id] = !green && codes.some(function (c) { return units[c].status === 'available'; });
           return null;
         }

@@ -1,8 +1,8 @@
 /*
  * The loading screen of the five property pages: the logo in a circle that fills up, and a companion that follows the cursor.
  *
- * 100% means that the hero (its picture and, where there is one, its video) and the first scroll video are ready.
- * The circle follows the bytes that really came in. The other videos load afterwards, as before.
+ * 100% means that the hero (its picture and, where there is one, its video) and all the videos of Explore are ready.
+ * The circle follows the bytes that really came in. The videos of Explore come in one after the other, in the order they are needed.
  *
  * In the page: loading-companions.js and then this file (with data-project), right after <body>.
  * The small script in the <head> decides whether the screen shows (class is-loading on <html>): only the first time in a
@@ -11,6 +11,7 @@
  *
  * For app.js:
  *   Loading.on                true while the screen is there
+ *   Loading.expect(urls)      the files that will be asked for one after the other: their sizes count from the start
  *   Loading.get(url)          a file as a blob; counts for the circle while the screen is there
  *   Loading.video(el, url)    gives a video its file (counts, and 100% waits for its first picture); promise: play it now
  *   Loading.need(promise)     100% also waits for this
@@ -28,7 +29,7 @@ window.Loading = (function () {
   function plain(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }); }
   if (!P || !root.classList.contains('is-loading') || !window.COMPANIONS || !window.Promise) {
     root.classList.remove('is-loading');
-    return { on: false, get: plain, video: function (v, url) { v.src = url; return Promise.resolve(); }, need: function (p) { return p; }, start: function () {}, done: Promise.resolve() };
+    return { on: false, expect: function () {}, get: plain, video: function (v, url) { v.src = url; return Promise.resolve(); }, need: function (p) { return p; }, start: function () {}, done: Promise.resolve() };
   }
 
   var WORDS = { nl: ['Laden', 'Nu al verdergaan'], fr: ['Chargement', 'Continuer sans attendre'], en: ['Loading', 'Continue without waiting'] };
@@ -71,14 +72,24 @@ window.Loading = (function () {
 
   /* ---------------- what is needed, and how far it is ---------------- */
   var files = [], needs = [], waiting = 0, started = false, moved = performance.now(), allIn = 0;
+  function sizeOf(r) { return r.headers.get('content-encoding') ? 0 : Number(r.headers.get('content-length')) || 0; }
+  function expect(urls) {
+    urls.forEach(function (url) {
+      var f = { url: url, got: 0, total: 0, end: false, asked: false }; files.push(f);
+      var size = function (n) { if (!f.total) f.total = n || 2e6; };      // asks only how big it is; without an answer it counts as 2 MB until it comes in
+      fetch(url, { method: 'HEAD' }).then(function (r) { size(r.ok && sizeOf(r)); }, function () { size(0); });
+    });
+  }
   function get(url) {
     if (!api.on) return plain(url);
-    var f = { got: 0, total: 0, end: false }; files.push(f);
+    var f = files.filter(function (x) { return x.url === url && !x.asked; })[0];
+    if (!f) files.push(f = { got: 0, total: 0, end: false });
+    f.asked = true;
     return fetch(url).then(function (r) {
       if (!r.ok) throw new Error(r.status);
-      var size = r.headers.get('content-encoding') ? 0 : Number(r.headers.get('content-length')) || 0, type = r.headers.get('content-type') || 'video/mp4';
-      if (!r.body || !r.body.getReader) { f.total = size; return r.blob(); }
-      f.total = size; var reader = r.body.getReader(), parts = [];
+      var size = sizeOf(r), type = r.headers.get('content-type') || 'video/mp4';
+      if (!r.body || !r.body.getReader) { f.total = size || f.total; return r.blob(); }
+      f.total = size || f.total; var reader = r.body.getReader(), parts = [];
       return (function next() {
         return reader.read().then(function (part) {
           if (part.done) return new Blob(parts, { type: type });
@@ -141,7 +152,7 @@ window.Loading = (function () {
     if (shown === 1 && !leaving) { if (!frame.full) frame.full = now; else if (now - frame.full > 260) open(); }
   }
   requestAnimationFrame(frame);
-  api = { on: true, get: get, video: video, need: need, start: function () { started = true; moved = performance.now(); }, done: new Promise(function (r) { resolve = r; }) };
+  api = { on: true, expect: expect, get: get, video: video, need: need, start: function () { started = true; moved = performance.now(); }, done: new Promise(function (r) { resolve = r; }) };
   setTimeout(function () { if (!started) open(); }, 15000);   // app.js didn't get this far
   return api;
 })();

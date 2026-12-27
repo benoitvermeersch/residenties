@@ -73,5 +73,8 @@
   {"row": "S4", "number": 14, "status": "rented"},
   {"row": "S4", "number": 15, "status": "rented"},
   {"row": "S4", "number": 16, "status": "rented"},
-  {"row": "S4", "number": 17, "status": "rented"}
+  {"row": "S4", "number": 17, "status": "rented"},
+  {"id": "A", "status": "rented"},
+  {"id": "B", "status": "rented"},
+  {"id": "C", "status": "rented"}
 ]

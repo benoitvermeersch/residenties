@@ -31,13 +31,13 @@
   })(window, document.documentElement);
 </script>
 <link rel="preload" href="assets/fonts/arimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/s-park.css?v=3">
+<link rel="stylesheet" href="assets/css/s-park.css?v=4">
 <link rel="stylesheet" href="../assets/css/visit-form.css">
 <link rel="stylesheet" href="../assets/css/loading-screen.css?v=1">
 </head>
 <body>
 <script src="../assets/js/loading-companions.js?v=1" onerror="document.documentElement.classList.remove('is-loading')"></script>
-<script src="../assets/js/loading-screen.js?v=1" data-project="s-park" onerror="document.documentElement.classList.remove('is-loading')"></script>
+<script src="../assets/js/loading-screen.js?v=2" data-project="s-park" onerror="document.documentElement.classList.remove('is-loading')"></script>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <defs>
     <clipPath id="ukClipS"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
@@ -111,7 +111,8 @@
         <div class="map-stage" id="mapStage">
           <img class="map-poster" id="mapPoster" alt="" width="1920" height="1062" src="assets/img/map-poster-1280.webp" srcset="assets/img/map-poster-1280.webp 1280w, assets/img/map-poster-1920.webp 1920w" sizes="100vw" fetchpriority="high">
           <video class="map-video" id="mapVideo" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-          <svg class="garage-map" id="garageMap" viewBox="0 0 1920 1061.6" preserveAspectRatio="none" role="img" aria-label="Map of the 75 garages">
+          <img class="map-lines" alt="" width="1920" height="1062" src="assets/img/parking-lines.webp">
+          <svg class="garage-map" id="garageMap" viewBox="0 0 1920 1061.6" preserveAspectRatio="none" role="img" aria-label="Map of the 75 garages and 3 parking spaces">
             <g id="garageShapes"></g>
             <g id="garageNumbers" class="garage-numbers" aria-hidden="true"></g>
             <g id="rowLabels" class="row-labels" aria-hidden="true"></g>
@@ -308,7 +309,7 @@
       </div>
     </div>
     <div class="field">
-      <label for="f-garage" data-i18n="form.garage">Preferred garage</label>
+      <label for="f-garage" data-i18n="form.garage">Preferred garage or parking space</label>
       <select id="f-garage" name="garage"><option value="No preference">No preference</option></select>
     </div>
     <fieldset class="moments" id="f-moments">
@@ -342,12 +343,12 @@
 
 <script src="../assets/js/live-list.js?v=3"></script>
 <script src="assets/js/config.js?v=2"></script>
-<script src="assets/js/i18n/nl.js?v=3"></script>
-<script src="assets/js/i18n/fr.js?v=3"></script>
-<script src="assets/js/i18n/en.js?v=3"></script>
+<script src="assets/js/i18n/nl.js?v=4"></script>
+<script src="assets/js/i18n/fr.js?v=4"></script>
+<script src="assets/js/i18n/en.js?v=4"></script>
 <script src="../assets/js/privacy.js?v=2"></script>
 <script src="../assets/js/visit-form.js"></script>
-<script src="assets/js/garage-shapes.js"></script>
-<script src="assets/js/app.js?v=4"></script>
+<script src="assets/js/garage-shapes.js?v=2"></script>
+<script src="assets/js/app.js?v=5"></script>
 </body>
 </html>
