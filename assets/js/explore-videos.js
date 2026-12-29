@@ -17,6 +17,8 @@
  *   ExploreVideos.load(list, before)   loads the list, one after the other; promise: they can all be seen
  *   ExploreVideos.tick                 set to a function that draws the journey again
  *   ExploreVideos.covered              set to a function: is something lying over the videos right now?
+ *   ExploreVideos.canSharp(60)         promise: can this browser play the sharp files, also at 60 pictures a second? (for floor-videos.js)
+ *   ExploreVideos.size()               which sharp files belong to this screen: '1440' or '1080'
  */
 window.ExploreVideos = (function () {
   'use strict';
@@ -30,14 +32,19 @@ window.ExploreVideos = (function () {
   /* ---------------- can this browser play the sharp files? ---------------- */
   // one dark picture in the same kind of H.265 as the sharp files: some browsers say they can play it and then show nothing
   var TINY = 'data:video/mp4;base64,AAAAHGZ0eXBpc29tAAACAGlzb21pc28ybXA0MQAAA1ptb292AAAAbG12aGQAAAAAAAAAAAAAAAAAAAPoAAAAVAABAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAACqXRyYWsAAABcdGtoZAAAAAMAAAAAAAAAAAAAAAEAAAAAAAAAVAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAABQAAAALQAAAAAACRlZHRzAAAAHGVsc3QAAAAAAAAAAQAAAFQAAAAAAAEAAAAAAiFtZGlhAAAAIG1kaGQAAAAAAAAAAAAAAAAAADAAAAAEAFXEAAAAAAAtaGRscgAAAAAAAAAAdmlkZQAAAAAAAAAAAAAAAFZpZGVvSGFuZGxlcgAAAAHMbWluZgAAABR2bWhkAAAAAQAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAABjHN0YmwAAAEMc3RzZAAAAAAAAAABAAAA/Gh2YzEAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAABQAC0AEgAAABIAAAAAAAAAAEMTGF2YyBsaWJ4MjY1AAAAAAAAAAAAAAAAAAAAAAAAAAAY//8AAAB4aHZjQwECIAAAAJAAAAAAADzwAPz9+voAAA8DoAABABhAAQwB//8CIAAAAwCQAAADAAADADyWgJChAAEAK0IBAQIgAAADAJAAAAMAAAMAPKAKCAufbZZakkyvAWgIAAADAAgAAAMAwECiAAEAB0QBwXK0YkAAAAAKZmllbAEAAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAAG8AAABvAAAAAGHN0dHMAAAAAAAAAAQAAAAIAAAIAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAIAAAABAAAAHHN0c3oAAAAAAAAAAAAAAAIAAAAyAAAAGAAAABRzdGNvAAAAAAAAAAEAAAOGAAAAPXVkdGEAAAA1bWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAIaWxzdAAAAAhmcmVlAAAAUm1kYXQAAAAuKAGvBNZNeP0BJ//ucScrD5QbwvlFooUwizJavuCTAAAHKAAQIAAAAwAAAwAesAAAABQCAdAJfhDGCa2n+QSk+blQdJo29A==';
-  var can = null;
-  function canSharp() {
+  var can = null, KIND = 'video/mp4; codecs="hvc1.2.4.L150.B0"';
+  // does the browser itself say that it goes smoothly?
+  function smooth(fps) {
+    var mc = navigator.mediaCapabilities;
+    if (!mc || !mc.decodingInfo) return Promise.resolve(true);
+    return mc.decodingInfo({ type: 'file', video: { contentType: KIND, width: size() === '1440' ? 2560 : 1920, height: +size(), bitrate: 12000000, framerate: fps } }).then(function (r) { return r.supported && r.smooth; }, function () { return true; });
+  }
+  function canSharp(fps) {
+    if (fps) return canSharp().then(function (yes) { return yes && smooth(fps); });
     if (can) return can;
-    var v = document.createElement('video'), kind = 'video/mp4; codecs="hvc1.2.4.L150.B0"', mc = navigator.mediaCapabilities;
-    if (asked === 'light' || (saving && !asked) || !v.canPlayType || !v.canPlayType(kind)) return (can = Promise.resolve(false));
-    var says = mc && mc.decodingInfo
-      ? mc.decodingInfo({ type: 'file', video: { contentType: kind, width: size() === '1440' ? 2560 : 1920, height: +size(), bitrate: 8000000, framerate: 24 } }).then(function (r) { return r.supported && r.smooth; }, function () { return true; })
-      : Promise.resolve(true);
+    var v = document.createElement('video');
+    if (asked === 'light' || (saving && !asked) || !v.canPlayType || !v.canPlayType(KIND)) return (can = Promise.resolve(false));
+    var says = smooth(24);
     var shows = new Promise(function (res) {
       v.muted = true; v.playsInline = true; v.preload = 'auto';
       v.addEventListener('loadeddata', function () { res(v.videoWidth > 0); }); v.addEventListener('error', function () { res(false); });
@@ -164,10 +171,12 @@ window.ExploreVideos = (function () {
         todo = []; can = Promise.resolve(false); URL.revokeObjectURL(u); s.url = null; if (old && still(i)) return s.show(old, false);
       });
     }
+    // someone who is still at the opening picture may click a floor: the animations to the floors go first
+    function turn() { var f = window.FloorVideos; return !f || f.idle() || window.scrollY > window.innerHeight * 0.5 ? Promise.resolve() : wait(400).then(turn); }
     (function next() {
-      var i = todo.shift(), t = performance.now();
+      var i = todo.shift(), t;
       if (i === undefined || !still(i)) return;
-      fetch(sharp[i], { priority: 'low' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
+      turn().then(function () { t = performance.now(); return fetch(sharp[i], { priority: 'low' }); }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
         done++; spent += (performance.now() - t) / 1000;
         swap(i, b);
         if (!todo.length) store('1');
@@ -176,6 +185,6 @@ window.ExploreVideos = (function () {
     })();
   }
 
-  api.Scrub = Scrub; api.load = load;
+  api.Scrub = Scrub; api.load = load; api.canSharp = canSharp; api.size = size;
   return api;
 })();

@@ -53,7 +53,7 @@ window.LM_DATA = {
       zone: '702,783 1005,819 1750,909 1750,1004 702,857'
     },
     {
-      id: 'garage', order: 0, flyIn: 'V6-fly-in-garage', cutaway: 'C4-garage',
+      id: 'garage', order: 0, flyIn: 'V6-fly-in-garage', flyMax: 1080, cutaway: 'C4-garage',
       zone: '756,865 1005,900 1750,1004 1750,1068 756,923'
     }
   ],

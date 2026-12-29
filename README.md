@@ -72,6 +72,7 @@ The first time a visit opens a property page, a dark screen shows its logo in a 
 | --- | --- |
 | `assets/js/loading-screen.js` | the screen, the progress, the opening; the sizes and the logo of each page are at the top |
 | `assets/js/explore-videos.js` | the videos of Explore: which files a visitor gets, loading them, playing them along with the scrolling |
+| `assets/js/floor-videos.js` | the animations between the opening picture and the floors: loading them quietly, and only handing out the ones that are completely in |
 | `assets/js/loading-companions.js` | the drawings and movements of the five companions |
 | `assets/css/loading-screen.css` | the looks |
 | `<page>/index.html` | a small script in the `<head>` decides if the screen shows; two scripts right after `<body>` |
@@ -109,6 +110,33 @@ light, 1280 wide:  the same with scale=1280:720 and -crf 31
 ```
 
 The white lines of the parking spaces in `V2-map-to-aerial` of S-Park aren't in the original: they were added to it.
+
+## The animations to the floors
+
+The fly-ins from the opening picture to a floor (and back) are **not** part of the loading screen. Once the page is open, first the plans and then the fly-ins come in quietly, one after the other: the floors with something free first, and a floor the visitor points at goes before the others. The way back of a floor comes in while the visitor looks at that floor.
+
+**A fly-in only plays when its whole file is in** (`FloorVideos.src(url)` in `assets/js/floor-videos.js`). Until then a click goes straight from the picture to the floor, or from the floor back to the picture, with a short fade. Nobody waits for an animation. With data saving they come in only for a floor the visitor points at. When you open an `index.html` from your own computer, the animations play straight from the disk. The Explore videos can't do that: there you see the light ones, the sharp ones only show on the website itself.
+
+On a slow connection the sharp videos of Explore wait for the fly-ins, as long as the visitor is still at the opening picture.
+
+Every fly-in is there in these files, all 2.4 seconds at 60 frames per second, and each one again with `-rev` for the way back:
+
+| Files | For whom |
+|---|---|
+| `…-1440-sharp.mp4`, `…-1440-rev-sharp.mp4` | 2560 wide, H.265. Computers with a screen of more than 1950 real pixels wide |
+| `…-1080-sharp.mp4`, `…-1080-rev-sharp.mp4` | 1920 wide, H.265. Phones, and computers with a smaller screen |
+| `…-1080.mp4`, `…-720.mp4`, and with `-rev` | H.264, for browsers without H.265 (1920 wide for computers, 1280 for phones) |
+
+`FloorVideos.choose()` picks the kind, with the same check as for Explore. `V6-fly-in-garage` of Lago Maggiore was made in 1920 wide, so it has no `-1440-` files (`flyMax: 1080` in its `data.js`).
+
+They are made from the 3840 × 2160 originals with the same crop as the scroll videos of that page (see "The videos of Explore"), sped up to 2.4 seconds. They only play from start to end, so they have a single keyframe:
+
+```
+sharp:  -c:v libx265 -preset medium -crf 30 -pix_fmt yuv420p10le -tag:v hvc1 -x265-params keyint=300:min-keyint=300:scenecut=0:open-gop=0:bframes=6:rd=4:subme=3:ref=4:rdoq-level=2:psy-rdoq=1.0 -an -movflags +faststart
+H.264, 1920 wide:  -c:v libx264 -preset slow -crf 22 -pix_fmt yuv420p -g 300 -bf 6 -an -movflags +faststart
+```
+
+Lago Maggiore kept its earlier H.264 files, they were light already. Its garage is made from the 1920 wide file, with `-crf 23`.
 
 ## The forms and the emails
 
@@ -205,7 +233,7 @@ Everything is inside `lago-maggiore/`.
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, one file per language, same keys in each |
 | `assets/js/app.js` | The explorer: language screen, floors, flights, outlines, interiors, scroll journey, booking form |
 | `assets/img/sunset/` | Renders as WebP (E = exterior, C = cut-away, I = interior), 2 sizes each. `E2-hero-frame` is the first frame of the fly-ins, so the flights start exactly on it |
-| `assets/video/sunset/` | Videos at 1080p and 720p, plus `-rev` copies that play the fly-ins backwards. The fly-ins (V3–V6) are sped up to 2.4 s at 60 fps, keeping every frame of the 6 s originals |
+| `assets/video/sunset/` | Videos at 1080p and 720p, plus `-rev` copies that play the fly-ins backwards. The fly-ins (V3–V6) are sped up to 2.4 s at 60 fps, keeping every frame of the 6 s originals. Also there in H.265, as `-sharp` files: see "The animations to the floors" |
 | `pdf/` | Apartment and floor plans |
 
 Common changes:

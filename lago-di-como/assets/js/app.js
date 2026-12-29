@@ -191,6 +191,8 @@
   };
   function saveData() { return !!(navigator.connection && navigator.connection.saveData); }
   function videoSrc(name, rev) { return C.mediaRoot + '/video/' + state.time + '/' + name + '-' + videoQuality() + (rev ? '-rev' : '') + '.mp4'; }
+  // the fly-in of floor f, or the way back
+  function flySrc(f, back) { return FloorVideos.url(C.mediaRoot + '/video/' + state.time + '/' + f.flyIn, videoQuality(), back, f.flyMax); }
   function scrubSrc(name, kind, size) { return C.mediaRoot + '/video/' + state.time + '/' + name + '-' + (size || videoQuality()) + '-' + kind + '.mp4'; }
 
   /* ---------------- elements ---------------- */
@@ -260,7 +262,7 @@
     $$('#floorTabs button').forEach(function (b) { b.classList.toggle('is-hover', b.getAttribute('data-floor') === id); });
     if (opts.quiet) floorCard.hidden = true;      // a green label only lights up its floor: the card would cover the label
     else showFloorCard(id, opts.touch);
-    prepare(videoSrc(floorsById[id].flyIn), 0);
+    prepare(floorsById[id]);
     preloadImage(imgSrc(floorsById[id].cutaway));
   }
   function clearHighlight(delay) {
@@ -453,6 +455,7 @@
   document.addEventListener('click', function (e) { if (!e.target.closest('.picker, .mobile-picker')) closePickers(); });
 
   /* ---------------- fly-in videos ---------------- */
+  // They come in quietly once the page is open (../assets/js/floor-videos.js). One that isn't completely in yet is left out.
   var seqId = 0;
   var skipping = false;
   var waiters = [];
@@ -484,13 +487,17 @@
     if (v.getAttribute('src') !== src) { v.setAttribute('src', src); v.load(); }
   }
   function visibleClip() { return clips.filter(function (v) { return !v.classList.contains('is-hidden'); })[0] || null; }
-  function prepare(src, slot) {
+  // gets a fly-in ready before it is needed: it goes to the front of the line, and into a clip as soon as it is in
+  var wanted = null;
+  function prepare(f, back) {
     if (reduced()) return;
-    if (clips.some(function (v) { return v.getAttribute('src') === src; })) return;
-    var v = clips[slot];
-    if (v === visibleClip()) v = clips[1 - slot];
-    if (v === visibleClip()) return;
-    loadClip(v, src);
+    var src = null;
+    FloorVideos.choose().then(function () { src = wanted = flySrc(f, back); return FloorVideos.first(src); }).then(function (file) {
+      if (!file || wanted !== src || state.mode === 'moving') return;
+      if (clips.some(function (v) { return v.getAttribute('src') === file; })) return;
+      var v = clips.filter(function (c) { return c !== visibleClip(); })[0];
+      if (v) loadClip(v, file);
+    });
   }
   function clipFor(src) {
     var vis = visibleClip();
@@ -511,32 +518,42 @@
   }
   function setLoading(on) { transitionUi.classList.toggle('is-loading', on); }
 
+  // without the animation: the picture fades into the plan, or the plan into the picture
+  function goStraight(my, land) {
+    var skip = $('#skipBtn');
+    transitionUi.hidden = true;
+    // only when the plan itself is still on its way: the small turning circle
+    var slow = setTimeout(function () { if (my === seqId) { skip.hidden = true; transitionUi.hidden = false; setLoading(true); } }, 900);
+    return Promise.resolve(land(my)).then(function () { clearTimeout(slow); if (my === seqId) { setLoading(false); skip.hidden = false; } });
+  }
   function runSequence(srcs, land) {
     var my = ++seqId;
     skipping = false;
     setMode('moving');
     floorUi.hidden = true; unitCard.hidden = true; floorCard.hidden = true;
     clearShapes();
+    var files = srcs.map(FloorVideos.src);
+    if (reduced() || !files.every(Boolean)) return goStraight(my, land);
+    $('#skipBtn').hidden = false; setLoading(false);
     transitionUi.hidden = false;
-    if (reduced()) return land(my);
     var i = 0;
     var fromStreet = !visibleClip() && cutaway.classList.contains('is-hidden');
-    var v = clipFor(srcs[0]);
+    var v = clipFor(files[0]);
     function step() {
       if (my !== seqId) return Promise.resolve();
-      if (skipping || i >= srcs.length) return land(my);
-      var ready = v.readyState >= 3 ? Promise.resolve() : (setLoading(true), waitEvent(v, ['canplay', 'error'], 15000));
+      if (skipping || i >= files.length) return land(my);
+      var ready = v.readyState >= 3 ? Promise.resolve() : waitEvent(v, ['canplay', 'error'], 1500);      // the file is in: this only takes a moment
       return ready.then(function () {
-        setLoading(false);
         if (my !== seqId) return;
-        if (skipping || v.error) return land(my);
+        if (v.error) FloorVideos.plain();
+        if (skipping || v.error || v.readyState < 2) return land(my);
         try { v.currentTime = 0; } catch (e) { /* not seekable yet */ }
         v.playbackRate = 1;   // the fly-ins are already cut to 2.4 s
         var p = v.play();
         return Promise.resolve(p).then(function () { return firstFrame(v); }).then(function () {
           if (my !== seqId) return;
           reveal(v, i === 0 && fromStreet);
-          var next = srcs[i + 1];
+          var next = files[i + 1];
           var other = null;
           if (next) { other = clips[0] === v ? clips[1] : clips[0]; loadClip(other, next); }
           var ms = (isFinite(v.duration) && v.duration ? v.duration * 1000 : 12000) + 4000;
@@ -554,6 +571,13 @@
   $('#skipBtn').addEventListener('click', function () { skipping = true; releaseWaiters(); });
 
   function preloadImage(src) { var im = new Image(); im.decoding = 'async'; im.src = src; return im; }
+  // once the page is open: the plans, and after them the fly-ins, first the ones of the floors with something free
+  function loadFloors() {
+    if (saveData()) return;
+    var first = D.floors.slice().sort(function (a, b) { return (greenUnits(b.id).length ? 1 : 0) - (greenUnits(a.id).length ? 1 : 0); });
+    first.forEach(function (f) { preloadImage(imgSrc(f.cutaway)); });
+    if (!reduced()) FloorVideos.choose().then(function () { FloorVideos.load(first.map(function (f) { return flySrc(f); })); });
+  }
 
   // Floors are chosen on the aerial view at the top of the page. From further down, go back up first.
   function goToFloor(id, opts) {
@@ -572,7 +596,7 @@
     lockScroll(true);
     state.floor = id;
     renderTabs();
-    return runSequence([videoSrc(f.flyIn)], function (my) { return landFloor(id, my, opts); });
+    return runSequence([flySrc(f)], function (my) { return landFloor(id, my, opts); });
   }
   function crossfadePlan(id, opts) {
     var f = floorsById[id], src = imgSrc(f.cutaway), my = ++seqId;
@@ -603,14 +627,14 @@
       setMode('floor');
       renderFloorUi(id);
       renderShapes(id);
-      prepare(videoSrc(f.flyIn, true), 0);
+      prepare(f, true);
       if (opts && opts.unit) focusUnit(opts.unit);
       else { $('#floorTitle').focus({ preventScroll: true }); showApartments(id); }
     });
   }
   function goToStreet() {
     if (state.mode !== 'floor') return Promise.resolve();
-    var srcs = [videoSrc(floorsById[state.floor].flyIn, true)];
+    var srcs = [flySrc(floorsById[state.floor], true)];
     state.floor = null;
     renderTabs();
     return recentre().then(function () { return runSequence(srcs, landStreet); });
@@ -638,7 +662,7 @@
       setMode('floor');
       renderFloorUi(id);
       renderShapes(id);
-      prepare(videoSrc(f.flyIn, true), 0);
+      prepare(f, true);
       if (opts && opts.unit) focusUnit(opts.unit);
       else { $('#floorTitle').focus({ preventScroll: true }); showApartments(id); }
     });
@@ -1589,6 +1613,7 @@
       Loading.start();
     }
     var pageLoaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); });
+    Promise.all([pageLoaded, gateClosed, Loading.done]).then(function () { return wait(300); }).then(loadFloors);
     Promise.all([pageLoaded, gateClosed, Loading.done]).then(function () { return wait(saveData() ? 0 : 1200); }).then(function () { if (!saveData()) startLoads(); });
     Promise.resolve(window.loadAvailability ? window.loadAvailability() : {}).then(function (data) {
       if (!data || !Object.keys(data).length) return;
