@@ -1,0 +1,28 @@
+/* The parking spaces P01 to P22 on the garage picture. They work like the garage map of S-Park; the grey is darker here,
+   because the concrete floor is lighter than the roofs. The label (.map-tip) is the one of S-Park. */
+.spots { animation: shapeIn .5s ease both; }
+.spot { outline: none; }
+.spot polygon { pointer-events: all; cursor: default; fill: rgba(34, 36, 40, 0); stroke: rgba(240, 238, 232, 0.5); stroke-width: 1.2; vector-effect: non-scaling-stroke; transition: fill .2s, stroke .2s; }
+.spot.is-rented polygon { fill: rgba(34, 36, 40, 0.46); }
+.spot.is-rented.is-hot polygon { fill: rgba(235, 232, 226, 0.24); }
+.spot.is-free polygon { cursor: pointer; fill: rgba(96, 205, 128, 0.38); stroke: rgba(150, 235, 172, 0.9); stroke-width: 1.6; animation: spotPulse 2.8s ease-in-out infinite; }
+.spot.is-free.is-hot polygon { fill: rgba(110, 225, 145, 0.52); animation: none; }
+@keyframes spotPulse { 0%, 100% { fill: rgba(96, 205, 128, 0.38); } 50% { fill: rgba(110, 225, 145, 0.52); } }
+/* the line of the space that is pointed at, over those of the spaces beside it */
+.spot-line { pointer-events: none; fill: none; stroke: rgba(250, 248, 242, 0.95); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.spot-line.is-free { stroke: #D6FFE0; stroke-width: 2.4; }
+.spot-numbers text { font-family: var(--sans); font-size: 26px; font-weight: 500; fill: rgba(250, 247, 240, 0.78); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(10, 8, 6, 0.45); stroke-width: 4.3px; pointer-events: none; transition: opacity .3s; }
+.spot-numbers text.is-free { fill: #E6FFEC; }
+.hide-numbers .spot-numbers text { opacity: 0; }
+
+.map-tip { --free: #7FD99A; --rented: #CFCAC2; position: absolute; z-index: 26; left: 0; top: 0; padding: 9px 14px 8px; background: rgba(18, 16, 13, 0.9); border: 1px solid var(--line); box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45); font-size: 14px; letter-spacing: 0.04em; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 14px)); transition: opacity .15s; }
+.map-tip.is-on { opacity: 1; }
+.map-tip b { font-family: var(--serif); font-size-adjust: var(--display-adjust); font-size: 20px; font-weight: 500; letter-spacing: 0.02em; }
+.map-tip .st { display: inline-flex; align-items: center; gap: 6px; }
+.map-tip .st::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--rented); }
+.map-tip .st.free { color: var(--free); }
+.map-tip .st.free::before { background: var(--free); box-shadow: 0 0 8px rgba(127, 217, 154, 0.8); }
+.map-tip .cta { display: block; margin-top: 2px; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-hi); }
+.map-tip .from { display: block; margin-top: 2px; color: var(--ivory-2); }
+
+@media (prefers-reduced-motion: reduce) { .spots, .spot.is-free polygon { animation: none; } }

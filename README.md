@@ -146,12 +146,12 @@ Lago Maggiore kept its earlier H.264 files, they were light already. Its garage 
 | --- | --- |
 | Email form on the first screen | `action=subscribe`, `email`, `lang`, `want` ("Apartment, Garage", or empty), `situation` (free text, or empty), `_gotcha` |
 | Link in the emails, after a click | `action=confirm` or `action=stop`, `t` (the code) |
-| Viewing request on the five pages | `action=visit`, `property` (the folder name), `unit` (the code of `data.js`: `1.04`, `17/GV01`, `2B`; garages as on the page: `S3/12`; empty for no preference), `name`, `email`, `phone`, `motivation`, `moment1` to `moment3` (`2026-12-28 morning`; also `afternoon`, `evening` or `any`), `adults`, `children`, `message` (all of these again in one Dutch text), `lang`, `_gotcha`, and `news=1` when the box "Email me when something opens up" is ticked |
+| Viewing request on the five pages | `action=visit`, `property` (the folder name), `unit` (the code of `data.js`: `1.04`, `17/GV01`, `2B`; garages as on the page: `S3/12`; a parking space of Lago Maggiore: `P20`; empty for no preference), `name`, `email`, `phone`, `motivation`, `moment1` to `moment3` (`2026-12-28 morning`; also `afternoon`, `evening` or `any`), `adults`, `children`, `message` (all of these again in one Dutch text), `lang`, `_gotcha`, and `news=1` when the box "Email me when something opens up" is ticked |
 
 `_gotcha` is a field that people don't see; only robots fill it in.
 
 - **The office gets an email for every viewing request and every sign-up**, with a copy to the owner. Both addresses are in the script and its sheet, not on the website. A sign-up is mailed straight away, so also when the visitor doesn't confirm it afterwards.
-- **The viewing form** is the same on the five pages. Name, email, phone and one moment are required; it asks for three moments, the number of adults and children, and a motivation. S-Park and the commercial space of Rond-Point don't ask for adults and children. The moments, the numbers and their texts in three languages are in `assets/js/visit-form.js` and `assets/css/visit-form.css`; the example in the motivation box is `form.motivation.placeholder` in `assets/js/i18n/` of each page. Visitors choose from the next 42 days (`DAYS`).
+- **The viewing form** is the same on the five pages. Name, email, phone and one moment are required; it asks for three moments, the number of adults and children, and a motivation. S-Park, the commercial space of Rond-Point and the parking spaces of Lago Maggiore don't ask for adults and children. The moments, the numbers and their texts in three languages are in `assets/js/visit-form.js` and `assets/css/visit-form.css`; the example in the motivation box is `form.motivation.placeholder` in `assets/js/i18n/` of each page. Visitors choose from the next 42 days (`DAYS`).
 
 - **The links in the emails** are `https://lysliving.be/?lang=nl&mail=confirm&t=CODE` and `https://lysliving.be/?lang=nl&mail=stop&t=CODE` (also `fr` and `en`). They open a small window on the hub. Nothing is sent before the visitor clicks the button, because mail programs open links by themselves. The texts are the keys `link.…` and `mail.on.…` in `assets/js/hub-i18n.js`.
 - **Formspree is only the backup for viewing requests.** When the script doesn't answer, or answers `busy` or `server`, the same request goes to `formEndpoint` in the `config.js` of the page. Only when that fails too does the visitor see an error. Email addresses of the first screen never go to Formspree.
@@ -172,13 +172,14 @@ How it works:
 - `availableFrom` (`2027-02-01`) gives "Available from 1 February 2027". Once that day has come, it is simply "Available".
 - `parking` gives the line about parking in the renting section of Lago Maggiore, Lago di Como and Maison Blanche. Kinds: `underground`, `covered` and `outside`. Rond-Point never says anything about parking.
 - `rates` → `s-park` → `month` is the price of a garage, everywhere on the S-Park page.
+- `spots` → `lago-maggiore` has the 22 underground parking spaces one by one, by their number (`P01` to `P22`), with `status`, `rent` and `availableFrom` like a unit: `"spots": { "lago-maggiore": { "P01": { "status": "let" }, "P20": { "status": "available", "rent": 60, "availableFrom": "2027-03-01" } } }`. They are not in `units`, so the hub and the mailing list don't count them as apartments. Of all other parking spaces only the number of free ones is in the list (`parking`).
 - **When the list can't be read**, the property pages show no prices and no statuses at all, S-Park shows every garage as rented with the price in its `config.js`, and the hub uses `status.json`.
 
 **On the hub** the list decides the status of each property: 1 to 3 green units = "Few left", 4 or more = "Available" (both with a green dot), only units that come free later = "Available later" (amber), none = "Fully booked" (grey). Rented units and units in option don't count. For S-Park the hub shows how many garages are green ("3 garages free").
 
 **Green, amber, grey.** The same on every page. **Green** = free now, or within three months: from three months before the date in the list, a unit is shown as free, with its date. **Amber** = free on a day further away, or in option. **Grey** = let. The three months are `GREEN_FROM` in `assets/js/live-list.js`; it gives every unit a `green` that is true or false.
 
-**Green labels on the buildings.** On Lago Maggiore, Lago di Como and Maison Blanche a floor with something green carries a small green label ("17/GV01 free", or "2 free"). It stands at the apartment, or at the edge of the building with the name of the side when the apartment is on the side you don't see. A click opens the floor, where the free apartments are green and carry their name. How far to the right an apartment is on the hero picture is `hero` in `data.js`. The same floors have a green dot in the tabs and the floor picker. At Rond-Point the space itself turns green, in place of its own colour. The code is under "green labels on the building" in each `app.js`, the styling in `assets/css/live-list.css`.
+**Green labels on the buildings.** On Lago Maggiore, Lago di Como and Maison Blanche a floor with something green carries a small green label ("17/GV01 free", or "2 free"). It stands at the apartment, or at the edge of the building with the name of the side when the apartment is on the side you don't see. A click opens the floor, where the free apartments are green and carry their name. At Lago Maggiore the garage has such a label too ("P20 free"). How far to the right an apartment is on the hero picture is `hero` in `data.js`. The same floors have a green dot in the tabs and the floor picker. At Rond-Point the space itself turns green, in place of its own colour. The code is under "green labels on the building" in each `app.js`, the styling in `assets/css/live-list.css`.
 
 ### The fallback: `status.json`
 
@@ -227,14 +228,17 @@ Everything is inside `lago-maggiore/`.
 | --- | --- |
 | `index.html` | The page (English text in the HTML, replaced by the chosen language) |
 | `assets/css/site.css` | All styling |
+| `assets/css/garage.css` | Styling of the parking spaces on the garage picture and their label |
 | `assets/js/config.js` | Settings: languages and the language screen, sunset/daytime images, form address, contact details |
-| `assets/js/data.js` | Floors, the 25 apartments (code, block, floor, size), floor zones on the aerial view, apartment outlines on the plans, PDFs |
-| `assets/js/availability.js` | Takes this property's part of the live list: availability, rents and parking |
+| `assets/js/data.js` | Floors, the 25 apartments (code, block, floor, size), floor zones on the aerial view, apartment outlines on the plans, the 22 parking spaces, PDFs |
+| `assets/js/availability.js` | Takes this property's part of the live list: availability, rents, parking, and the parking spaces one by one |
 | `assets/js/i18n/nl.js`, `fr.js`, `en.js` | All text, one file per language, same keys in each |
 | `assets/js/app.js` | The explorer: language screen, floors, flights, outlines, interiors, scroll journey, booking form |
 | `assets/img/sunset/` | Renders as WebP (E = exterior, C = cut-away, I = interior), 2 sizes each. `E2-hero-frame` is the first frame of the fly-ins, so the flights start exactly on it |
 | `assets/video/sunset/` | Videos at 1080p and 720p, plus `-rev` copies that play the fly-ins backwards. The fly-ins (V3–V6) are sped up to 2.4 s at 60 fps, keeping every frame of the 6 s originals. Also there in H.265, as `-sharp` files: see "The animations to the floors" |
 | `pdf/` | Apartment and floor plans |
+
+**The garage.** The floor "Garage" shows the 22 underground parking spaces P01 to P22, drawn over the picture `C4-garage` along its white lines (`spots` in `data.js`: `shape` and the place of the number, in pixels of the 2560 × 1440 frame). P21 and P22 are each one long space, two cars deep. It looks and works like the garage map of S-Park, with the same rules: green = free now or within three months, a click opens the viewing form with that space chosen; everything else is grey and rented, with "Free from 30 May 2027" when it comes free on a day further away. A rented space never shows a price. A space that isn't in the list, or every space when the list has no `spots` or can't be read, shows only its number: the page never guesses a status. The spaces are not apartments: they are not in the table, the number of apartments or the interior viewer. The outdoor spaces aren't on the picture. The texts are the keys `spot.…`, `floor.count.spots`, `floor.hint.garage` and `form.spots` in `assets/js/i18n/`.
 
 Common changes:
 

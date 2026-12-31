@@ -12,6 +12,7 @@
  *    (none: it is on the side you can't see there)
  *  - unit `shape`: the apartment, with its terraces, on its floor's cut-away (C1–C3)
  *  - unit `label`: where its name sits on the cut-away, as fractions (0 = left/top, 1 = right/bottom)
+ *  - `spots`: the underground parking spaces, along the white lines of C4, and where their number stands
  * Text for names and descriptions lives in assets/js/i18n/<lang>.js.
  */
 window.LM_DATA = {
@@ -57,6 +58,33 @@ window.LM_DATA = {
       zone: '756,865 1005,900 1750,1004 1750,1068 756,923'
     }
   ],
+
+  // The underground parking spaces P01 to P22 on the garage picture (C4-garage), in pixels of the 2560 x 1440 frame. Not apartments:
+  // they stay out of `units`. P21 and P22 are each one long space, two cars deep. Their status comes from the live list ("spots").
+  spots: {
+    P01: { shape: '273,149 415,149 401,433 255,433', label: [336, 291] },
+    P02: { shape: '415,149 563,149 549,433 401,433', label: [482, 291] },
+    P03: { shape: '563,149 707,149 697,433 549,433', label: [629, 291] },
+    P04: { shape: '707,149 855,149 845,433 697,433', label: [776, 291] },
+    P05: { shape: '855,149 1020,149 1014,433 845,433', label: [934, 291] },
+    P06: { shape: '1020,149 1183,149 1180,433 1014,433', label: [1099, 291] },
+    P07: { shape: '1183,149 1359,149 1360,433 1180,433', label: [1270, 291] },
+    P08: { shape: '1359,149 1524,149 1528,433 1360,433', label: [1443, 291] },
+    P09: { shape: '1524,167 1690,167 1695,433 1528,433', label: [1609, 300] },
+    P10: { shape: '1690,167 1854,167 1864,433 1695,433', label: [1776, 300] },
+    P11: { shape: '1854,167 2019,167 2032,433 1864,433', label: [1942, 300] },
+    P12: { shape: '2019,167 2178,167 2195,433 2032,433', label: [2106, 300] },
+    P13: { shape: '2178,167 2329,167 2348,433 2195,433', label: [2262, 300] },
+    P14: { shape: '1905,784 2103,784 2110,1055 1916,1055', label: [2008, 920] },
+    P15: { shape: '1916,1055 2110,1055 2124,1299 1926,1299', label: [2019, 1177] },
+    P16: { shape: '1748,784 1905,784 1916,1055 1738,1055', label: [1827, 920] },
+    P17: { shape: '1738,1055 1916,1055 1926,1299 1742,1299', label: [1830, 1177] },
+    P18: { shape: '1363,852 1553,852 1561,1145 1364,1145', label: [1460, 998] },
+    P19: { shape: '1172,852 1363,852 1364,1145 1171,1145', label: [1268, 998] },
+    P20: { shape: '975,852 1172,852 1171,1145 970,1145', label: [1072, 998] },
+    P21: { shape: '459,836 658,836 641,1299 434,1299', label: [560, 955] },
+    P22: { shape: '229,836 459,836 434,1299 200,1299', label: [338, 955] }
+  },
 
   // Every apartment. `interiors`: renders shown for it, the first one opens first. pdf: file in /pdf/.
   units: [

@@ -8,11 +8,13 @@
  *   {
  *     "units":   { "maison-blanche": { "1.04": { "status": "available", "rent": 725, "costs": 65, "availableFrom": "2027-02-01" } } },
  *     "parking": { "maison-blanche": { "covered": { "rent": 60, "free": 1 } } },
- *     "rates":   { "s-park": { "month": 65 } }
+ *     "rates":   { "s-park": { "month": 65 } },
+ *     "spots":   { "lago-maggiore": { "P01": { "status": "let" }, "P20": { "status": "available", "rent": 60, "availableFrom": "2027-03-01" } } }
  *   }
  *
  * Properties have the names of their folders, units the codes of data.js (garages: "S3/B12").
  * status: "available", "option" or "let". A unit or a property that isn't in the list has no status.
+ * "spots" are the underground parking spaces of Lago Maggiore, one by one. They aren't units: the hub doesn't count them.
  *
  * Pages never wait for the list: they open first, and fill in what it says when it arrives.
  * When it can't be read, load() gives null and the others give nothing: no old prices, no old statuses.
@@ -118,6 +120,14 @@ window.LiveList = (function () {
       return out;
     });
   }
+  // the parking spaces that are in the list one by one: the same as units(), by their number; {} when the list has none
+  function spots(property) {
+    return load().then(function (list) {
+      var from = list && isObject(list.spots) && list.spots[property], out = {};
+      if (isObject(from)) Object.keys(from).forEach(function (id) { var s = clean(from[id]); if (s) out[id] = s; });
+      return out;
+    });
+  }
   // { underground | covered | outside: { rent, free } }; {} when there is nothing
   function parking(property) {
     return load().then(function (list) {
@@ -137,5 +147,5 @@ window.LiveList = (function () {
     });
   }
 
-  return { load: load, units: units, parking: parking, rates: rates, post: post };
+  return { load: load, units: units, spots: spots, parking: parking, rates: rates, post: post };
 })();
