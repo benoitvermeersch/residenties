@@ -21,3 +21,8 @@ window.loadAvailability = async function () {
 window.loadParking = async function () {
   return window.LiveList ? window.LiveList.parking('lago-di-como') : {};
 };
+
+// The underground parking spaces one by one: { P16: { status, rent, availableFrom, green } }, or {}.
+window.loadSpots = async function () {
+  return window.LiveList && window.LiveList.spots ? window.LiveList.spots('lago-di-como') : {};
+};

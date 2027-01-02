@@ -32,7 +32,8 @@
     hoverFloor: null,
     activeUnit: null,
     availability: {},
-    parking: {}
+    parking: {},
+    spots: {}
   };
 
   /* ---------------- data helpers ---------------- */
@@ -55,6 +56,7 @@
     unitsByFloor[f.id] = list;
   });
   var floorsAscending = D.floors.slice().sort(function (a, b) { return a.order - b.order; });
+  var SPOT_FLOOR = 'garage', spotIds = Object.keys(D.spots);      // the parking spaces, see "the parking spaces in the garage"
 
   /* ---------------- i18n ---------------- */
   var LANG_NAMES = { nl: 'Nederlands', fr: 'Français', en: 'English' };
@@ -70,11 +72,8 @@
   function fmtSize(v) { return num(v, 2) + '\u00a0m²'; }
   function floorName(id) { return t('floor.' + id); }
   function countLabel(n) { return t(n === 1 ? 'floor.count.one' : 'floor.count.other', { n: n }); }
-  // what a floor holds: "6 apartments", or "28 spaces" for the garage
-  function floorCount(id) {
-    var n = unitsByFloor[id].length;
-    return n ? countLabel(n) : t('floor.count.spaces', { n: floorsById[id].spaces });
-  }
+  // "6 apartments", or for the garage "28 parking spaces"
+  function floorCount(id) { return id === SPOT_FLOOR ? t('floor.count.spots', { n: spotIds.length }) : countLabel(unitsByFloor[id].length); }
   function sideLabel(u) { return t('unit.side.' + u.side); }
   // floor and side in one line; the penthouse's side already names its floor
   function whereLabel(u) { var f = floorName(u.floor), s = sideLabel(u); return s.indexOf(f) === 0 ? s : f + ' · ' + s; }
@@ -331,17 +330,24 @@
   /* ---------------- green labels on the building: where something is free (or will be within three months) ---------------- */
   // One label per floor. With one free apartment it carries its name and stands at that apartment (`hero` in data.js: how far to the
   // right it is on the hero picture); an apartment on the side you can't see here gets its label at the edge of the building.
+  // The label of the garage stands at the door at the top of the ramp (`hero` of that floor in data.js).
   // A click flies to the floor, where the free apartment is green too.
   var freeTags = $('#freeTags'), unitTags = $('#unitTags');
   function greenUnits(floor) { return unitsByFloor[floor].filter(function (u) { return toneOf(u.code) === 'available'; }); }
-  function shortName(u) { return u.code; }
+  // what is green on a floor: apartments, and in the garage the parking spaces ({ spot: 'P16', label })
+  function greenAt(floor) {
+    return floor !== SPOT_FLOOR ? greenUnits(floor) : spotIds.filter(isFreeSpot).map(function (id) {
+      var at = D.spots[id].label; return { spot: id, label: [at[0] / 2560, at[1] / 1440] };
+    });
+  }
+  function shortName(u) { return u.spot || u.code; }
   function renderFreeTags() {
     freeTags.innerHTML = floorsAscending.map(function (f) {
-      var us = greenUnits(f.id), u = us.length === 1 ? us[0] : null;
+      var us = greenAt(f.id), u = us.length === 1 ? us[0] : null;
       if (!us.length) return '';
-      var text = u ? t('free.tag', { n: shortName(u) }) + (u.hero ? '' : ' · ' + sideLabel(u).split(',')[0].toLowerCase()) : t('free.tag.other', { n: us.length });
-      return '<button type="button" class="free-tag" data-floor="' + f.id + '"' + (u ? ' data-unit="' + esc(u.code) + '"' : '') + ' aria-label="' +
-        esc(floorName(f.id) + ': ' + us.map(function (x) { return unitName(x) + ', ' + statusText(x.code); }).join('; ')) + '"><span class="free-dot" aria-hidden="true"></span>' + esc(text) + '</button>';
+      var text = u ? t('free.tag', { n: shortName(u) }) + (u.hero || u.spot ? '' : ' · ' + sideLabel(u).split(',')[0].toLowerCase()) : t('free.tag.other', { n: us.length });
+      return '<button type="button" class="free-tag" data-floor="' + f.id + '"' + (u && u.code ? ' data-unit="' + esc(u.code) + '"' : '') + ' aria-label="' +
+        esc(floorName(f.id) + ': ' + us.map(function (x) { return x.spot ? spotName(x.spot) + ', ' + spotFreeText(x.spot) : unitName(x) + ', ' + statusText(x.code); }).join('; ')) + '"><span class="free-dot" aria-hidden="true"></span>' + esc(text) + '</button>';
     }).join('');
     layoutFreeTags();
   }
@@ -360,7 +366,7 @@
     $$('.free-tag', freeTags).forEach(function (b) {
       var id = b.getAttribute('data-floor'), xs = floorsById[id].zone.split(' ').map(function (s) { return Number(s.split(',')[0]); });
       var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), edge = (x1 - x0) * 0.03;
-      var all = greenUnits(id).map(function (u) { return u.hero || (u.label[0] < 0.5 ? x0 + edge : x1 - edge); });
+      var all = greenAt(id).map(function (u) { return u.spot ? floorsById[id].hero : u.hero || (u.label[0] < 0.5 ? x0 + edge : x1 - edge); });
       if (!all.length) return;
       var x = all.reduce(function (a, b) { return a + b; }, 0) / all.length, y = floorAt(id, x) || floorAt(id, (x0 + x1) / 2);
       var half = b.offsetWidth / 2 + 10;
@@ -399,7 +405,7 @@
 
   /* ---------------- floor tabs and pickers ---------------- */
   // a green dot next to a floor with something free
-  function freeDot(id) { var n = greenUnits(id).length; return n ? '<i class="free-dot" role="img" aria-label="' + esc(t(n === 1 ? 'free.tag' : 'free.tag.other', { n: n })) + '"></i>' : ''; }
+  function freeDot(id) { var n = greenAt(id).length; return n ? '<i class="free-dot" role="img" aria-label="' + esc(t(n === 1 ? 'free.tag' : 'free.tag.other', { n: n })) + '"></i>' : ''; }
   function renderTabs() {
     var nav = $('#floorTabs');
     nav.setAttribute('aria-label', t('nav.floors'));
@@ -574,7 +580,7 @@
   // once the page is open: the plans, and after them the fly-ins, first the ones of the floors with something free
   function loadFloors() {
     if (saveData()) return;
-    var first = D.floors.slice().sort(function (a, b) { return (greenUnits(b.id).length ? 1 : 0) - (greenUnits(a.id).length ? 1 : 0); });
+    var first = D.floors.slice().sort(function (a, b) { return (greenAt(b.id).length ? 1 : 0) - (greenAt(a.id).length ? 1 : 0); });
     first.forEach(function (f) { preloadImage(imgSrc(f.cutaway)); });
     if (!reduced()) FloorVideos.choose().then(function () { FloorVideos.load(first.map(function (f) { return flySrc(f); })); });
   }
@@ -614,6 +620,8 @@
     cutawayNext.setAttribute('src', src);
     return decode(cutawayNext).then(function () {
       if (my !== seqId) return;
+      // to the garage: the picture goes to the middle during the fade, so it stands still when the parking spaces appear
+      if (id === SPOT_FLOOR) { pan = 0; cutaway.classList.remove('is-panning'); }
       layoutCutaway();
       cutawayNext.classList.remove('is-hidden');
       return wait(reduced() ? 0 : slow ? 920 : 460);
@@ -669,7 +677,10 @@
   }
   // a floor that is wider than the screen opens on what is free
   function showGreen(id) {
-    var us = greenUnits(id); if (cutRect.maxPan <= 0 || !us.length) return false;
+    var us = greenAt(id); if (cutRect.maxPan <= 0 || !us.length) return false;
+    // the garage on a laptop: when the free spaces are in view with the picture in the middle, it stands there, with every space on the screen
+    var left = (stage.clientWidth - cutRect.w) / 2;
+    if (id === SPOT_FLOOR && us.every(function (u) { var x = left + u.label[0] * cutRect.w; return x > 90 && x < stage.clientWidth - 90; })) return false;
     var x0 = Math.min.apply(null, us.map(function (u) { return u.label[0]; })), x1 = Math.max.apply(null, us.map(function (u) { return u.label[0]; }));
     var x = (x1 - x0) * cutRect.w < stage.clientWidth * 0.7 ? (x0 + x1) / 2 : us.slice().sort(function (a, b) { return Math.abs(a.label[0] - 0.5) - Math.abs(b.label[0] - 0.5); })[0].label[0];
     var target = clamp(cutRect.w * (0.5 - x), -cutRect.maxPan, cutRect.maxPan);
@@ -679,9 +690,11 @@
   // on a narrow screen, slide the plan so that the floor's apartments are in view 
   function showApartments(id) {
     if (cutRect.maxPan <= 0 || showGreen(id)) return;
-    var us = unitsByFloor[id]; if (!us.length) return;
-    var x0 = Math.min.apply(null, us.map(function (u) { return u.box.x0; })), x1 = Math.max.apply(null, us.map(function (u) { return u.box.x1; }));
-    var target = clamp(cutRect.w * (0.5 - (x0 + x1) / 2 / 2560), -cutRect.maxPan, cutRect.maxPan);
+    var us = unitsByFloor[id], target = 0;            // the garage: the middle of the picture
+    if (us.length) {
+      var x0 = Math.min.apply(null, us.map(function (u) { return u.box.x0; })), x1 = Math.max.apply(null, us.map(function (u) { return u.box.x1; }));
+      target = clamp(cutRect.w * (0.5 - (x0 + x1) / 2 / 2560), -cutRect.maxPan, cutRect.maxPan);
+    }
     if (Math.abs(target - pan) < 4) return;
     setTimeout(function () { if (state.mode === 'floor' && state.floor === id) { pan = target; layoutCutaway(); } }, reduced() ? 0 : 250);
   }
@@ -714,6 +727,8 @@
       el.style.width = w + 'px';
       el.style.height = h + 'px';
     });
+    shapesSvg.classList.toggle('hide-numbers', w < 1150);
+    hideSpotTip();
     if (!unitCard.hidden && state.activeUnit) positionUnitCard(unitsByCode[state.activeUnit]);
     var pl = $('#panLeft'), pr = $('#panRight');
     pl.hidden = pr.hidden = !(maxPan > W * 0.12);
@@ -725,7 +740,6 @@
     layoutCutaway();
   }
   function renderFloorUi(id) {
-    var units = unitsByFloor[id];
     var count = floorCount(id);
     $('#floorTitle').textContent = floorName(id) + ' · ' + count;
     $('#pickerFloor').textContent = floorName(id);
@@ -735,7 +749,7 @@
     var fp = D.floorPlans && D.floorPlans[id];
     $('#floorPlan').hidden = !fp;
     if (fp) $('#floorPlan').href = 'pdf/' + fp;
-    showHint(t(!units.length ? 'floor.hint.garage' : canHover() ? 'floor.hint' : 'floor.hint.touch'));
+    showHint(t((id === SPOT_FLOOR ? 'floor.hint.garage' : 'floor.hint') + (canHover() ? '' : '.touch')));
     floorUi.hidden = false;
   }
   // the hint shows briefly above the bar, then gets out of the way of the plan
@@ -751,8 +765,9 @@
 
   /* apartment outlines on the plan */
   function clearShapes() {
-    $$('.unit, .plan-labels', shapesSvg).forEach(function (g) { g.parentNode.removeChild(g); });
+    $$('.unit, .spots, .plan-labels', shapesSvg).forEach(function (g) { g.parentNode.removeChild(g); });
     unitTags.innerHTML = '';
+    hideSpotTip();
   }
   // small names on a plan (the garage): each on a dark plate that fits its text, not clickable
   function renderPlanLabels(id) {
@@ -789,7 +804,9 @@
       g.appendChild(p);
       shapesSvg.appendChild(g);
     });
-    renderPlanLabels(id);
+    shapesSvg.setAttribute('aria-label', t('floor.shapes'));
+    if (id === SPOT_FLOOR) renderSpots();
+    renderPlanLabels(id);          // over the parking spaces
     renderUnitTags(id);
   }
   function shapeFor(code) { return shapesSvg.querySelector('.unit[data-code="' + code + '"]'); }
@@ -857,7 +874,7 @@
     unitCard.hidden = true; state.activeUnit = null;
     $$('.unit', shapesSvg).forEach(function (g) { g.classList.remove('is-active'); });
   }
-  function closeAllCards() { hideUnitCard(); clearHighlight(0); closePickers(); }
+  function closeAllCards() { hideUnitCard(); hideSpotTip(); clearHighlight(0); closePickers(); }
   function row(label, value) { return '<div><dt>' + esc(label) + '</dt><dd>' + value + '</dd></div>'; }
   function unitFacts(u) {
     var a = state.availability[u.code] || {};
@@ -934,6 +951,101 @@
     showUnitCard(u, !canHover());
     g.focus({ preventScroll: true });
   }
+
+  /* ---------------- the parking spaces in the garage ---------------- */
+  // P01 to P28, drawn over the picture (`spots` in data.js) with the status of the live list. They look and work like the garages on the
+  // S-Park page: green = free now or within three months, a click opens the viewing form; grey = rented. A space that isn't in the list,
+  // or every space when the list can't be read, only shows its number.
+  var spotTip = $('#spotTip'), spotTimer = 0, hotSpot = null;
+  function spotTone(id) { var s = state.spots[id]; return !s ? 'unknown' : s.green === true ? 'free' : 'rented'; }
+  function isFreeSpot(id) { return spotTone(id) === 'free'; }
+  function spotName(id) { return t('spot.name', { id: id }); }
+  function spotFreeText(id) { var day = state.spots[id].availableFrom; return day ? t('spot.from', { date: fmtDate(day) }) : t('spot.free'); }
+  function spotPrice(id) { var r = state.spots[id].rent; return r ? t('rent.month', { rent: money(r) }) : ''; }
+  function svgEl(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    parent.appendChild(e);
+    return e;
+  }
+  function renderSpots() {
+    var free = spotIds.filter(isFreeSpot), all = svgEl('g', { 'class': 'spots' }, shapesSvg);
+    // the free ones last: their line lies over the lines of the spaces beside them
+    spotIds.filter(function (id) { return !isFreeSpot(id); }).concat(free).forEach(function (id) {
+      var g = svgEl('g', { 'class': 'spot is-' + spotTone(id), 'data-spot': id }, all);
+      svgEl('polygon', { points: D.spots[id].shape }, g);
+      if (!isFreeSpot(id)) return;
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', [spotName(id), spotPrice(id), spotFreeText(id)].filter(Boolean).join(', ') + '. ' + t('book'));
+    });
+    svgEl('polygon', { 'class': 'spot-line', points: '' }, all);
+    var numbers = svgEl('g', { 'class': 'spot-numbers', 'aria-hidden': 'true' }, all);
+    spotIds.forEach(function (id) {
+      svgEl('text', { x: D.spots[id].label[0], y: D.spots[id].label[1], 'class': isFreeSpot(id) ? 'is-free' : '' }, numbers).textContent = id;
+    });
+    shapesSvg.setAttribute('aria-label', floorCount(SPOT_FLOOR) + (free.length ? ', ' + t(free.length === 1 ? 'free.tag' : 'free.tag.other', { n: free.length }) : ''));
+  }
+  function spotOf(el) { var g = el && el.closest && el.closest('.spot'); return g ? g.getAttribute('data-spot') : null; }
+  function setHotSpot(id) {
+    if (hotSpot === id) return;
+    hotSpot = id;
+    $$('.spot', shapesSvg).forEach(function (g) { g.classList.toggle('is-hot', g.getAttribute('data-spot') === id); });
+    var line = $('.spot-line', shapesSvg); if (!line) return;
+    line.setAttribute('points', id ? D.spots[id].shape : '');
+    line.setAttribute('class', 'spot-line' + (id ? ' is-' + spotTone(id) : ''));
+  }
+  function spotTipHTML(id) {
+    var name = '<b>' + esc(spotName(id)) + '</b>', tone = spotTone(id);
+    if (tone === 'unknown') return name;
+    if (tone === 'rented') return name + ' · <span class="st">' + esc(t('spot.rented')) + '</span>' +
+      (state.spots[id].availableFrom ? '<span class="from">' + esc(spotFreeText(id)) + '</span>' : '');      // no price for a rented space
+    return name + (spotPrice(id) ? ' · ' + esc(spotPrice(id)) : '') + ' · <span class="st free">' + esc(spotFreeText(id)) + '</span>' +
+      '<span class="cta">' + esc(t(canHover() ? 'spot.click' : 'spot.tap')) + '</span>';
+  }
+  // above the point x, y of the screen; under it when there is no room below the header
+  function showSpotTip(id, x, y) {
+    clearTimeout(spotTimer);
+    hideHint();
+    if (hotSpot !== id || !spotTip.classList.contains('is-on')) spotTip.innerHTML = spotTipHTML(id);
+    var r = scene.getBoundingClientRect(), half = spotTip.offsetWidth / 2 + 10, h = spotTip.offsetHeight + 14;
+    var under = y - r.top - h < headerH() + 4;
+    spotTip.style.left = clamp(x - r.left, half, Math.max(half, r.width - half)) + 'px';
+    spotTip.style.top = (y - r.top + (under ? h + 22 : 0)) + 'px';
+    spotTip.classList.add('is-on');
+    setHotSpot(id);
+  }
+  function showSpotTipAtSpot(id) {
+    var b = shapesSvg.querySelector('.spot[data-spot="' + id + '"] polygon').getBoundingClientRect();
+    showSpotTip(id, b.left + b.width / 2, b.top + b.height * 0.25);
+  }
+  function hideSpotTip() { clearTimeout(spotTimer); spotTip.classList.remove('is-on'); setHotSpot(null); }
+  shapesSvg.addEventListener('pointermove', function (e) {
+    var id = spotOf(e.target); if (!id || e.pointerType === 'touch' || state.mode !== 'floor') return;
+    if (dragMoved) hideSpotTip(); else showSpotTip(id, e.clientX, e.clientY);
+  });
+  shapesSvg.addEventListener('pointerout', function (e) {
+    if (e.pointerType !== 'touch' && spotOf(e.target) && !spotOf(e.relatedTarget)) hideSpotTip();
+  });
+  shapesSvg.addEventListener('click', function (e) {
+    var id = spotOf(e.target); if (!id || dragMoved || state.mode !== 'floor') return;
+    if (isFreeSpot(id)) { hideSpotTip(); openBooking(id); return; }
+    if (canHover() && e.pointerType !== 'touch') return;
+    showSpotTipAtSpot(id);                          // a tap: the label of a rented space for a moment
+    spotTimer = setTimeout(hideSpotTip, 2600);
+  });
+  stage.addEventListener('click', function (e) { if (!spotOf(e.target)) hideSpotTip(); });
+  // with the keyboard: Tab goes from one free space to the next, Enter opens the form
+  shapesSvg.addEventListener('focusin', function (e) {
+    var id = spotOf(e.target); if (id && performance.now() - lastPointer > 800) showSpotTipAtSpot(id);
+  });
+  shapesSvg.addEventListener('focusout', function (e) { if (spotOf(e.target)) hideSpotTip(); });
+  shapesSvg.addEventListener('keydown', function (e) {
+    var id = spotOf(e.target); if (!id || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    hideSpotTip();
+    openBooking(id);
+  });
 
   // drag the cut-away sideways where it is wider than the screen (phones)
   (function () {
@@ -1151,12 +1263,25 @@
       return '<optgroup label="' + esc(floorName(f.id)) + '">' + units.map(function (u) {
         return '<option value="' + esc(u.code) + '">' + esc(unitName(u)) + ' · ' + fmtSize(u.size) + '</option>';
       }).join('') + '</optgroup>';
-    }).join('');
+    }).join('') + spotOptions();
     select.value = keep;
+    if (select.selectedIndex < 0) select.selectedIndex = 0;      // a parking space that is no longer free
+    askPeople();
   }
+  // only the parking spaces that are free
+  function spotOptions() {
+    var free = spotIds.filter(isFreeSpot);
+    return !free.length ? '' : '<optgroup label="' + esc(t('form.spots')) + '">' + free.map(function (id) {
+      return '<option value="' + esc(id) + '">' + esc([id, spotPrice(id), spotFreeText(id)].filter(Boolean).join(' · ')) + '</option>';
+    }).join('') + '</optgroup>';
+  }
+  // a parking space has no question about adults and children
+  function askPeople() { window.VisitForm.people(!D.spots[select.value]); }
+  select.addEventListener('change', askPeople);
   function openBooking(code) {
     fillApartmentSelect();
-    select.value = code && unitsByCode[code] ? code : (select.value || '');
+    select.value = code && (unitsByCode[code] || isFreeSpot(code)) ? code : (select.value || '');
+    askPeople();
     window.VisitForm.show(state.lang);
     $('#formStatus').textContent = '';
     form.hidden = false; $('#bookingDone').hidden = true;
@@ -1209,7 +1334,7 @@
       return backup();
     })
       .then(function () {
-        form.reset(); form.hidden = true; $('#bookingDone').hidden = false; $('#bookingDoneClose').focus();
+        form.reset(); askPeople(); form.hidden = true; $('#bookingDone').hidden = false; $('#bookingDoneClose').focus();
       })
       .catch(function (e) { status.textContent = t(e.message === 'fields' ? 'form.invalid' : 'form.error'); })
       .then(function () { btn.disabled = false; btn.textContent = t('form.send'); });
@@ -1621,6 +1746,11 @@
       renderAll();
       if (panoState.unit) renderInteriorFacts();
     }).catch(function () { /* the list can't be read: show no prices and no statuses */ });
+    Promise.resolve(window.loadSpots ? window.loadSpots() : {}).then(function (data) {
+      if (!data || !Object.keys(data).length) return;
+      state.spots = data;
+      renderAll();
+    }).catch(function () { /* the parking spaces show only their number */ });
     Promise.resolve(window.loadParking ? window.loadParking() : {}).then(function (data) {
       state.parking = data || {};
       renderParking();

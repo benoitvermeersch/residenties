@@ -4,11 +4,13 @@
  *
  * All shapes are in pixels of a 2560 x 1440 frame:
  *  - floor `zone`: the floor on the hero picture (A1, also the first frame of the hero loop
- *    and of the fly-ins); for the garage it is the ramp
+ *    and of the fly-ins); for the garage it is the ramp, and its `hero` is how far to the right the
+ *    green label of the garage stands: at the door at the top of the ramp
  *  - unit `hero`: how far to the right the apartment is on the hero picture, for its green label when it is free
  *    (none: it is on the side you can't see there)
  *  - unit `shape`: the apartment with its terrace on its floor plan (C0 to C4; the pond is at the bottom)
  *  - `planLabels`: small names on the garage plan (C5), not clickable
+ *  - `spots`: the underground parking spaces, along the white lines of C5, and where their number stands
  *  - `lift.counter`: the middle of the floor counter above the lift doors on E5
  * Text for names and descriptions lives in assets/js/i18n/<lang>.js.
  */
@@ -43,7 +45,6 @@ window.LM_DATA = {
   },
 
   // Top to bottom as they appear in the picker; `order` is the physical level.
-  // `spaces`: a floor without apartments, with its number of parking spaces.
   floors: [
     { id: 'ph', order: 5, flyIn: 'V2a-to-penthouse', cutaway: 'C4-penthouse',
       zone: '1028,278 1489,278 1489,323 1482,365 1587,365 1587,415 890,415 890,364 1040,364 1040,323 1028,323' },
@@ -55,7 +56,7 @@ window.LM_DATA = {
       zone: '540,698 797,698 958,696 1272,698 1312,713 1545,713 1638,711 1818,717 2096,701 2084,845 1813,844 1542,841 1312,841 1272,820 813,818 548,818' },
     { id: 'gf', order: 1, flyIn: 'V2e-to-ground-floor', cutaway: 'C0-ground-floor',
       zone: '652,818 813,818 1272,820 1312,841 1542,841 1813,844 1965,846 1951,924 1329,921 1272,901 666,896' },
-    { id: 'garage', order: 0, flyIn: 'V2f-to-garage', cutaway: 'C5-garage', spaces: 28, slowFade: true,
+    { id: 'garage', order: 0, flyIn: 'V2f-to-garage', cutaway: 'C5-garage', slowFade: true, hero: 360,
       zone: '293,878 487,878 470,905 0,1200 0,1062 300,912' }
   ],
 
@@ -122,6 +123,40 @@ window.LM_DATA = {
       { key: 'bicycles', x: 2070, y: 235 },
       { key: 'storage', x: 1820, y: 130 }
     ]
+  },
+
+  // The underground parking spaces P01 to P28 on the garage picture (C5-garage), in pixels of the 2560 x 1440 frame. Not apartments:
+  // they stay out of `units`. Their status comes from the live list ("spots"). The numbers run like this on the plan: P25 to P19 from
+  // left to right, then P18 to P12, and P28, P27, P26 in the bottom corner.
+  spots: {
+    P01: { shape: '561,213 678,213 676,444 519,444', label: [608, 328] },
+    P02: { shape: '678,213 809,213 808,444 676,444', label: [743, 328] },
+    P03: { shape: '809,213 930,213 930,444 808,444', label: [869, 328] },
+    P04: { shape: '930,213 1048,213 1047,444 930,444', label: [989, 328] },
+    P05: { shape: '1251,214 1415,214 1414,444 1252,444', label: [1333, 329] },
+    P06: { shape: '1415,214 1535,214 1536,444 1414,444', label: [1475, 329] },
+    P07: { shape: '1535,214 1716,214 1716,352 1652,352 1651,444 1536,444', label: [1612, 329] },
+    P08: { shape: '1856,309 1974,309 1974,538 1858,538', label: [1916, 424] },
+    P09: { shape: '1974,309 2095,309 2095,538 1974,538', label: [2034, 424] },
+    P10: { shape: '2095,309 2226,309 2227,538 2095,538', label: [2161, 424] },
+    P11: { shape: '2226,309 2356,309 2355,538 2227,538', label: [2291, 424] },
+    P12: { shape: '2226,874 2355,874 2355,1161 2226,1161', label: [2290, 1018] },
+    P13: { shape: '2097,874 2226,874 2226,1161 2097,1161', label: [2162, 1018] },
+    P14: { shape: '1966,874 2097,874 2097,1161 1966,1161', label: [2032, 1018] },
+    P15: { shape: '1838,874 1966,874 1966,1158 1838,1158', label: [1902, 1016] },
+    P16: { shape: '1707,874 1838,874 1838,1158 1707,1158', label: [1772, 1016] },
+    P17: { shape: '1581,874 1707,874 1707,1158 1580,1158', label: [1644, 1016] },
+    P18: { shape: '1449,874 1581,874 1580,1158 1455,1158 1455,1063 1449,1063', label: [1516, 1016] },
+    P19: { shape: '1320,779 1448,779 1448,1063 1320,1063', label: [1384, 921] },
+    P20: { shape: '1192,779 1320,779 1320,1063 1192,1063', label: [1256, 921] },
+    P21: { shape: '1062,779 1192,779 1192,1063 1062,1063', label: [1127, 921] },
+    P22: { shape: '933,779 1062,779 1062,1063 933,1063', label: [998, 921] },
+    P23: { shape: '806,779 933,779 933,1063 806,1063', label: [870, 921] },
+    P24: { shape: '678,779 806,779 806,1063 678,1063', label: [742, 921] },
+    P25: { shape: '501,779 678,779 678,1063 451,1063 464,1024 462,1000 474,990 475,950 461,942', label: [578, 921] },
+    P26: { shape: '2226,1161 2356,1161 2367,1400 2226,1400', label: [2294, 1280] },
+    P27: { shape: '2097,1161 2226,1161 2226,1400 2097,1400', label: [2162, 1280] },
+    P28: { shape: '1989,1161 2097,1161 2097,1400 1989,1400', label: [2043, 1280] }
   },
 
   // Whole-floor plans in pdf/ (a floor that is not listed shows no link; none for now)

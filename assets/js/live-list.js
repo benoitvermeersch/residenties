@@ -9,12 +9,12 @@
  *     "units":   { "maison-blanche": { "1.04": { "status": "available", "rent": 725, "costs": 65, "availableFrom": "2027-02-01" } } },
  *     "parking": { "maison-blanche": { "covered": { "rent": 60, "free": 1 } } },
  *     "rates":   { "s-park": { "month": 65 } },
- *     "spots":   { "lago-maggiore": { "P01": { "status": "let" }, "P20": { "status": "available", "rent": 60, "availableFrom": "2027-03-01" } } }
+ *     "spots":   { "lago-di-como": { "P16": { "status": "available", "rent": 60 } }, "lago-maggiore": { "P01": { "status": "let" }, "P20": { "status": "available", "rent": 60, "availableFrom": "2027-03-01" } } }
  *   }
  *
  * Properties have the names of their folders, units the codes of data.js (garages: "S3/B12").
  * status: "available", "option" or "let". A unit or a property that isn't in the list has no status.
- * "spots" are the underground parking spaces of Lago Maggiore, one by one. They aren't units: the hub doesn't count them.
+ * "spots" are the underground parking spaces of Lago Maggiore and Lago di Como, one by one. They aren't units: the hub doesn't count them.
  *
  * Pages never wait for the list: they open first, and fill in what it says when it arrives.
  * When it can't be read, load() gives null and the others give nothing: no old prices, no old statuses.
